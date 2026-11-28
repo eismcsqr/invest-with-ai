@@ -1,6 +1,6 @@
 # Event calendar check report
 
-Run date: 2026-11-26
+Run date: 2026-11-28
 
 **271 Fed decision days for the rates test (1994-02-04 to 2026-10-28), 0 target changes without a decision day, 15 of 15 Fed spot checks and 5 of 5 first-print spot checks pass.**
 
@@ -131,10 +131,10 @@ Change in the 2-year Treasury yield from the previous trading day's close to the
 |---|---|---|---|---|
 | Fed decision (rates test) | 271 | 5.3 | 3.6 | 36 |
 | Consumer price index | 605 | 5.2 | 4.7 | 78 |
-| Personal income and outlays (PCE) | 601 | 4.9 | 4.7 | 18 |
+| Personal income and outlays (PCE) | 602 | 4.9 | 4.7 | 18 |
 | Advance retail sales | 612 | 5.6 | 4.7 | 73 |
 
-Event days without a 2-year move: 1 (latest: 2026-11-25 pce).
+Event days without a 2-year move: 0.
 Stock-market returns come from Kenneth French's daily file, which runs about two months behind, so recent events have no scenario label yet.
 
 Examples:

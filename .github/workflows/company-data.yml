@@ -81,7 +81,7 @@ jobs:
           git commit -m "Update company data checks ($(date -u +%Y-%m-%d))"
           for attempt in 1 2 3; do
             if git push; then exit 0; fi
-            git pull --rebase
+            git pull --rebase -X theirs
           done
           echo "::error::Could not push the data commit."
           exit 1

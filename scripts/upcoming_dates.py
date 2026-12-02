@@ -248,13 +248,15 @@ def release_dates(f: Fetcher, today: dt.date, notes: list[str]) -> tuple[list[di
 
 # ---------------------------------------------------------- results dates --
 
-def results_filings(f: Fetcher, cik: str, today: dt.date) -> tuple[list[dt.date], str]:
-    """Filing dates of 8-Ks with item 2.02, oldest first, deduplicated."""
+def results_filings(f: Fetcher, cik: str, today: dt.date) -> tuple[dict, str]:
+    """Filing dates, oldest first, deduplicated: "release" for 8-Ks with item
+    2.02, "report" for 10-Qs and 10-Ks (the fallback for companies that
+    release results without an 8-K)."""
     try:
         sub = json.loads(f.get(SUBMISSIONS.format(name=f"CIK{cik}.json"),
                                label=f"SEC CIK{cik}", sec=True))
     except Exception as e:  # noqa: BLE001
-        return [], str(e)
+        return {"release": [], "report": []}, str(e)
     blocks = [sub.get("filings", {}).get("recent", {})]
     oldest = min((d(x) for x in blocks[0].get("filingDate", [])), default=today)
     # Busy filers fill the recent list fast; read one older page if needed.
@@ -265,17 +267,29 @@ def results_filings(f: Fetcher, cik: str, today: dt.date) -> tuple[list[dt.date]
                                                label=f"SEC {extra['name']}", sec=True)))
             except Exception:  # noqa: BLE001
                 pass
-    dates = set()
+    found = {"release": set(), "report": set()}
     for b in blocks:
         for form, fdate, items in zip(b.get("form", []), b.get("filingDate", []),
                                       b.get("items", [])):
             if form == "8-K" and "2.02" in [x.strip() for x in (items or "").split(",")]:
-                dates.add(d(fdate))
-    out: list[dt.date] = []
-    for x in sorted(dates):
-        if not out or (x - out[-1]).days >= DEDUPE:
-            out.append(x)
+                found["release"].add(d(fdate))
+            elif form in ("10-Q", "10-K"):
+                found["report"].add(d(fdate))
+    out: dict[str, list[dt.date]] = {}
+    for k, dates in found.items():
+        out[k] = []
+        for x in sorted(dates):
+            if not out[k] or (x - out[k][-1]).days >= DEDUPE:
+                out[k].append(x)
     return out, ""
+
+
+def uses_reports(series: dict, asof: dt.date) -> bool:
+    """No 8-K results release in the past 200 days, but recent 10-Q/10-Ks."""
+    rel = [x for x in series["release"] if x < asof]
+    rep = [x for x in series["report"] if x < asof]
+    return (not rel or (asof - rel[-1]).days > STALE) and bool(rep) and \
+        (asof - rep[-1]).days <= STALE
 
 
 def estimate(dates: list[dt.date], asof: dt.date) -> tuple[dt.date | None, str]:
@@ -306,16 +320,27 @@ def estimate(dates: list[dt.date], asof: dt.date) -> tuple[dt.date | None, str]:
     return n, "usual gap"
 
 
-def check_rows(dates: list[dt.date], today: dt.date) -> list[tuple[int, str]]:
-    """Error in days for each release in the past year, estimated 3 weeks ahead."""
+def pick(series: dict, asof: dt.date) -> tuple[dt.date | None, str]:
+    """Estimate from 8-K results releases, or from 10-Q/10-K filings when the
+    company files no 8-K for its results."""
+    if uses_reports(series, asof):
+        est, basis = estimate(series["report"], asof)
+        return est, f"{basis}, from 10-Q/10-K"
+    return estimate(series["release"], asof)
+
+
+def check_rows(series: dict, today: dt.date) -> list[tuple[int, str]]:
+    """Error in days for each results date in the past year, estimated 3 weeks ahead."""
     out = []
+    asof_now = today + dt.timedelta(days=1)
+    dates = series["report"] if uses_reports(series, asof_now) else series["release"]
     for actual in dates:
         if not (today - dt.timedelta(days=365) <= actual <= today):
             continue
         asof = actual - dt.timedelta(days=CHECK_LEAD)
         if any(asof <= x < actual for x in dates):
             continue
-        est, basis = estimate(dates, asof)
+        est, basis = pick(series, asof)
         if est is not None:
             out.append(((est - actual).days, basis))
     return out
@@ -455,14 +480,16 @@ def main() -> int:
             continue
         if cik not in by_cik:
             by_cik[cik] = results_filings(f, cik, today)
-            if by_cik[cik][0]:
+            if not by_cik[cik][1]:
                 check += check_rows(by_cik[cik][0], today)
-        dates, err = by_cik[cik]
+        series, err = by_cik[cik]
+        dates = series["report"] if uses_reports(series, today + dt.timedelta(days=1)) \
+            else series["release"]
         if err:
             errors[err.split(": ", 1)[-1]] += 1
             est, basis = None, "SEC read failed"
         else:
-            est, basis = estimate(dates, today + dt.timedelta(days=1))
+            est, basis = pick(series, today + dt.timedelta(days=1))
         bases[basis] += 1
         last = dates[-1].isoformat() if dates else ""
         rows.append([t, cik, est.isoformat() if est else "", basis, last, len(dates)])
@@ -498,7 +525,7 @@ def main() -> int:
     def share(pred, xs):
         return f"{100 * sum(1 for x in xs if pred(x)) / len(xs):.0f}%" if xs else ""
     acc = []
-    for basis in ("all", "same quarter last year", "usual gap"):
+    for basis in ["all"] + sorted({b for _, b in check}):
         xs = errs if basis == "all" else [e for e, b in check if b == basis]
         acc.append([basis, len(xs), share(lambda x: x == 0, xs),
                     share(lambda x: abs(x) <= 1, xs), share(lambda x: abs(x) <= 3, xs),

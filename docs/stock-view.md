@@ -4,15 +4,15 @@ Built 2026-12-02 for the Basic launch task "Stock view". Code: `scripts/stock_vi
 
 ## What a stock shows
 
-Each company gets one answer line and three cards. The fourth pillar, events, is the "Upcoming dates" task and has an empty slot for now.
+Each company gets one answer line and three cards. User-facing text follows the wording doc of Dec 2: the macro pillar is called "economy". The fourth pillar, events, is the "Upcoming dates" task and has an empty slot for now.
 
 **Answer line,** for example:
 
-- "Mixed: in line with peers, with a strong macro headwind but an industry tailwind."
-- "Leans unfavorable: below peers, with a macro headwind and a steady industry."
-- "Leans favorable: well above peers, with steady macro and industry conditions."
+- "Mixed readings: in line with its peers, with a strong economy headwind but an industry tailwind."
+- "The readings lean unfavorable: below its peers, with an economy headwind and a steady industry."
+- "The readings lean favorable: well above its peers, with steady economy and industry conditions."
 
-**Macro card:** a label (Strong tailwind, Tailwind, Neutral, Headwind, Strong headwind), score, range and confidence, and the group's two strongest reactions in words: "Interest rates: rising, which hurts this group", or "US dollar: steady now; this group gains when it strengthens".
+**Economy card (the macro pillar):** a label (Strong tailwind, Tailwind, Neutral, Headwind, Strong headwind), score, range and confidence, and the group's two strongest reactions in words: "Interest rates: rising, which hurts this group", or "US dollar: steady now; this group gains when it strengthens".
 
 **Industry card:** the same label scale, read for the company's broad group ("Read for Retail and wholesale"), the scored factors with their scores, and the factors not scored yet.
 
@@ -33,8 +33,8 @@ Ranges add up the factor ranges with the same scaling. Labels: ±1.5 and beyond 
 ## The answer line
 
 1. **Which pillars count.** Only pillars at Medium confidence or better reach the answer line. A Low pillar still shows on its card with its confidence.
-2. **The lean.** Only pillars that reach the line and point one way (at least 0.5 either side) count, so a steady pillar doesn't pull a strong one toward zero. All one way: "Leans favorable" or "Leans unfavorable". Both ways: their average decides when it is at least 1 either side; otherwise "Mixed". None pointing either way: "Neutral". No pillar reaching the line: no lean.
-3. **The words.** The company's peer label, then macro and industry conditions: both steady, both the same way ("macro and industry headwinds"), one way and one steady, or opposite ("a macro headwind but an industry tailwind"). A company the peer comparison didn't reach reads "too little reliable data to compare with peers"; one with no score reads "not compared with peers".
+2. **The lean.** Only pillars that reach the line and point one way (at least 0.5 either side) count, so a steady pillar doesn't pull a strong one toward zero. All one way: "The readings lean favorable" or "The readings lean unfavorable". Both ways: their average decides when it is at least 1 either side; otherwise "Mixed readings". None pointing either way: "Neutral readings". No pillar reaching the line: no opening words.
+3. **The words.** The company's peer label ("below its peers"), then economy and industry conditions: both steady, both the same way ("economy and industry headwinds"), one way and one steady, or opposite ("an economy headwind but an industry tailwind"). A company the peer comparison didn't reach reads "too little reliable data to compare with its peers"; one with no score reads "not compared with peers".
 
 Pillars count equally (`WEIGHTS` in the script).
 

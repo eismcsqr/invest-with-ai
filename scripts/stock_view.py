@@ -25,9 +25,10 @@ Confidence of a pillar: the lowest confidence among its heaviest factors
 Answer line (default, open to change): only pillars at Medium confidence or
 better reach it; Low ones stay on their cards. Lean: only pillars that
 reach it and point one way (at least 0.5 either side) count, so steady ones
-don't pull it toward zero. All one way: "Leans favorable" or "Leans
-unfavorable". Both ways: their average decides when it is at least 1 either
-side, otherwise "Mixed".
+don't pull it toward zero. All one way: "The readings lean favorable" or
+"... unfavorable". Both ways: their average decides when it is at least 1
+either side, otherwise "Mixed readings". None either way: "Neutral readings".
+User-facing text calls the macro pillar "economy" (the wording doc).
 
 Events: the fourth pillar is the "Upcoming dates" task, not built yet. The
 view has an empty slot for it.
@@ -60,6 +61,7 @@ CHECK_OUT = ROOT / "data" / "company" / "stock_view"
 
 CONF = ["Low", "Medium", "High"]
 ANSWER_MIN_CONFIDENCE = "Medium"          # Low pillars stay on their cards
+SHOWN = {"macro": "economy", "industry": "industry"}   # pillar names in user-facing text
 WEIGHTS = {"company": 1.0, "macro": 1.0, "industry": 1.0}
 
 COMPANY_FACTORS = {"growth": "Growth", "profitability": "Profitability",
@@ -190,28 +192,28 @@ def company_pillar(c: dict) -> dict:
 def conditions(macro: dict, industry: dict) -> str:
     parts = {k: p for k, p in (("macro", macro), ("industry", industry)) if reaches(p)}
     if not parts:
-        return "macro and industry conditions too uncertain to call"
+        return "economy and industry conditions too uncertain to call"
     words = {k: ("tailwind" if sign(p["score"]) > 0 else "headwind" if sign(p["score"]) < 0
                  else "steady") for k, p in parts.items()}
     strong = {k: p["label"].startswith("Strong") for k, p in parts.items()}
 
     def wind(k: str) -> str:
-        phrase = f"{'strong ' if strong[k] else ''}{k} {words[k]}"
+        phrase = f"{'strong ' if strong[k] else ''}{SHOWN[k]} {words[k]}"
         return ("an " if phrase[0] in "aeiou" else "a ") + phrase
 
     if len(parts) == 1:
         (k,) = parts
-        return f"steady {k} conditions" if words[k] == "steady" else wind(k)
+        return f"steady {SHOWN[k]} conditions" if words[k] == "steady" else wind(k)
     m, i = words["macro"], words["industry"]
     if m == i == "steady":
-        return "steady macro and industry conditions"
+        return "steady economy and industry conditions"
     if m == i:
         adj = "strong " if strong["macro"] and strong["industry"] else ""
-        return f"{adj}macro and industry {m}s"
+        return f"{adj}economy and industry {m}s"
     if "steady" in (m, i):
         k = "macro" if m != "steady" else "industry"
         other = "industry" if k == "macro" else "macro"
-        return f"{wind(k)} and a steady {other}"
+        return f"{wind(k)} and a steady {SHOWN[other]}"
     return f"{wind('macro')} but {wind('industry')}"
 
 
@@ -224,20 +226,21 @@ def answer(company: dict, macro: dict, industry: dict) -> dict:
     if not used:
         lean = "Not enough to call"
     elif not moving:
-        lean = "Neutral"
+        lean = "Neutral readings"
     else:
         w = sum(WEIGHTS[k] for k in moving)
         lean_score = sum(WEIGHTS[k] * p["score"] for k, p in moving.items()) / w
         if len(signs) == 1 or abs(lean_score) >= 1.0:
-            lean = "Leans favorable" if lean_score > 0 else "Leans unfavorable"
+            lean = ("The readings lean favorable" if lean_score > 0
+                    else "The readings lean unfavorable")
         else:
-            lean = "Mixed"
+            lean = "Mixed readings"
     if reaches(company):
-        who = company["label"]
+        who = company["label"].replace("peers", "its peers")
     elif company["score"] is None:
         who = "Not compared with peers"
     else:
-        who = "Too little reliable data to compare with peers"
+        who = "Too little reliable data to compare with its peers"
     cond = conditions(macro, industry)
     if lean == "Not enough to call":
         line = f"{who}, with {cond}."
@@ -331,9 +334,9 @@ def write_check(views: list[dict], source: Path, out: Path) -> None:
         "Low ones stay on their cards.", "",
     ]
     lines += table("Lean", "lean") + table("Pillars that reach the answer line", "used")
-    lines += table("Company card", "company") + table("Macro card", "macro")
+    lines += table("Company card", "company") + table("Economy card", "macro")
     lines += table("Industry card", "industry") + table("Confidence by pillar", "conf")
-    lines += ["### Macro card by broad group", "", "| Group | Labels |", "|---|---|"]
+    lines += ["### Economy card by broad group", "", "| Group | Labels |", "|---|---|"]
     for g in BROAD_NAMES.values():
         labs = [(lab, c) for (gg, lab), c in by_group.items() if gg == g]
         if labs:

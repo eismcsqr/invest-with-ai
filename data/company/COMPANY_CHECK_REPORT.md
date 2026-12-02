@@ -15,7 +15,7 @@ Run: 2026-12-02. Source: Sharadar (direct API, bulk download of each table).
 
 ## Tables
 
-- **Tickers:** 17,894 companies with fundamentals, 49 French industry groups (famaindustry). Rows by table: stocks 21,052, fundamentals 17,894, holdings_investor 13,357, insiders 12,287, funds 10,132.
+- **Tickers:** 17,894 companies with fundamentals, 49 French industry groups (famaindustry). Rows by table: stocks 21,052, fundamentals 17,894, holdings_investor 13,358, insiders 12,288, funds 10,132.
 - **Fundamentals:** 17,090 companies with as-first-reported quarterly rows (687,027 rows). Rows by dimension: ARQ 687,027, ART 693,773, ARY 187,065, MRQ 724,629, MRT 744,133, MRY 203,885.
 - **Filing lag:** median 44 days from period end to filing, 90th percentile 89.
 - **Daily prices:** 45,647,693 rows, 21,052 tickers, 1997-12-31 to 2026-12-01. Rows by decade: 1990s 4,048,246, 2000s 16,356,608, 2010s 13,914,847, 2020s 11,327,992.

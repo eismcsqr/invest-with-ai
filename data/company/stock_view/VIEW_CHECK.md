@@ -8,24 +8,24 @@ Answer line rule: pillars at Medium confidence or better reach it; Low ones stay
 
 | | Companies | Share |
 |---|---|---|
-| Neutral | 2,403 | 44% |
-| Leans unfavorable | 1,696 | 31% |
-| Leans favorable | 869 | 16% |
-| Mixed | 498 | 9% |
-| Not enough to call | 34 | 1% |
+| Neutral | 2,423 | 44% |
+| Leans unfavorable | 1,277 | 23% |
+| Leans favorable | 1,013 | 18% |
+| Not enough to call | 433 | 8% |
+| Mixed | 354 | 6% |
 
 ### Pillars that reach the answer line
 
 | | Companies | Share |
 |---|---|---|
-| company + macro | 1,470 | 27% |
-| company + industry | 1,253 | 23% |
-| macro | 1,076 | 20% |
-| company + industry + macro | 994 | 18% |
-| industry + macro | 332 | 6% |
-| industry | 302 | 5% |
-| company | 39 | 1% |
-| none | 34 | 1% |
+| company + industry | 1,959 | 36% |
+| company + macro | 870 | 16% |
+| macro | 677 | 12% |
+| company | 639 | 12% |
+| industry | 562 | 10% |
+| none | 433 | 8% |
+| company + industry + macro | 288 | 5% |
+| industry + macro | 72 | 1% |
 
 ### Company card
 
@@ -59,12 +59,12 @@ Answer line rule: pillars at Medium confidence or better reach it; Low ones stay
 
 | | Companies | Share |
 |---|---|---|
-| macro: Medium | 3,648 | 66% |
+| macro: Low | 3,593 | 65% |
 | company: Medium | 3,047 | 55% |
 | industry: Medium | 2,881 | 52% |
 | industry: Low | 2,619 | 48% |
 | company: Low | 1,742 | 32% |
-| macro: Low | 1,628 | 30% |
+| macro: Medium | 1,683 | 31% |
 | company: High | 709 | 13% |
 | macro: High | 224 | 4% |
 | company: not scored | 2 | 0% |

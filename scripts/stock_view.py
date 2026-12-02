@@ -53,6 +53,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from stock_mapping import BROAD_NAMES, Mapper  # noqa: E402
+from company_measures import OUT_OF_SCORE  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 COMPANY_RESULTS = ROOT / "raw" / "company_results"
@@ -165,6 +166,8 @@ def company_pillar(c: dict) -> dict:
     score = num(c.get("score"))
     strengths, weaknesses, missing = [], [], []
     for f, name in COMPANY_FACTORS.items():
+        if f in OUT_OF_SCORE:          # not in the Basic score, so not on the card
+            continue
         r = num(c.get(f"{f}_reading"))
         if r is None:
             missing.append(name)

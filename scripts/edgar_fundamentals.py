@@ -84,6 +84,17 @@ TAGS = {
                "CommercialPaper"]],
     "debtnc": ["LongTermDebtNoncurrent", "LongTermDebtAndCapitalLeaseObligations",
                "LongTermNotesPayable", "SeniorLongTermNotes"],
+    # Current part of long-term debt alone, to split a reported total.
+    "ltdebt_c": ["LongTermDebtCurrent", "LongTermDebtAndCapitalLeaseObligationsCurrent"],
+    # Banks' borrowings outside the usual debt lines.
+    "bank_borrow": [["AdvancesFromFederalHomeLoanBanks", "OtherBorrowings"]],
+    # Lease liabilities (on the balance sheet since 2019).
+    "oplease_c": ["OperatingLeaseLiabilityCurrent"],
+    "oplease_nc": ["OperatingLeaseLiabilityNoncurrent"],
+    "oplease": ["OperatingLeaseLiability"],
+    "finlease_c": ["FinanceLeaseLiabilityCurrent"],
+    "finlease_nc": ["FinanceLeaseLiabilityNoncurrent"],
+    "finlease": ["FinanceLeaseLiability"],
     "debt_total": ["LongTermDebt", "DebtAndCapitalLeaseObligations",
                    "DebtInstrumentCarryingAmount"],
     "cashneq": ["CashAndCashEquivalentsAtCarryingValue",
@@ -127,6 +138,9 @@ TAGS = {
     "shares_bs": ["CommonStockSharesOutstanding"],
     "shares_wa": ["WeightedAverageNumberOfSharesOutstandingBasic"],
 }
+# Defaults; the comparison replaces them with the closest match to Sharadar.
+DEBT_RULE = "debt:core"
+EBIT_RULE = "ebit:pretax"
 FLOWS = {"revenue", "bank_revenue", "netinc", "pretax", "tax", "intexp", "opinc",
          "gp", "cor", "ncfo", "capex_paid", "depamor", "div_paid", "issued",
          "repurchased", "sbcomp", "rnd", "opex", "shares_wa"}
@@ -389,26 +403,50 @@ def company_rows(raw: dict, price_fn=None):
         v["intangibles"] = both if both is not None else (
             (gw or 0) + (it or 0) if gw is not None or it is not None else None)
         dc, dnc, dt_ = bal("debtc"), bal("debtnc"), bal("debt_total")
+        if dnc is None and dt_ is not None and dc is not None:
+            # A total of long-term debt with its current part shown apart.
+            dnc = max(dt_ - (bal("ltdebt_c") or 0), 0.0)
         if dc is not None or dnc is not None:
-            v["debt"] = (dc or 0) + (dnc or 0)
+            debt = (dc or 0) + (dnc or 0)
         elif dt_ is not None:
-            v["debt"] = dt_
+            debt = dt_
         elif v["assets"] is not None:
-            v["debt"] = 0.0     # a balance sheet with no debt lines: no debt
+            debt = 0.0     # a balance sheet with no debt lines: no debt
         else:
-            v["debt"] = None
+            debt = None
         # Long-term debt reported with no current part: nothing due within a year.
-        v["debtc"] = dc if dc is not None else (
-            0.0 if v["debt"] == 0 or (v["debt"] is not None and dnc is not None) else None)
+        debtc = dc if dc is not None else (
+            0.0 if debt == 0 or (debt is not None and dnc is not None) else None)
+        # Which lines count as debt differs between data sets, so several
+        # versions are kept; the comparison picks the one closest to Sharadar.
+        v["variants"] = variants = {}
+        variants["debt:core"] = (debt, debtc)
+        bb = bal("bank_borrow")
+        if bb and debt is not None:
+            debt, debtc = debt + bb, debtc
+        variants["debt:banks"] = (debt, debtc)
+
+        def lease(kind):
+            c, nc, tot = bal(kind + "_c"), bal(kind + "_nc"), bal(kind)
+            if tot is None and (c is not None or nc is not None):
+                tot = (c or 0) + (nc or 0)
+            if c is None and tot is not None and nc is not None:
+                c = max(tot - nc, 0.0)
+            return tot or 0.0, c or 0.0
+        ft, fc = lease("finlease")
+        ot, oc = lease("oplease")
+        add = (lambda d, x: None if d is None else d + x)
+        variants["debt:finance leases"] = (add(debt, ft), add(debtc, fc))
+        variants["debt:all leases"] = (add(debt, ft + ot), add(debtc, fc + oc))
+        v["debt"], v["debtc"] = variants[DEBT_RULE]
         v["cashneq"] = bal("cashneq")
         pretax, tax, ie = flow("pretax"), flow("tax"), flow("intexp")
         v["intexp"] = ie
-        if pretax is not None:
-            v["ebit"] = pretax + (ie or 0)
-        elif v["netinc"] is not None:
-            v["ebit"] = v["netinc"] + (tax or 0) + (ie or 0)
-        else:
-            v["ebit"] = None
+        e_pre = None if pretax is None else pretax + (ie or 0)
+        e_ni = None if v["netinc"] is None else v["netinc"] + (tax or 0) + (ie or 0)
+        variants["ebit:pretax"] = e_pre if e_pre is not None else e_ni
+        variants["ebit:net income"] = e_ni if e_ni is not None else e_pre
+        v["ebit"] = variants[EBIT_RULE]
         v["depamor"] = flow("depamor")
         v["ebitda"] = None if v["ebit"] is None else v["ebit"] + (v["depamor"] or 0)
         v["opinc"] = flow("opinc")

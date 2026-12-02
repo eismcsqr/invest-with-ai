@@ -47,6 +47,7 @@ OUT = cm.ROOT / "data" / "company" / "edgar"
 LOAD_FROM = dt.date(2007, 1, 1)
 FIRST_DATE = dt.date(2011, 12, 31)
 FUND = ["growth", "profitability", "balance", "capital"]
+NAN = float("nan")
 COMPARE_FIELDS = ["revenue", "netinc", "equity", "assets", "debt", "cashneq",
                   "ebit", "opinc", "gp", "ncfo", "capex", "depamor", "ncfdiv",
                   "ncfcommon", "sbcomp", "rnd", "inventory", "deferredrev",
@@ -130,6 +131,7 @@ def build_edgar(data: cm.Data, cik_map: dict, prices: dict, start: int):
         if k not in ("art", "arq", "notes"):
             setattr(ed, k, v)
     ed.art, ed.arq, ed.notes = defaultdict(list), defaultdict(list), []
+    ed.variants = {}
     notes = {}
     tag_use = Counter()
     in_zip = set()
@@ -150,6 +152,7 @@ def build_edgar(data: cm.Data, cik_map: dict, prices: dict, start: int):
             notes[t] = dict(note, rows=len(art))
             ed.art[t] = [(c, f, cm.FRow({k: x for k, x in v.items() if k in cm.FIX}))
                          for c, f, v in art if c >= start]
+            ed.variants[t] = {c: v["variants"] for c, f, v in art if c >= start}
             ed.arq[t] = [r for r in arq if r[0] >= start]
         n += 1
         if n % 2000 == 0:
@@ -171,6 +174,66 @@ def edgar_ticker_map() -> dict:
         return {}
     return {v["ticker"].upper().replace("-", "."): str(v["cik_str"]).zfill(10)
             for v in raw.values()}
+
+
+def choose_variants(sh: cm.Data, ed: cm.Data, asof: int) -> dict:
+    """Which version of debt and of EBIT matches Sharadar best on the latest
+    filing both have; that version then goes into every EDGAR row."""
+    kinds = {"debt": [k for k in ef_variant_names() if k.startswith("debt:")],
+             "ebit": [k for k in ef_variant_names() if k.startswith("ebit:")]}
+    fields = {"debt": ["debt", "debtc"], "ebit": ["ebit"]}
+    score = {k: {f: [0, 0, 0] for f in ("debt", "debtc", "ebit")}
+             for ks in kinds.values() for k in ks}
+
+    def close(x, y, tol):
+        d = max(abs(x), abs(y))
+        return d == 0 or abs(x - y) / d <= tol
+    for t, var in ed.variants.items():
+        ra = [r for r in sh.art.get(t, []) if r[1] <= asof]
+        if not ra or ra[-1][0] not in var:
+            continue
+        cal, row = ra[-1][0], ra[-1][2]
+        vs = var[cal]
+        for kind, ks in kinds.items():
+            for k in ks:
+                got = vs.get(k)
+                vals = got if isinstance(got, tuple) else (got,)
+                for f, y in zip(fields[kind], vals):
+                    x = row.get(f)
+                    if x is None or y is None:
+                        continue
+                    sc = score[k][f]
+                    sc[0] += 1
+                    sc[1] += close(x, y, 0.01)
+                    sc[2] += close(x, y, 0.10)
+    best = {}
+    for kind, ks in kinds.items():
+        f0 = fields[kind][0]
+        best[kind] = max(ks, key=lambda k: (score[k][f0][1] / max(score[k][f0][0], 1),
+                                            score[k][f0][2] / max(score[k][f0][0], 1)))
+    ix = cm.FIX
+    for t, rows in ed.art.items():
+        var = ed.variants.get(t, {})
+        for cal, _, fr in rows:
+            vs = var.get(cal)
+            if not vs:
+                continue
+            debt, debtc = vs[best["debt"]]
+            ebit = vs[best["ebit"]]
+            a = fr.a
+            a[ix["debt"]] = NAN if debt is None else debt
+            a[ix["debtc"]] = NAN if debtc is None else debtc
+            eq = fr.get("equity")
+            a[ix["invcap"]] = NAN if debt is None or eq is None else debt + eq
+            a[ix["ebit"]] = NAN if ebit is None else ebit
+            a[ix["ebitda"]] = NAN if ebit is None else ebit + (fr.get("depamor") or 0)
+    print("chosen:", best)
+    return {"best": best, "score": score}
+
+
+def ef_variant_names():
+    return ["debt:core", "debt:banks", "debt:finance leases", "debt:all leases",
+            "ebit:pretax", "ebit:net income"]
 
 
 # ------------------------------------------------------------------ helpers --
@@ -472,7 +535,7 @@ def write_csv(name, header, rows):
 
 def report(today_res, check, run_date, tag_use, prices_col):
     L = ["# Company scores on EDGAR alone", "",
-         f"Run: {run_date}. Fundamentals from SEC's bulk XBRL file (companyfacts.zip), "
+         f"Run: {run_date}. Fundamentals from SEC's XBRL company facts, "
          "swapped in for Sharadar's; the company list, industry groups, prices, 8-K "
          "results days, insider trades and institutional holdings still come from the "
          "Sharadar tables on the runner (they stand in for whatever replaces them). "
@@ -526,6 +589,18 @@ def report(today_res, check, run_date, tag_use, prices_col):
         for row in r["measures"]:
             L.append(f"| {row[1]}{'' if row[3] == 'yes' else ' (not scored)'} | {row[2]} | {row[4]:,} | "
                      f"{pct(row[5], row[4])} | {pct(row[6], row[4])} | {row[8]} | {row[9]} |")
+        var = r.get("variants")
+        if var:
+            L += ["", "### Which lines count as debt and EBIT", "",
+                  "Each version was tried on the latest filing both have; the one "
+                  f"closest to Sharadar is used everywhere below: **{var['best']['debt']}**, "
+                  f"**{var['best']['ebit']}**.", "",
+                  "| Version | Debt within 1% | Debt within 10% | Due within a year, within 1% | EBIT within 1% |",
+                  "|---|---|---|---|---|"]
+            for k, sc in var["score"].items():
+                d, c, e = sc["debt"], sc["debtc"], sc["ebit"]
+                L.append(f"| {k} | {pct(d[1], d[0])} | {pct(d[2], d[0])} | "
+                         f"{pct(c[1], c[0])} | {pct(e[1], e[0])} |")
         L += ["", "### Numbers on the same filing", "",
               "Latest period both have, companies with a fresh filing in both. "
               "Gaps here are mostly definitions (which lines count as debt, how "
@@ -609,7 +684,9 @@ def main() -> int:
     last_px = max((ds[-1] for ds in sh.px_d.values() if len(ds)), default=0)
     asof = last_px
     check, _ = cm.load_check()
+    var = choose_variants(sh, ed, asof)
     r = compare_today(sh, ed, asof, check, notes, cik_map, in_zip, sec_map, meta)
+    r["variants"] = var
     r["source"] = sh.notes[-1] if sh.notes else ""
     print(f"today: Sharadar {r['coverage']['fund_score'][0]:,}, EDGAR "
           f"{r['coverage']['fund_score'][1]:,} fundamentals scores")

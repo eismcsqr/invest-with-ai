@@ -13,11 +13,11 @@ Run: 2026-12-02. Written by `scripts/build_event_data.py`. Event types: `docs/ev
 | Major regulatory actions | industry | 7,328 | 0 | 2,194 | 1995-01-06 | 2026-11-30 |
 | Guidance changes | company | 19,653 | 148,470 | 0 | 2005-09-06 | 2026-12-01 |
 | Mergers and acquisitions | company | 25,198 | 101,989 | 0 | 1994-01-04 | 2026-12-01 |
-| Leadership changes | company | 45,039 | 237,749 | 0 | 1994-12-05 | 2026-12-01 |
-| Capital structure breaks | company | 33,372 | 0 | 0 | 1998-11-04 | 2026-12-01 |
+| Leadership changes | company | 45,021 | 237,749 | 0 | 1994-12-05 | 2026-12-01 |
+| Capital structure breaks | company | 33,363 | 0 | 0 | 1998-11-04 | 2026-12-01 |
 | Accounting and legal trouble | company | 70,910 | 0 | 0 | 1994-01-13 | 2026-12-01 |
 | Distress and restructuring | company | 17,268 | 0 | 0 | 1994-01-05 | 2026-12-01 |
-| Activist stakes | company | 22,516 | 155,932 | 0 | 1993-11-08 | 2026-12-01 |
+| Activist stakes | company | 22,669 | 155,932 | 0 | 1993-11-08 | 2026-12-01 |
 
 ## Checks
 
@@ -30,8 +30,8 @@ Run: 2026-12-02. Written by `scripts/build_event_data.py`. Event types: `docs/ev
 | Dates: regulatory events | pass | 9,522 events; 0 dated after today; 0 public after day 0; 0 with day 0 before the event date; 1 with no trading day within 5 days (no returns) |
 | Spot check: known events present | pass | Russia invades Ukraine (2022-02-24): found; oil price war crash (2020-03-09): found; oil jump (2008-09-22): found; 2016 election (2016-11-08): found; reciprocal tariffs (2025-04-02): found; steel and aluminum tariffs (Section 232) (2018-03-08): found |
 | Spot check: energy on the Mar 9, 2020 oil crash | pass | energy minus market -11.9% that day |
-| EDGAR search pulled | fail | 4678 query-months fetched, 0 from cache, 2 missing, in 1,305s |
-| Dates: company events | pass | 878,096 events; 0 dated after today; 0 public after day 0; 0 with day 0 before the event date; 49,788 with no trading day within 5 days (no returns) |
+| EDGAR search pulled | fail | 4678 query-months fetched, 0 from cache, 2 missing, in 1,333s |
+| Dates: company events | pass | 878,222 events; 0 dated after today; 0 public after day 0; 0 with day 0 before the event date; 49,788 with no trading day within 5 days (no returns) |
 | No look-ahead: Geopolitical risk spikes | pass | 147 events up to 2025-12-02 with all data, 147 with data cut at 2025-12-02; identical |
 | No look-ahead: Policy uncertainty spikes | pass | 218 events up to 2025-12-02 with all data, 218 with data cut at 2025-12-02; identical |
 | No look-ahead: Oil price moves | pass | 111 events up to 2025-12-02 with all data, 111 with data cut at 2025-12-02; identical |
@@ -62,12 +62,12 @@ Run: 2026-12-02. Written by `scripts/build_event_data.py`. Event types: `docs/ev
 | Count: delisted by the exchange or regulator | pass | 1,012 (write-up: 1,010; differences come from the point-in-time rules and one row per company and day) |
 | Count: Guidance changes (main rows) | pass | 19,653 company events |
 | Count: Mergers and acquisitions (main rows) | pass | 25,198 company events |
-| Count: Leadership changes (main rows) | pass | 45,039 company events |
-| Count: Capital structure breaks (main rows) | pass | 33,372 company events |
+| Count: Leadership changes (main rows) | pass | 45,021 company events |
+| Count: Capital structure breaks (main rows) | pass | 33,363 company events |
 | Count: Accounting and legal trouble (main rows) | pass | 70,910 company events |
 | Count: Distress and restructuring (main rows) | pass | 17,268 company events |
-| Count: Activist stakes (main rows) | pass | 22,516 company events |
-| Count: EDGAR SC 13D | pass | about 1,473 documents a quarter (write-up: about 1,586) |
+| Count: Activist stakes (main rows) | pass | 22,669 company events |
+| Count: EDGAR SC 13D | pass | about 1,483 documents a quarter (write-up: about 1,586) |
 | Count: EDGAR SC TO-T | pass | about 142 documents a quarter (write-up: about 200) |
 
 ## Event days against ordinary days (sector level, day 0)
@@ -100,13 +100,13 @@ Stock minus its French group (equal-weighted peers). Abs d0 is the median absolu
 | Mergers and acquisitions | target: tender offer filed | main | 863 | 798 | 841 | 0.995 | 1.254 | 0.79 | 0.254 | -0.381 | 0 |
 | Leadership changes | any officer or director change (8-K 5.02) | cross-check | 237,749 | 11,166 | 228,356 | 1.325 | 1.254 | 1.06 | -0.192 | -0.849 | 0 |
 | Leadership changes | CEO exit (effective immediately) | main | 4,480 | 3,130 | 4,338 | 1.693 | 1.254 | 1.35 | -0.250 | -1.258 | 0 |
-| Leadership changes | CEO exit (other wording) | main | 31,048 | 8,011 | 29,506 | 1.384 | 1.254 | 1.10 | -0.260 | -0.818 | 0 |
-| Leadership changes | CFO exit (effective immediately) | main | 875 | 711 | 859 | 1.783 | 1.254 | 1.42 | -0.334 | -1.828 | 0 |
-| Leadership changes | CFO exit (other wording) | main | 8,636 | 4,202 | 8,527 | 1.267 | 1.254 | 1.01 | -0.325 | -0.725 | 0 |
+| Leadership changes | CEO exit (other wording) | main | 31,050 | 8,012 | 29,508 | 1.384 | 1.254 | 1.10 | -0.260 | -0.817 | 0 |
+| Leadership changes | CFO exit (effective immediately) | main | 876 | 712 | 860 | 1.782 | 1.254 | 1.42 | -0.323 | -1.841 | 0 |
+| Leadership changes | CFO exit (other wording) | main | 8,615 | 4,200 | 8,507 | 1.272 | 1.254 | 1.01 | -0.325 | -0.724 | 0 |
 | Capital structure breaks | dividend cut of 25% or more | main | 2,015 | 1,465 | 1,996 | 1.334 | 1.254 | 1.06 | -0.128 | -1.140 | 0 |
 | Capital structure breaks | dividend stopped (no payment for 200 days) | main | 1,163 | 1,068 | 1,153 | 1.705 | 1.254 | 1.36 | -0.365 | -1.292 | 0 |
 | Capital structure breaks | first dividend | main | 1,632 | 1,632 | 1,615 | 1.278 | 1.254 | 1.02 | 0.448 | -0.792 | 0 |
-| Capital structure breaks | new share offering | main | 4,054 | 2,485 | 4,036 | 2.890 | 1.254 | 2.30 | -0.774 | -1.793 | 0 |
+| Capital structure breaks | new share offering | main | 4,045 | 2,484 | 4,027 | 2.886 | 1.254 | 2.30 | -0.768 | -1.772 | 0 |
 | Capital structure breaks | new share offering | main | 24,508 | 3,880 | 24,452 | 1.943 | 1.254 | 1.55 | -1.126 | -1.295 | 0 |
 | Accounting and legal trouble | auditor change (8-K 4.01) | main | 10,704 | 4,991 | 9,834 | 1.669 | 1.254 | 1.33 | -0.423 | -1.928 | 0 |
 | Accounting and legal trouble | auditor change, pre-2004 item | main | 6,806 | 3,558 | 5,029 | 1.820 | 1.254 | 1.45 | -0.306 | -1.686 | 0 |
@@ -120,7 +120,7 @@ Stock minus its French group (equal-weighted peers). Abs d0 is the median absolu
 | Distress and restructuring | delisted after bankruptcy or liquidation | main | 3,337 | 3,337 | 0 | 4.417 | 1.254 | 3.52 |  |  | 0 |
 | Distress and restructuring | layoffs, closures or exit costs (8-K 2.05) | main | 7,564 | 2,950 | 7,445 | 1.836 | 1.254 | 1.46 | -0.561 | -1.092 | 0 |
 | Activist stakes | 13D stake (Sharadar code 35, inferred) | cross-check | 155,932 | 13,869 | 134,945 | 1.581 | 1.254 | 1.26 | 0.020 | -1.199 | 0 |
-| Activist stakes | 13D stake of 5% or more | main | 20,956 | 8,926 | 20,742 | 1.708 | 1.254 | 1.36 | 0.296 | -1.202 | 0 |
+| Activist stakes | 13D stake of 5% or more | main | 21,109 | 8,957 | 20,894 | 1.707 | 1.254 | 1.36 | 0.299 | -1.200 | 0 |
 | Activist stakes | 13D stake of 5% or more | main | 1,560 | 1,228 | 1,508 | 2.130 | 1.254 | 1.70 | 0.145 | -2.294 | 0 |
 
 ## Gaps
@@ -128,7 +128,7 @@ Stock minus its French group (equal-weighted peers). Abs d0 is the median absolu
 - Regulation: agencies not mapped to an industry (rules kept, role unmapped): Personnel Management Office (201), Small Business Administration (164), Homeland Security Department (151), Social Security Administration (148), Occupational Safety and Health Administration (140), State Department (131), Farm Credit Administration (124), Employment and Training Administration (99), General Services Administration (90), Justice Department (79)
 - EDGAR search: 2 query-months not fetched this run (RuntimeError 2); they are fetched next run and the counts below are short until then.
 - Sector moves wait for French's data, which ends 2026-09-30: Geopolitical shocks 3, Trade and tariff actions 7, Elections and policy shocks 3, Energy and commodity supply shocks 4, Major regulatory actions 40 events have no full set of windows yet.
-- Company filings not tied to a stock: late quarterly report notice (NT 10-Q): no listed company 56,015, late annual report notice (NT 10-K): no listed company 30,837, 13D stake of 5% or more: no listed company 18,664, leadership: no listed company 9,816, new share offering: under 60 days of trading before (IPO) 5,100, new share offering: no listed company 2,468, 13D stake of 5% or more: ambiguous 2,386, merger proxy: no listed company 1,981, target: tender offer filed: no listed company 912, target: tender offer filed: ambiguous 748, leadership: ambiguous 8, merger proxy: ambiguous 5
+- Company filings not tied to a stock: late quarterly report notice (NT 10-Q): no listed company 56,015, late annual report notice (NT 10-K): no listed company 30,837, 13D stake of 5% or more: no listed company 18,783, leadership: no listed company 9,813, new share offering: under 60 days of trading before (IPO) 5,091, new share offering: no listed company 2,458, 13D stake of 5% or more: ambiguous 2,402, merger proxy: no listed company 1,981, target: tender offer filed: no listed company 912, target: tender offer filed: ambiguous 748, leadership: ambiguous 8, merger proxy: ambiguous 5
 - Filing times: Sharadar and EDGAR search give filing dates only, so the main company window is days 0 and 1, which covers filings after the 4 PM close.
 - Merger announcements are picked out by the deal filing that follows them: the 8-K was public that day, but choosing it uses a later filing (flagged later_filing).
 - OPEC meeting dates are not in v1 (agreed Nov 27); energy shocks are big oil moves.

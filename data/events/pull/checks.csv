@@ -6,8 +6,8 @@ Dates: market-wide events,pass,898 events; 0 dated after today; 0 public after d
 Dates: regulatory events,pass,"9,522 events; 0 dated after today; 0 public after day 0; 0 with day 0 before the event date; 1 with no trading day within 5 days (no returns)"
 Spot check: known events present,pass,Russia invades Ukraine (2022-02-24): found; oil price war crash (2020-03-09): found; oil jump (2008-09-22): found; 2016 election (2016-11-08): found; reciprocal tariffs (2025-04-02): found; steel and aluminum tariffs (Section 232) (2018-03-08): found
 "Spot check: energy on the Mar 9, 2020 oil crash",pass,energy minus market -11.9% that day
-EDGAR search pulled,fail,"4678 query-months fetched, 0 from cache, 2 missing, in 1,305s"
-Dates: company events,pass,"878,096 events; 0 dated after today; 0 public after day 0; 0 with day 0 before the event date; 49,788 with no trading day within 5 days (no returns)"
+EDGAR search pulled,fail,"4678 query-months fetched, 0 from cache, 2 missing, in 1,333s"
+Dates: company events,pass,"878,222 events; 0 dated after today; 0 public after day 0; 0 with day 0 before the event date; 49,788 with no trading day within 5 days (no returns)"
 No look-ahead: Geopolitical risk spikes,pass,"147 events up to 2025-12-02 with all data, 147 with data cut at 2025-12-02; identical"
 No look-ahead: Policy uncertainty spikes,pass,"218 events up to 2025-12-02 with all data, 218 with data cut at 2025-12-02; identical"
 No look-ahead: Oil price moves,pass,"111 events up to 2025-12-02 with all data, 111 with data cut at 2025-12-02; identical"
@@ -38,10 +38,10 @@ Count: delisted after bankruptcy or liquidation,pass,"3,337 (write-up: 3,337; di
 Count: delisted by the exchange or regulator,pass,"1,012 (write-up: 1,010; differences come from the point-in-time rules and one row per company and day)"
 Count: Guidance changes (main rows),pass,"19,653 company events"
 Count: Mergers and acquisitions (main rows),pass,"25,198 company events"
-Count: Leadership changes (main rows),pass,"45,039 company events"
-Count: Capital structure breaks (main rows),pass,"33,372 company events"
+Count: Leadership changes (main rows),pass,"45,021 company events"
+Count: Capital structure breaks (main rows),pass,"33,363 company events"
 Count: Accounting and legal trouble (main rows),pass,"70,910 company events"
 Count: Distress and restructuring (main rows),pass,"17,268 company events"
-Count: Activist stakes (main rows),pass,"22,516 company events"
-Count: EDGAR SC 13D,pass,"about 1,473 documents a quarter (write-up: about 1,586)"
+Count: Activist stakes (main rows),pass,"22,669 company events"
+Count: EDGAR SC 13D,pass,"about 1,483 documents a quarter (write-up: about 1,586)"
 Count: EDGAR SC TO-T,pass,about 142 documents a quarter (write-up: about 200)

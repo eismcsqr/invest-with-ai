@@ -10,13 +10,13 @@ Run: 2026-12-02 (every filing and price on or before this date). Source: Sharada
 | Same results with later data deleted (a year back) | pass | run for 2025-12-02: 0 of 5,469 companies differ between all data and data cut at that date; 0 dates after it used |
 | Companies that later left the market are kept | pass | 374 companies listed on 2025-12-02 aren't listed now and are still in that run |
 | Peer ranks spread evenly | pass | 19.9% of peer-set level ranks in the top fifth (expect about 20%) |
-| Most companies with fresh filings get a score | pass | 5,254 of the 5,328 with a filing in the last 200 days have a score |
+| Most companies with fresh filings get a score | pass | 5,328 of the 5,328 with a filing in the last 200 days have a score |
 
 ## Universe
 
 - **Listed common stocks on 2026-12-02:** 5,501 (a price in the week before), 5,328 with a filing in the last 200 days.
 - **Peer sets:** 4,187 companies above the size floor (smallest fifth by market value left out; floor $50 million). Smaller companies are still ranked against their group's peer set, with low confidence.
-- **Companies with a score:** 5,257. 98 have no French group in Sharadar and get no peer set.
+- **Companies with a score:** 5,499. 98 have no French group in Sharadar and get no peer set.
 - **Groups:** 48 detailed groups (Sharadar's French industry field uses his 48-group scheme), 12 broad groups from SIC codes.
 
 ## Factor coverage (all companies)
@@ -26,7 +26,7 @@ Run: 2026-12-02 (every filing and price on or before this date). Source: Sharada
 | Growth | 77% (4,235) | 350 | 1016 | 1365 | 1016 | 488 | 0 | 3,215 | 1,020 |
 | Profitability | 85% (4,687) | 142 | 1230 | 1382 | 1193 | 740 | 0 | 3,363 | 1,324 |
 | Balance sheet | 87% (4,765) | 264 | 949 | 1745 | 1168 | 639 | 3,229 | 545 | 991 |
-| Capital use | 92% (5,053) | 305 | 1087 | 1548 | 1265 | 848 | 3,772 | 229 | 1,052 |
+| Capital use | 92% (5,053) | 318 | 1084 | 1510 | 1271 | 870 | 3,788 | 213 | 1,052 |
 | Earnings surprise | 92% (5,048) | 880 | 972 | 1165 | 1074 | 957 | 0 | 3,939 | 1,109 |
 | Owner signals | 100% (5,499) | 0 | 946 | 2371 | 1802 | 380 | 0 | 3,980 | 1,519 |
 
@@ -41,7 +41,7 @@ Peer-set companies only (above the size floor), share in each band:
 | Earnings surprise | 20% | 20% | 20% | 20% | 20% |
 | Owner signals | 0% | 17% | 41% | 35% | 7% |
 
-Company confidence: High 715, Medium 3,077, Low 1,465 (the measured check of 2026-11-27 sets check 3).
+Company confidence: High 710, Medium 3,047, Low 1,742 (the measured check of 2026-11-27 sets check 3).
 
 ## Measures: missing rates among companies they apply to
 
@@ -76,7 +76,9 @@ Company confidence: High 715, Medium 3,077, Low 1,465 (the measured check of 202
 | Capex ÷ depreciation | Capital use | yes | 393 | 10% | 0 |
 | Capex ÷ revenue | Capital use | yes | 91 | 16% | 0 |
 | R&D ÷ revenue | Profitability | no | 1,784 | 21% | 0 |
+| Capex ÷ depreciation | Capital use | no | 393 | 10% | 0 |
 | Reinvestment rate (capex ÷ operating cash) | Capital use | no | 146 | 20% | 0 |
+| Capex ÷ revenue | Capital use | no | 91 | 16% | 0 |
 | Dividend payout ratio | Capital use | no | 130 | 32% | 0 |
 | Results-day move beyond peers | Earnings surprise | yes | 5,501 | 8% | 56 |
 | Net insider buying, 6 months | Owner signals | yes | 5,501 | 0% | 167 |

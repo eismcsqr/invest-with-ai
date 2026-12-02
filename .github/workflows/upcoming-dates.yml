@@ -9,7 +9,8 @@ name: Upcoming dates
 #
 # FRED_API_KEY (already set for the macro pull) cross-checks release dates.
 # SEC_USER_AGENT (a name and contact) is optional; SEC may refuse its ticker
-# list without one.
+# list without one; then ticker to SEC number comes from the Sharadar
+# tickers table (SHARADAR_API_KEY), which also stays on the runner.
 on:
   workflow_dispatch:
     inputs:
@@ -48,6 +49,7 @@ jobs:
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          SHARADAR_API_KEY: ${{ secrets.SHARADAR_API_KEY }}
         run: python scripts/upcoming_dates.py --limit "${{ github.event.inputs.limit || '1000' }}"
 
       - name: Commit data changes

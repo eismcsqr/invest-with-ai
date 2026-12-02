@@ -42,6 +42,15 @@ Each source has its own repository secret. A source whose secret is missing is s
 - **The six checks:** matches EDGAR within 1%, no number dated before its filing, splits handled, delisted names present, under 2% missing quarters (domestic common stocks), and the newest filing in the data within 5 days.
 - **SEC contact:** SEC asks scripts to name a contact. If SEC refuses the generic one, add a `SEC_USER_AGENT` secret such as `Your Name you@example.com`; until then the EDGAR check is skipped with a note.
 
+## Upcoming dates
+
+`scripts/upcoming_dates.py` builds the Coming up section: each scored stock's next three dates from its next results date and the next Fed decision, CPI release and jobs report. It runs every Saturday as the last step of the company data workflow, and on its own from `.github/workflows/upcoming-dates.yml`. Write-up, sources and licence terms: `docs/upcoming-dates.md`.
+
+- **Results date:** estimated from the company's SEC filings (8-K item 2.02): last year's release for the same quarter moved forward 52 weeks, or the usual gap since its last release. Marked as expected. A measured check against the past year's releases is in the report.
+- **Fed, CPI and jobs:** the Fed's FOMC calendar and the BLS release calendar, with FRED's release calendar as fallback and cross-check.
+- **Committed:** `data/upcoming/` (market dates, the measured check, a six-company spot check, `UPCOMING_CHECK_REPORT.md`). The per-stock file stays on the runner in `raw/upcoming/`.
+- **SEC and BLS contact:** both refuse scripts that don't name a contact. Add a `SEC_USER_AGENT` secret such as `Your Name you@example.com` and it is sent to both.
+
 ## Industry run
 
 `scripts/industry_assessment.py` runs the industry pillar on French's 12 groups from the data already in the repo and writes `results/industry_run/` (write-up: `docs/industry-run.md`). Standard library only; about a minute.

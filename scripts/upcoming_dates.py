@@ -215,7 +215,7 @@ def release_dates(f: Fetcher, today: dt.date, notes: list[str]) -> tuple[list[di
                 res = json.loads(f.get(FRED_DATES, {
                     "release_id": rid, "api_key": key, "file_type": "json",
                     "include_release_dates_with_no_data": "true",
-                    "realtime_start": today.isoformat(), "realtime_end": "9999-12-31",
+                    "realtime_start": "1776-07-04", "realtime_end": "9999-12-31",
                     "sort_order": "asc", "limit": 1000}, label=f"FRED release {rid} dates"))
                 fred[k] = {d(r["date"]) for r in res.get("release_dates", [])
                            if today <= d(r["date"]) <= horizon}
@@ -338,23 +338,35 @@ def sec_ticker_list(f: Fetcher) -> list[tuple[str, str]]:
     return [(v["ticker"].upper(), str(v["cik_str"]).zfill(10)) for v in data.values()]
 
 
-def sharadar_ciks() -> dict[str, str]:
-    """Ticker to CIK from the Sharadar tickers table on the runner, if there."""
-    from fetch_company_data import open_rows  # noqa: E402  (zip or csv reader)
+def sharadar_tickers() -> tuple[dict[str, str], list[str]]:
+    """Ticker to CIK, and active companies largest first, from the Sharadar
+    tickers table: the copy on the runner, or (standalone run) a fresh one."""
+    from fetch_company_data import download_table, open_rows  # noqa: E402
     path = next((SHARADAR_TICKERS / f"tickers{e}" for e in (".zip", ".csv")
                  if (SHARADAR_TICKERS / f"tickers{e}").exists()), None)
+    key = os.environ.get("SHARADAR_API_KEY", "").strip()
+    if path is None and key:
+        try:
+            path = download_table("tickers", key)
+        except Exception as e:  # noqa: BLE001
+            print(f"Sharadar tickers table: {e}")
     if path is None:
-        return {}
+        return {}, []
     header, rows = open_rows(path)
     ix = {h: i for i, h in enumerate(header)}
-    out = {}
+    ciks, active = {}, []
     for r in rows:
         if len(r) < len(header):
             continue
+        t = r[ix["ticker"]].upper()
         m = re.search(r"(?:cik[=/]?|/data/)0*(\d{1,10})", r[ix["secfilings"]], re.I)
         if m:
-            out.setdefault(r[ix["ticker"]].upper(), m.group(1).zfill(10))
-    return out
+            ciks.setdefault(t, m.group(1).zfill(10))
+        if r[ix["table"]].strip().upper() in ("SF1", "FUNDAMENTALS") and \
+                r[ix["isdelisted"]].strip().upper() in ("N", "NO", "FALSE", "0"):
+            size = r[ix["scalemarketcap"]][:1] if "scalemarketcap" in ix else ""
+            active.append((-int(size) if size.isdigit() else 0, t))
+    return ciks, [t for _, t in sorted(active)]
 
 
 def norm(t: str) -> str:
@@ -407,8 +419,9 @@ def main() -> int:
                      "contact) if SEC refuses the generic one.")
         sec_list, cik_source = [], ""
     ciks = {norm(t): c for t, c in reversed(sec_list)}  # first listing wins
+    sh_active: list[str] = []
     if not ciks or (scored and sum(norm(t) in ciks for t in scored) < 0.5 * len(scored)):
-        extra = sharadar_ciks()
+        extra, sh_active = sharadar_tickers()
         if extra:
             for t, c in extra.items():
                 ciks.setdefault(norm(t), c)
@@ -421,9 +434,12 @@ def main() -> int:
             if c not in seen:
                 seen.add(c)
                 stocks.append(t)
+        where = "SEC's ticker list"
+        if not stocks:
+            stocks, where = sh_active, "the Sharadar tickers table (active, largest first)"
         stocks = stocks[:args.limit] if args.limit else stocks
-        universe = (f"first {len(stocks):,} companies in SEC's ticker list"
-                    if args.limit else "every company in SEC's ticker list")
+        universe = (f"first {len(stocks):,} companies in {where}" if args.limit
+                    else f"every company in {where}")
     for t in SPOT:
         if t not in stocks:
             stocks.append(t)

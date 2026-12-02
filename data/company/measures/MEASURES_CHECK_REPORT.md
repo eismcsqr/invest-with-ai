@@ -26,7 +26,7 @@ Run: 2026-12-02 (every filing and price on or before this date). Source: Sharada
 | Growth | 77% (4,234) | 348 | 1014 | 1370 | 1013 | 489 | 0 | 3,214 | 1,020 |
 | Profitability | 85% (4,686) | 142 | 1233 | 1377 | 1193 | 741 | 0 | 3,362 | 1,324 |
 | Balance sheet | 87% (4,764) | 264 | 951 | 1742 | 1168 | 639 | 3,229 | 544 | 991 |
-| Capital use | 92% (5,052) | 318 | 1082 | 1511 | 1272 | 869 | 3,787 | 213 | 1,052 |
+| Capital use | 92% (5,052) | 305 | 1085 | 1549 | 1266 | 847 | 3,771 | 229 | 1,052 |
 | Earnings surprise | 92% (5,046) | 881 | 970 | 1167 | 1071 | 957 | 0 | 3,937 | 1,109 |
 | Owner signals | 100% (5,498) | 0 | 945 | 2372 | 1801 | 380 | 0 | 3,979 | 1,519 |
 
@@ -37,7 +37,7 @@ Peer-set companies only (above the size floor), share in each band:
 | Growth | 8% | 25% | 35% | 24% | 8% |
 | Profitability | 4% | 31% | 33% | 23% | 9% |
 | Balance sheet | 5% | 23% | 42% | 23% | 8% |
-| Capital use | 8% | 25% | 34% | 25% | 9% |
+| Capital use | 7% | 25% | 34% | 24% | 8% |
 | Earnings surprise | 20% | 20% | 20% | 20% | 20% |
 | Owner signals | 0% | 17% | 41% | 35% | 7% |
 
@@ -73,10 +73,10 @@ Company confidence: High 709, Medium 3,047, Low 1,742 (the measured check of 202
 | Change in share count | Capital use | yes | 5,500 | 9% | 90 |
 | Free cash flow yield | Capital use | yes | 4,899 | 12% | 84 |
 | Share-based pay ÷ revenue | Capital use | yes | 821 | 16% | 0 |
+| Capex ÷ depreciation | Capital use | yes | 393 | 10% | 0 |
+| Capex ÷ revenue | Capital use | yes | 91 | 16% | 0 |
 | R&D ÷ revenue | Profitability | no | 1,784 | 21% | 0 |
-| Capex ÷ depreciation | Capital use | no | 393 | 10% | 0 |
 | Reinvestment rate (capex ÷ operating cash) | Capital use | no | 145 | 20% | 0 |
-| Capex ÷ revenue | Capital use | no | 91 | 16% | 0 |
 | Dividend payout ratio | Capital use | no | 130 | 32% | 0 |
 | Results-day move beyond peers | Earnings surprise | yes | 5,500 | 8% | 56 |
 | Net insider buying, 6 months | Owner signals | yes | 5,500 | 0% | 167 |
@@ -110,8 +110,8 @@ Readings on the −1 to +1 scale and the company score (−3 to +3). No Sharadar
 | KO | Beer & Liquor | 0.0 | 0.5 | 0.5 | -0.5 | 0.5 | -0.5 | +0.3 (-0.5 to +1.6) | Low |
 | PGR | Insurance | -0.5 | 0.5 | 0.0 | 0.0 | -1.0 | -0.5 | -0.7 (-0.9 to -0.2) | High |
 | NEE | Utilities | 0.5 | 0.5 | 0.0 | 0.5 | 0.5 | 0.5 | +1.1 (-0.2 to +2.2) | Medium |
-| T | Communication | 0.0 | 0.0 | 0.0 | 0.5 | -1.0 | -0.5 | -0.5 (-1.3 to +0.5) | High |
-| CAT | Machinery | 0.5 | 0.5 | 0.0 | 0.5 | -1.0 | -0.5 | +0.0 (-0.8 to +1.2) | Medium |
+| T | Communication | 0.0 | 0.0 | 0.0 | 0.5 | -1.0 | -0.5 | -0.5 (-1.5 to +0.5) | High |
+| CAT | Machinery | 0.5 | 0.5 | 0.0 | 0.0 | -1.0 | -0.5 | -0.2 (-1.0 to +1.2) | Medium |
 | MRNA | Pharmaceutical Products | 0.5 | 0.0 | 0.0 | 0.5 | 0.0 | -1.0 | +0.1 (-0.5 to +1.2) | Medium |
 
 ## Notes

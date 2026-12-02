@@ -38,7 +38,7 @@ Each factor gets one measure of its move over the last 6 months, ranked against 
 
 **Context, not scored.** Each factor also shows a level (the yield, inflation over a year, real spending growth over a year, the dollar over a year), because a reader will ask "but inflation is 4%". The reading is about the move, because the exposures were measured as reactions to moves.
 
-**History.** `reading_history.csv` holds every month's reading since 1986 (dollar since 2016), each ranked only against the 20 years before it. Over that history a factor reads +1 or −1 about 30 to 45% of the time.
+**History.** `reading_history.csv` holds every month's reading since 1986 (dollar since 2016), each ranked only against the 20 years before it. Over that history a factor reads +1 or −1 about 25 to 45% of the time.
 
 ## Choices made, open to change
 

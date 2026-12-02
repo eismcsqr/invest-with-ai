@@ -41,7 +41,7 @@ Peer-set companies only (above the size floor), share in each band:
 | Earnings surprise | 20% | 20% | 20% | 20% | 20% |
 | Owner signals | 0% | 17% | 41% | 35% | 7% |
 
-Company confidence: High 710, Medium 3,047, Low 1,742 (the measured check of 2026-11-27 sets check 3).
+Company confidence: High 715, Medium 3,077, Low 1,465 (the measured check of 2026-12-02 sets check 3).
 
 ## Measures: missing rates among companies they apply to
 

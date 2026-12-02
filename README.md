@@ -42,6 +42,18 @@ Each source has its own repository secret. A source whose secret is missing is s
 - **The six checks:** matches EDGAR within 1%, no number dated before its filing, splits handled, delisted names present, under 2% missing quarters (domestic common stocks), and the newest filing in the data within 5 days.
 - **SEC contact:** SEC asks scripts to name a contact. If SEC refuses the generic one, add a `SEC_USER_AGENT` secret such as `Your Name you@example.com`; until then the EDGAR check is skipped with a note.
 
+## Macro now
+
+`scripts/macro_now.py` runs in the macro data pull and writes `results/macro_now/`: a current reading (−1, 0 or +1, with range and confidence) for rates, inflation, consumer spending and the dollar, from each factor's move over 6 months ranked against the last 20 years. Write-up: `docs/macro-now.md`.
+
+## Stock mapping
+
+`scripts/stock_mapping.py` runs right after Macro now and writes `results/stock_mapping/`: each industry group's measured macro exposures, its effect now (exposure × reading) and its industry scores. `config/french48_groups.csv` links Sharadar's 48 group names to French's 49 and 12 groups. Group-level only. Write-up: `docs/stock-mapping.md`.
+
+## Stock view
+
+`scripts/stock_view.py` runs in the company data pull after the company measures and builds each company's answer line and macro, industry and company cards. Per-company views stay on the runner (`raw/stock_view/`); only counts are committed (`data/company/stock_view/`). Write-up: `docs/stock-view.md`.
+
 ## Upcoming dates
 
 `scripts/upcoming_dates.py` builds the Coming up section: each scored stock's next three dates from its next results date and the next Fed decision, CPI release and jobs report. It runs every Saturday as the last step of the company data workflow, and on its own from `.github/workflows/upcoming-dates.yml`. Write-up, sources and licence terms: `docs/upcoming-dates.md`.
@@ -92,3 +104,13 @@ It uses the Fed decision days in `data/events/fomc_decisions.csv` (rows marked f
 ## Event sources check
 
 `.github/workflows/event-sources.yml` runs `scripts/check_event_sources.py` on demand and whenever the script or workflow changes. It opens the candidate source for each of the 12 event types (geopolitical risk and trade policy uncertainty indexes, FRED, the Federal Register API, Sharadar's events and corporate actions tables, SEC EDGAR) and commits counts and date ranges to `data/events/sources/` (summary: `EVENT_SOURCES_CHECK.md`). Write-up and the chosen source per type: `docs/event-sources.md`. Needs `SHARADAR_API_KEY` and `FRED_API_KEY`; `SEC_USER_AGENT` is optional and opens SEC's quarterly index files (from 1993).
+
+## Event data pull
+
+`.github/workflows/event-data.yml` runs `scripts/build_event_data.py` every Saturday at 10 AM Pacific (after the company pull), on demand from the Actions tab, and whenever the script, the agency map or the workflow changes. It pulls all 12 event types from their checked sources, writes one event table per level and lines each event up with returns around it. Write-up: `docs/event-data.md`.
+
+- **Market-wide and industry events** (risk index spikes, tariff actions, elections, policy uncertainty spikes, big oil moves, significant final rules) are committed in `data/events/pull/` with each French group's move against the market (`sector_moves_12.csv`, `sector_moves_49.csv`). Rules are tied to industries through `config/regulation_agencies.csv`.
+- **Company events** (guidance, mergers, leadership, capital structure, accounting, distress, activist stakes) come from Sharadar and SEC EDGAR. They and their stock-minus-peer returns stay on the runner (`raw/event_results/`, licence); only counts and medians are committed (`company_event_summary.csv`).
+- **No look-ahead:** spike days, off-cycle guidance and dividend breaks use only earlier data, checked by rerunning on data cut a year back. Merger announcements are the one exception (flagged `later_filing`).
+- **Secrets:** `SHARADAR_API_KEY`, `FRED_API_KEY`; `SEC_USER_AGENT` optional. SEC search results are cached between runs, so the first run takes longest.
+- **Check report:** `data/events/pull/EVENT_DATA_CHECK.md`.

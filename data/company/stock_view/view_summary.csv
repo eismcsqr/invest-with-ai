@@ -1,0 +1,36 @@
+what,value,companies,share
+lean,Neutral,2403,43.7
+lean,Leans unfavorable,1696,30.8
+lean,Leans favorable,869,15.8
+lean,Mixed,498,9.1
+lean,Not enough to call,34,0.6
+company,In line with peers,2378,43.2
+company,Below peers,1543,28.1
+company,Above peers,997,18.1
+company,Well below peers,450,8.2
+company,Well above peers,130,2.4
+company,Not scored,2,0.0
+macro,Neutral,4090,74.4
+macro,Headwind,1270,23.1
+macro,Strong headwind,128,2.3
+macro,Strong tailwind,12,0.2
+industry,Neutral,3262,59.3
+industry,Headwind,1357,24.7
+industry,Tailwind,881,16.0
+used,company + macro,1470,26.7
+used,company + industry,1253,22.8
+used,macro,1076,19.6
+used,company + industry + macro,994,18.1
+used,industry + macro,332,6.0
+used,industry,302,5.5
+used,company,39,0.7
+used,none,34,0.6
+conf,macro: Medium,3648,66.3
+conf,company: Medium,3047,55.4
+conf,industry: Medium,2881,52.4
+conf,industry: Low,2619,47.6
+conf,company: Low,1742,31.7
+conf,macro: Low,1628,29.6
+conf,company: High,709,12.9
+conf,macro: High,224,4.1
+conf,company: not scored,2,0.0

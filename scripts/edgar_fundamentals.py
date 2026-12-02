@@ -31,17 +31,22 @@ filed on or before that filing's date.
 from __future__ import annotations
 
 import datetime as dt
+import gzip
 import io
 import json
+import threading
 import os
 import time
+import urllib.error
 import urllib.request
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from bisect import bisect_left, bisect_right
 from collections import Counter, defaultdict
 from pathlib import Path
 
 FACTS_ZIP = "https://www.sec.gov/Archives/edgar/daily-index/xbrl/companyfacts.zip"
+FACTS_API = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json"
 TICKERS_JSON = "https://www.sec.gov/files/company_tickers.json"
 USER_AGENT = "invest-with-ai-data-pull"
 
@@ -458,9 +463,71 @@ def company_rows(raw: dict, price_fn=None):
             sorted(arq.values(), key=lambda r: r[0]), notes)
 
 
+def fetch_each(ciks: list, folder: Path, ua: str | None = None,
+               per_second: float = 8.0, workers: int = 6) -> dict:
+    """Each company's facts from SEC's API (data.sec.gov), saved gzipped to
+    `folder`, at most `per_second` requests a second (SEC allows 10).
+    Used when the bulk zip is refused. Returns counts by outcome."""
+    ua = ua or os.environ.get("SEC_USER_AGENT", "").strip() or USER_AGENT
+    folder.mkdir(parents=True, exist_ok=True)
+    lock = threading.Lock()
+    nxt = [time.time()]
+    out = Counter()
+
+    def one(cik):
+        dest = folder / f"CIK{cik}.json.gz"
+        if dest.exists():
+            return "cached"
+        for attempt in range(4):
+            with lock:
+                wait = nxt[0] - time.time()
+                nxt[0] = max(nxt[0], time.time()) + 1 / per_second
+            if wait > 0:
+                time.sleep(wait)
+            req = urllib.request.Request(FACTS_API.format(cik=cik),
+                                         headers={"User-Agent": ua,
+                                                  "Accept-Encoding": "gzip"})
+            try:
+                with urllib.request.urlopen(req, timeout=120) as resp:
+                    body = resp.read()
+                    if resp.headers.get("Content-Encoding") != "gzip":
+                        body = gzip.compress(body)
+                dest.write_bytes(body)
+                return "ok"
+            except urllib.error.HTTPError as e:
+                if e.code == 404:
+                    return "no facts"
+                if e.code not in (429, 500, 502, 503, 504):
+                    return f"HTTP {e.code}"
+            except Exception:       # noqa: BLE001 - retried
+                pass
+            time.sleep(2 ** attempt)
+        return "failed"
+
+    t0 = time.time()
+    with ThreadPoolExecutor(workers) as ex:
+        for i, r in enumerate(ex.map(one, ciks), 1):
+            out[r] += 1
+            if i % 1000 == 0:
+                print(f"  {i:,} of {len(ciks):,} fetched in {time.time() - t0:,.0f}s "
+                      f"({dict(out)})", flush=True)
+    return dict(out)
+
+
 def iter_companies(zip_path: Path, ciks: set | None = None):
-    """(cik, raw facts) for each company in companyfacts.zip, optionally
-    only the CIKs given (10-digit strings)."""
+    """(cik, raw facts) for each company in companyfacts.zip, or in a folder
+    of CIK*.json.gz files, optionally only the CIKs given (10-digit strings)."""
+    if zip_path.is_dir():
+        for p in sorted(zip_path.glob("CIK*.json.gz")):
+            cik = p.name[3:13]
+            if ciks is not None and cik not in ciks:
+                continue
+            try:
+                raw = json.loads(gzip.decompress(p.read_bytes()))
+            except (ValueError, OSError, UnicodeDecodeError):
+                continue
+            yield cik, raw.get("facts", {})
+        return
     with zipfile.ZipFile(zip_path) as zf:
         for info in zf.infolist():
             name = info.filename

@@ -107,9 +107,24 @@ def unadjusted_prices(tickers: set, start: int) -> tuple[dict, str]:
 def build_edgar(data: cm.Data, cik_map: dict, prices: dict, start: int):
     """A copy of `data` with EDGAR fundamentals in place of Sharadar's."""
     zp = RAW_EDGAR / "companyfacts.zip"
+    source = "bulk file (companyfacts.zip)"
     if not zp.exists():
-        ef.download(ef.FACTS_ZIP, zp)
-    print(f"companyfacts.zip: {zp.stat().st_size / 1e9:,.2f} GB")
+        try:
+            ef.download(ef.FACTS_ZIP, zp)
+            print(f"companyfacts.zip: {zp.stat().st_size / 1e9:,.2f} GB")
+        except RuntimeError as e:
+            # SEC refuses the bulk file without a named contact (the
+            # SEC_USER_AGENT secret); its per-company API takes the generic one.
+            print(f"{e}; fetching each company from SEC's API instead")
+            zp.unlink(missing_ok=True)
+            zp = RAW_EDGAR / "facts"
+            # Only companies with a price since the start (the rest can't be scored).
+            want = sorted(c for c, ts in cik_map.items()
+                          if any(t in data.px_d for t in ts))
+            got = ef.fetch_each(want, zp)
+            print(f"SEC API: {got}")
+            source = f"SEC's per-company API ({got.get('ok', 0) + got.get('cached', 0):,} companies)"
+    data.notes.append(source)
     ed = cm.Data()
     for k, v in vars(data).items():
         if k not in ("art", "arq", "notes"):
@@ -467,7 +482,7 @@ def report(today_res, check, run_date, tag_use, prices_col):
     if r:
         d = dt.date.fromordinal(r["asof"])
         u = r["universe"]
-        L += [f"## Today ({d})", "",
+        L += [f"EDGAR facts read from {r.get('source', '')}.", "", f"## Today ({d})", "",
               "| | Sharadar | EDGAR |", "|---|---|---|",
               f"| Listed common stocks | {u:,} | {u:,} |",
               f"| With a filing in the last 200 days | {r['sh_fresh']:,} | {r['ed_fresh']:,} |",
@@ -595,6 +610,7 @@ def main() -> int:
     asof = last_px
     check, _ = cm.load_check()
     r = compare_today(sh, ed, asof, check, notes, cik_map, in_zip, sec_map, meta)
+    r["source"] = sh.notes[-1] if sh.notes else ""
     print(f"today: Sharadar {r['coverage']['fund_score'][0]:,}, EDGAR "
           f"{r['coverage']['fund_score'][1]:,} fundamentals scores")
     gone = {t for t, ds in sh.px_d.items() if len(ds) and ds[-1] < last_px - 30}

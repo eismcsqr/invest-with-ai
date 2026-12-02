@@ -8,9 +8,9 @@ Answer line rule: pillars at Medium confidence or better reach it; Low ones stay
 
 | | Companies | Share |
 |---|---|---|
-| Neutral readings | 2,423 | 44% |
-| The readings lean unfavorable | 1,277 | 23% |
-| The readings lean favorable | 1,013 | 18% |
+| Neutral readings | 2,426 | 44% |
+| The readings lean unfavorable | 1,279 | 23% |
+| The readings lean favorable | 1,008 | 18% |
 | Not enough to call | 433 | 8% |
 | Mixed readings | 354 | 6% |
 
@@ -31,11 +31,11 @@ Answer line rule: pillars at Medium confidence or better reach it; Low ones stay
 
 | | Companies | Share |
 |---|---|---|
-| In line with peers | 2,378 | 43% |
-| Below peers | 1,543 | 28% |
-| Above peers | 997 | 18% |
-| Well below peers | 450 | 8% |
-| Well above peers | 130 | 2% |
+| In line with peers | 2,384 | 43% |
+| Below peers | 1,545 | 28% |
+| Above peers | 996 | 18% |
+| Well below peers | 445 | 8% |
+| Well above peers | 128 | 2% |
 | Not scored | 2 | 0% |
 
 ### Economy card

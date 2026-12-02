@@ -8,11 +8,11 @@ Answer line rule: pillars at Medium confidence or better reach it; Low ones stay
 
 | | Companies | Share |
 |---|---|---|
-| Neutral | 2,423 | 44% |
-| Leans unfavorable | 1,277 | 23% |
-| Leans favorable | 1,013 | 18% |
+| Neutral readings | 2,423 | 44% |
+| The readings lean unfavorable | 1,277 | 23% |
+| The readings lean favorable | 1,013 | 18% |
 | Not enough to call | 433 | 8% |
-| Mixed | 354 | 6% |
+| Mixed readings | 354 | 6% |
 
 ### Pillars that reach the answer line
 
@@ -38,7 +38,7 @@ Answer line rule: pillars at Medium confidence or better reach it; Low ones stay
 | Well above peers | 130 | 2% |
 | Not scored | 2 | 0% |
 
-### Macro card
+### Economy card
 
 | | Companies | Share |
 |---|---|---|
@@ -69,7 +69,7 @@ Answer line rule: pillars at Medium confidence or better reach it; Low ones stay
 | macro: High | 224 | 4% |
 | company: not scored | 2 | 0% |
 
-### Macro card by broad group
+### Economy card by broad group
 
 | Group | Labels |
 |---|---|

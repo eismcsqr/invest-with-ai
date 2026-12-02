@@ -4,8 +4,9 @@ name: Company data pull
 # 8-K events, corporate actions) with the bulk route, runs the six data
 # checks agreed on Nov 25, and commits the small files built from them to
 # data/company/, then builds the company factor measures and peer ranks
-# (scripts/company_measures.py), each company's stock view
-# (scripts/stock_view.py) and the upcoming dates (scripts/upcoming_dates.py).
+# (scripts/company_measures.py), the Price card's TradingView symbols
+# (scripts/price_chart.py), each company's stock view (scripts/stock_view.py)
+# and the upcoming dates (scripts/upcoming_dates.py).
 # The raw tables stay on the runner: too big for the
 # repository, and the personal licence does not allow redistributing them.
 #
@@ -24,6 +25,7 @@ on:
       - scripts/company_measures.py
       - scripts/stock_view.py
       - scripts/stock_mapping.py
+      - scripts/price_chart.py
       - .github/workflows/company-data.yml
 
 permissions:
@@ -59,6 +61,15 @@ jobs:
         if: ${{ !cancelled() }}
         run: python scripts/company_measures.py
 
+      # Each ticker's TradingView symbol for the Price card, from SEC's public
+      # ticker and exchange list (committed: data/price/). Keeps the earlier
+      # list if SEC refuses.
+      - name: Price chart symbols
+        if: ${{ !cancelled() }}
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python scripts/price_chart.py --symbols
+
       # Each company's answer line and macro, industry and company cards.
       # Per-company views stay on the runner (raw/stock_view/); only counts
       # are committed (data/company/stock_view/).
@@ -84,6 +95,7 @@ jobs:
           [ -d data/company ] || { echo "No data folder to commit."; exit 0; }
           git add data/company
           [ -d data/upcoming ] && git add data/upcoming
+          [ -d data/price ] && git add data/price
           if git diff --cached --quiet; then
             echo "No data changes."
             exit 0

@@ -39,6 +39,16 @@ debtnc,LongTermDebtNoncurrent,4544
 debtnc,LongTermDebtAndCapitalLeaseObligations,1398
 debtnc,LongTermNotesPayable,1105
 debtnc,SeniorLongTermNotes,310
+ltdebt_c,LongTermDebtCurrent,4203
+ltdebt_c,LongTermDebtAndCapitalLeaseObligationsCurrent,1138
+bank_borrow,AdvancesFromFederalHomeLoanBanks,471
+bank_borrow,OtherBorrowings,487
+oplease_c,OperatingLeaseLiabilityCurrent,5338
+oplease_nc,OperatingLeaseLiabilityNoncurrent,5323
+oplease,OperatingLeaseLiability,6201
+finlease_c,FinanceLeaseLiabilityCurrent,2044
+finlease_nc,FinanceLeaseLiabilityNoncurrent,2040
+finlease,FinanceLeaseLiability,2471
 debt_total,LongTermDebt,5567
 debt_total,DebtAndCapitalLeaseObligations,842
 debt_total,DebtInstrumentCarryingAmount,3371

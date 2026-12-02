@@ -1,6 +1,6 @@
 # Upcoming dates check report
 
-Run: 2026-12-02. Written by scripts/upcoming_dates.py in 279s (1,015 SEC requests).
+Run: 2026-12-02. Written by scripts/upcoming_dates.py in 156s (1,015 SEC requests).
 
 ## Checks
 
@@ -11,14 +11,14 @@ Run: 2026-12-02. Written by scripts/upcoming_dates.py in 279s (1,015 SEC request
 | Jobs report: at least one date ahead | pass | next 2026-12-04, 1 in the next 400 days |
 | Most stocks matched to an SEC number | pass | 1,000 of 1,000 |
 | Most matched stocks get a results date | FAIL | 791 of 1,000 |
-| Estimates within a week for most past releases | pass | 2,839 of 3,246 releases in the past year |
+| Estimates within a week for most past releases | pass | 2,839 of 3,247 releases in the past year |
 | No results date before the run date | pass | 0 found |
 
 ## Stocks
 
 - **Stocks:** 1,000 (first 1,000 companies in the Sharadar tickers table (active, largest first), plus the six spot-check companies).
 - **SEC numbers from:** Sharadar tickers table.
-- **Results date basis:** same quarter last year 439, usual gap 352, no results filings 189, late (last year's date has passed) 12, no results filing in 200 days 8.
+- **Results date basis:** same quarter last year 774, no results filings 189, usual gap 17, late (last year's date has passed) 12, no results filing in 200 days 8.
 - **Per-stock file:** raw/upcoming/ on the runner (the stock list comes from the licensed company data).
 
 ## Measured check of the results date estimate
@@ -27,9 +27,9 @@ Each 8-K item 2.02 filed in the past year, estimated 21 days before it from the 
 
 | Basis | Releases | Exact | Within 1 day | Within 3 days | Within 7 days | Off by over 14 days | Median days off |
 |---|---|---|---|---|---|---|---|
-| all | 3246 | 50% | 63% | 69% | 87% | 8% | 1 |
-| same quarter last year | 3037 | 53% | 66% | 73% | 92% | 3% | 0 |
-| usual gap | 209 | 8% | 12% | 15% | 20% | 73% | 38 |
+| all | 3247 | 50% | 63% | 69% | 87% | 8% | 1 |
+| same quarter last year | 3153 | 51% | 64% | 70% | 89% | 7% | 0 |
+| usual gap | 94 | 18% | 28% | 34% | 45% | 40% | 11 |
 
 933 estimates were early and 701 late.
 
@@ -38,10 +38,10 @@ Each 8-K item 2.02 filed in the past year, estimated 21 days before it from the 
 | Stock | Last results filing | Expected next | Basis | Same quarter last year |
 |---|---|---|---|---|
 | AAPL | 2026-11-02 | 2027-01-28 | same quarter last year | 2026-01-29 |
-| HD | 2026-11-17 | 2027-02-16 | usual gap |  |
+| HD | 2026-11-17 | 2027-02-23 | same quarter last year | 2026-02-24 |
 | JNJ | 2026-10-13 | 2027-01-20 | same quarter last year | 2026-01-21 |
 | JPM | 2026-10-13 | 2027-01-12 | same quarter last year | 2026-01-13 |
-| WMT | 2026-11-19 | 2027-02-18 | usual gap | 2026-02-19 |
+| WMT | 2026-11-19 | 2027-02-18 | same quarter last year | 2026-02-19 |
 | XOM | 2026-10-30 | 2027-01-29 | usual gap |  |
 
 ## Next market dates

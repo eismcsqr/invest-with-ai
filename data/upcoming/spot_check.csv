@@ -1,7 +1,7 @@
 ticker,last_results_filing,expected_next,basis,same_quarter_last_year
 AAPL,2026-11-02,2027-01-28,same quarter last year,2026-01-29
-HD,2026-11-17,2027-02-16,usual gap,
+HD,2026-11-17,2027-02-23,same quarter last year,2026-02-24
 JNJ,2026-10-13,2027-01-20,same quarter last year,2026-01-21
 JPM,2026-10-13,2027-01-12,same quarter last year,2026-01-13
-WMT,2026-11-19,2027-02-18,usual gap,2026-02-19
+WMT,2026-11-19,2027-02-18,same quarter last year,2026-02-19
 XOM,2026-10-30,2027-01-29,usual gap,

@@ -4,7 +4,8 @@ name: Company data pull
 # 8-K events, corporate actions) with the bulk route, runs the six data
 # checks agreed on Nov 25, and commits the small files built from them to
 # data/company/, then builds the company factor measures and peer ranks
-# (scripts/company_measures.py). The raw tables stay on the runner: too big for the
+# (scripts/company_measures.py) and the upcoming dates
+# (scripts/upcoming_dates.py). The raw tables stay on the runner: too big for the
 # repository, and the personal licence does not allow redistributing them.
 #
 # Needs the SHARADAR_API_KEY repository secret. SEC_USER_AGENT is optional
@@ -32,7 +33,7 @@ concurrency:
 jobs:
   pull:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 100
     env:
       PYTHONDONTWRITEBYTECODE: "1"
     steps:
@@ -55,6 +56,16 @@ jobs:
         if: ${{ !cancelled() }}
         run: python scripts/company_measures.py
 
+      # Coming up: each scored stock's next results date (estimated from SEC
+      # filings) and the next Fed, CPI and jobs dates. Market dates and checks
+      # are committed (data/upcoming/); the per-stock file stays on the runner.
+      - name: Upcoming dates
+        if: ${{ !cancelled() }}
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python scripts/upcoming_dates.py
+
       - name: Commit data changes
         if: ${{ !cancelled() }}
         run: |
@@ -62,6 +73,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           [ -d data/company ] || { echo "No data folder to commit."; exit 0; }
           git add data/company
+          [ -d data/upcoming ] && git add data/upcoming
           if git diff --cached --quiet; then
             echo "No data changes."
             exit 0

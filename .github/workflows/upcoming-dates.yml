@@ -1,0 +1,70 @@
+name: Upcoming dates
+
+# Coming up section: next results date per stock (estimated from SEC
+# filings) plus the next Fed decision, CPI release and jobs report. The
+# weekly run is a step in the company data workflow, where the scored-stock
+# list is on the runner. This workflow runs the same script on its own, on
+# demand or when the script changes, on the largest companies in SEC's
+# ticker list, and commits data/upcoming/.
+#
+# FRED_API_KEY (already set for the macro pull) cross-checks release dates.
+# SEC_USER_AGENT (a name and contact) is optional; SEC may refuse its ticker
+# list without one.
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "How many of SEC's largest companies to read"
+        default: "1000"
+  push:
+    branches:
+      - main
+      - "claude/**"
+    paths:
+      - scripts/upcoming_dates.py
+      - .github/workflows/upcoming-dates.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: upcoming-dates-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  dates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Upcoming dates
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python scripts/upcoming_dates.py --limit "${{ github.event.inputs.limit || '1000' }}"
+
+      - name: Commit data changes
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -d data/upcoming ] || { echo "No data folder to commit."; exit 0; }
+          git add data/upcoming
+          if git diff --cached --quiet; then
+            echo "No data changes."
+            exit 0
+          fi
+          git commit -m "Update upcoming dates ($(date -u +%Y-%m-%d))"
+          for attempt in 1 2 3; do
+            if git push; then exit 0; fi
+            git pull --rebase
+          done
+          echo "::error::Could not push the data commit."
+          exit 1

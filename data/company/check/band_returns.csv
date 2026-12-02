@@ -1,8 +1,8 @@
 factor,reading,quarters,mean_rel_return_pct
 growth,1.0,102,+1.24
 growth,0.5,102,+1.74
-growth,0.0,102,+1.62
-growth,-0.5,102,+1.38
+growth,0.0,102,+1.61
+growth,-0.5,102,+1.39
 growth,-1.0,102,+1.05
 profitability,1.0,102,+1.33
 profitability,0.5,102,+1.77

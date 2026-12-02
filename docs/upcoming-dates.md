@@ -25,7 +25,7 @@ So the job estimates results dates from SEC filings for now. A licensed calendar
 
 Companies file an 8-K with item 2.02 the day they release quarterly results.
 
-1. **Same quarter last year:** take the release filed 300 to 430 days ago and move it forward 52 weeks, which keeps its weekday (most companies report on the same weekday each year). It must land 50 to 135 days after the company's latest release, or it belongs to another quarter.
+1. **Same quarter last year:** take the release filed about a year before the next one is due (220 to 420 days before the run date) and move it forward 52 weeks, which keeps its weekday (most companies report on the same weekday each year). It must land 50 to 135 days after the company's latest release, or it belongs to another quarter.
 2. **Usual gap:** with no release a year back, add the company's usual gap between releases (median of the last four gaps of 60 to 120 days, or 91 days) to its latest release.
 3. **No date:** no release in the last 200 days, no 2.02 filings at all (most foreign companies, which file 6-Ks instead, and funds), or "late", when last year's date for this quarter has passed and no new release has come.
 

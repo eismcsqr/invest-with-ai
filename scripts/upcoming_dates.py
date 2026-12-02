@@ -88,7 +88,7 @@ MARKET_DAYS = 400          # how far ahead market dates are kept
 
 # Results date estimate.
 WEEK52 = 364               # a year moved by whole weeks keeps the weekday
-SAME_QUARTER_WINDOW = (300, 430)  # last year's release: this many days before the date
+SAME_QUARTER_WINDOW = (220, 420)  # last year's release: this many days before the run date
 MIN_GAP = 50               # an estimate this close to the last release is skipped
 MAX_GAP = 135              # nor one further than this from it (that is a later quarter)
 STALE = 200                # no release for this long = no estimate

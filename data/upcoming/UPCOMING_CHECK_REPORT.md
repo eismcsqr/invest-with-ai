@@ -1,6 +1,6 @@
 # Upcoming dates check report
 
-Run: 2026-12-02. Written by scripts/upcoming_dates.py in 173s (1,034 SEC requests).
+Run: 2026-12-02. Written by scripts/upcoming_dates.py in 145s (1,034 SEC requests).
 
 ## Checks
 
@@ -10,7 +10,7 @@ Run: 2026-12-02. Written by scripts/upcoming_dates.py in 173s (1,034 SEC request
 | CPI release: at least one date ahead | pass | next 2026-12-10, 1 in the next 400 days |
 | Jobs report: at least one date ahead | pass | next 2026-12-04, 1 in the next 400 days |
 | Most stocks matched to an SEC number | pass | 1,000 of 1,000 |
-| Most matched stocks get a results date | FAIL | 798 of 1,000 |
+| Most matched stocks get a results date | FAIL | 781 of 1,000 |
 | Estimates within a week for most past releases | pass | 2,862 of 3,280 releases in the past year |
 | No results date before the run date | pass | 0 found |
 
@@ -18,7 +18,7 @@ Run: 2026-12-02. Written by scripts/upcoming_dates.py in 173s (1,034 SEC request
 
 - **Stocks:** 1,000 (first 1,000 companies in the Sharadar tickers table (active, largest first), plus the six spot-check companies).
 - **SEC numbers from:** Sharadar tickers table.
-- **Results date basis:** same quarter last year 774, no results filings 189, usual gap 17, late (last year's date has passed) 12, same quarter last year, from 10-Q/10-K 7, no results filing in 200 days 1.
+- **Results date basis:** same quarter last year 774, no results filings 189, usual gap (hidden: too rough) 17, late (last year's date has passed) 12, same quarter last year, from 10-Q/10-K 7, no results filing in 200 days 1.
 - **Per-stock file:** raw/upcoming/ on the runner (the stock list comes from the licensed company data).
 
 ## Measured check of the results date estimate
@@ -44,7 +44,7 @@ Each 8-K item 2.02 filed in the past year, estimated 21 days before it from the 
 | JNJ | 2026-10-13 | 2027-01-20 | same quarter last year | 2026-01-21 |
 | JPM | 2026-10-13 | 2027-01-12 | same quarter last year | 2026-01-13 |
 | WMT | 2026-11-19 | 2027-02-18 | same quarter last year | 2026-02-19 |
-| XOM | 2026-10-30 | 2027-01-29 | usual gap |  |
+| XOM | 2026-10-30 |  | usual gap (hidden: too rough) |  |
 
 ## Next market dates
 

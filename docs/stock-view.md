@@ -42,7 +42,7 @@ Pillars count equally (`WEIGHTS` in the script).
 
 `build_view(company, link)` takes one company's row and its group link and returns the view; it reads no files. The script feeds it from `raw/company_results/`, but any source that writes the same company columns works (`--company-results`), so a buyer-owned data account changes nothing here.
 
-The company calls still open (the five held-out measures, owner signals, the pass rule) change only the company run's output; the view takes whatever company score and factor readings it gets.
+The company calls (decided Dec 2: the capex measures on, owner signals out of the score, the stricter pass rule) change only the company run's output; the view takes whatever company score and factor readings it gets, and leaves factors that are out of the score off the company card.
 
 ## Choices made, open to change
 

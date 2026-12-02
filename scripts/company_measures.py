@@ -75,6 +75,9 @@ FACTOR_NAMES = {"growth": "Growth", "profitability": "Profitability",
 BANDS = [(80, 1.0), (60, 0.5), (40, 0.0), (20, -0.5), (-1, -1.0)]
 CHECK_FILE = ROOT / "data" / "company" / "check" / "factor_check.csv"
 CONF_ORDER = {"Low": 0, "Medium": 1, "High": 2}
+# Read and shown in the check, but left out of the company score: owner
+# signals pointed the wrong way in the measured check (decided Dec 2 for Basic).
+OUT_OF_SCORE = {"owner"}
 
 
 def load_check() -> tuple[set, str]:
@@ -1154,7 +1157,8 @@ def run(data: Data, asof: int, check: set | None = None) -> dict:
                        "high": max(reads), "measures": len(ms), "have": len(got),
                        "confidence": conf,
                        "fallback": any(g["fallback"] for g in got)}
-        scored = [f for f in FACTORS if facs[f]["reading"] is not None]
+        scored = [f for f in FACTORS
+                  if facs[f]["reading"] is not None and f not in OUT_OF_SCORE]
         if scored:
             sw = sum(w[f] for f in scored)
             score = 3 * sum(w[f] * facs[f]["reading"] for f in scored) / sw

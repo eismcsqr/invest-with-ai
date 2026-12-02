@@ -51,10 +51,12 @@ Direction read from 2001 to 2013, then tested on 2014 on. A positive spread mean
 
 Over the whole period, capex ÷ depreciation is −1.08% (range −2.04 to −0.11, clear of zero) and capex ÷ revenue −1.78% (range −4.21 to +0.63): heavy spenders did worse than their peers, which fits the factors doc's worry about empire building. **Agreed Nov 27 (Kshitij):** capex ÷ depreciation and capex ÷ revenue are switched on as lower is better, inside capital use; the other three stay out and the monthly check keeps testing them.
 
-## Open questions
+## Decisions (Dec 2)
 
-1. **Owner signals:** the factor points the wrong way. Options: leave it scored and Low confidence (it can't pass check 3); drop it from the score until it's rebuilt; or flip it. Before deciding, one suspected data issue is worth fixing: institutional holdings are share counts as filed, so a stock split between two quarters can look like heavy institutional buying. Measuring the change as a share of shares outstanding at each quarter would remove that.
-2. **The check-3 rule** above, which is stricter than the method's wording ("the same sign across periods") because it also asks for a range above zero and the false-discovery check.
+Kshitij decided both open questions for Basic:
+
+1. **Owner signals are left out of the company score.** The factor still gets read, shown in this check and tested every month, but it carries no weight in the score and doesn't show on the company card (`OUT_OF_SCORE` in `scripts/company_measures.py`). It can come back once it's rebuilt and passes: the suspected data issue is that institutional holdings are share counts as filed, so a stock split between two quarters can look like heavy institutional buying; measuring the change as a share of shares outstanding at each quarter would remove that.
+2. **The stricter check-3 rule stays,** as described above: a range above zero and the false-discovery check, not only "the same sign across periods" as the method words it.
 
 ## How it differs from the method doc
 

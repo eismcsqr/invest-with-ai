@@ -167,7 +167,7 @@ Business Services,Other,margin_stability,Profitability,Y,690,529,23.3,529,0,430
 Business Services,BusEq,gross_margin,Profitability,Y,406,378,6.9,378,0,282
 Business Services,Manuf,incr_margin,Profitability,Y,7,6,14.3,0,0,0
 Business Services,Telcm,ebitda_margin,Profitability,Y,2,2,0.0,0,0,0
-Business Services,Other,net_debt_ebitda,Balance sheet,Y,690,478,30.7,478,0,391
+Business Services,Other,net_debt_ebitda,Balance sheet,Y,690,477,30.9,477,0,390
 Business Services,Other,interest_cover,Balance sheet,Y,690,505,26.8,505,0,366
 Business Services,Other,short_debt,Balance sheet,Y,690,658,4.6,658,0,480
 Business Services,BusEq,inventory_turns,Balance sheet,Y,405,75,81.5,75,0,49
@@ -239,24 +239,24 @@ Chemicals,Hlth,rnd_share,Profitability,N,1,0,100.0,0,0,0
 Chemicals,Chems,results_move,Earnings surprise,Y,83,79,4.8,79,0,65
 Chemicals,Chems,insider_buying,Owner signals,Y,83,83,0.0,83,0,66
 Chemicals,Chems,inst_change,Owner signals,Y,83,82,1.2,82,0,65
-Coal,Enrgy,rev_growth,Growth,Y,8,8,0.0,8,8,118
-Coal,Enrgy,rev_accel,Growth,Y,8,8,0.0,8,8,114
-Coal,Enrgy,earn_growth,Growth,Y,8,8,0.0,8,8,120
-Coal,Enrgy,roe,Profitability,Y,8,8,0.0,8,8,119
-Coal,Enrgy,op_margin,Profitability,Y,8,8,0.0,8,8,119
-Coal,Enrgy,roic,Profitability,Y,8,8,0.0,8,8,121
-Coal,Enrgy,margin_stability,Profitability,Y,8,8,0.0,8,8,116
-Coal,Enrgy,net_debt_ebitda,Balance sheet,Y,8,8,0.0,8,8,119
-Coal,Enrgy,interest_cover,Balance sheet,Y,8,8,0.0,8,8,118
-Coal,Enrgy,short_debt,Balance sheet,Y,8,8,0.0,8,8,126
-Coal,Enrgy,payout_yield,Capital use,Y,8,8,0.0,8,8,127
-Coal,Enrgy,share_change,Capital use,Y,8,8,0.0,8,8,123
-Coal,Enrgy,fcf_yield,Capital use,Y,8,8,0.0,8,8,121
+Coal,Enrgy,rev_growth,Growth,Y,8,8,0.0,8,8,119
+Coal,Enrgy,rev_accel,Growth,Y,8,8,0.0,8,8,115
+Coal,Enrgy,earn_growth,Growth,Y,8,8,0.0,8,8,121
+Coal,Enrgy,roe,Profitability,Y,8,8,0.0,8,8,120
+Coal,Enrgy,op_margin,Profitability,Y,8,8,0.0,8,8,120
+Coal,Enrgy,roic,Profitability,Y,8,8,0.0,8,8,122
+Coal,Enrgy,margin_stability,Profitability,Y,8,8,0.0,8,8,117
+Coal,Enrgy,net_debt_ebitda,Balance sheet,Y,8,8,0.0,8,8,120
+Coal,Enrgy,interest_cover,Balance sheet,Y,8,8,0.0,8,8,119
+Coal,Enrgy,short_debt,Balance sheet,Y,8,8,0.0,8,8,127
+Coal,Enrgy,payout_yield,Capital use,Y,8,8,0.0,8,8,128
+Coal,Enrgy,share_change,Capital use,Y,8,8,0.0,8,8,124
+Coal,Enrgy,fcf_yield,Capital use,Y,8,8,0.0,8,8,122
 Coal,Enrgy,reinvest_rate,Capital use,N,7,6,14.3,0,0,0
 Coal,Utils,payout_ratio,Capital use,N,1,0,100.0,0,0,0
-Coal,Enrgy,results_move,Earnings surprise,Y,8,8,0.0,8,8,125
-Coal,Enrgy,insider_buying,Owner signals,Y,8,8,0.0,8,8,127
-Coal,Enrgy,inst_change,Owner signals,Y,8,8,0.0,8,8,127
+Coal,Enrgy,results_move,Earnings surprise,Y,8,8,0.0,8,8,126
+Coal,Enrgy,insider_buying,Owner signals,Y,8,8,0.0,8,8,128
+Coal,Enrgy,inst_change,Owner signals,Y,8,8,0.0,8,8,128
 Communication,Telcm,rev_growth,Growth,Y,82,63,23.2,63,0,49
 Communication,Telcm,rev_accel,Growth,Y,82,60,26.8,60,0,46
 Communication,Telcm,earn_growth,Growth,Y,82,64,22.0,64,0,49
@@ -465,7 +465,7 @@ Fabricated Products,Manuf,payout_yield,Capital use,Y,9,9,0.0,9,9,321
 Fabricated Products,Manuf,share_change,Capital use,Y,9,8,11.1,8,8,308
 Fabricated Products,Manuf,fcf_yield,Capital use,Y,9,8,11.1,8,8,302
 Fabricated Products,Manuf,capex_depr,Capital use,Y,9,8,11.1,0,0,0
-Fabricated Products,Manuf,results_move,Earnings surprise,Y,9,8,11.1,8,8,318
+Fabricated Products,Manuf,results_move,Earnings surprise,Y,9,8,11.1,8,8,319
 Fabricated Products,Manuf,insider_buying,Owner signals,Y,9,9,0.0,9,9,321
 Fabricated Products,Manuf,inst_change,Owner signals,Y,9,9,0.0,9,9,321
 Food Products,NoDur,rev_growth,Growth,Y,58,52,10.3,52,0,36
@@ -623,23 +623,23 @@ Personal Services,Enrgy,reinvest_rate,Capital use,N,1,0,100.0,0,0,0
 Personal Services,Other,results_move,Earnings surprise,Y,75,70,6.7,70,0,42
 Personal Services,Other,insider_buying,Owner signals,Y,75,75,0.0,75,0,43
 Personal Services,Other,inst_change,Owner signals,Y,75,73,2.7,73,0,42
-Petroleum and Natural Gas,Enrgy,rev_growth,Growth,Y,134,118,11.9,118,0,108
-Petroleum and Natural Gas,Enrgy,rev_accel,Growth,Y,134,113,15.7,113,0,104
-Petroleum and Natural Gas,Enrgy,earn_growth,Growth,Y,134,120,10.4,120,0,110
-Petroleum and Natural Gas,Enrgy,roe,Profitability,Y,134,119,11.2,119,0,109
-Petroleum and Natural Gas,Enrgy,op_margin,Profitability,Y,134,120,10.4,120,0,110
-Petroleum and Natural Gas,Enrgy,roic,Profitability,Y,134,121,9.7,121,0,111
-Petroleum and Natural Gas,Enrgy,margin_stability,Profitability,Y,134,114,14.9,114,0,106
-Petroleum and Natural Gas,Enrgy,net_debt_ebitda,Balance sheet,Y,134,115,14.2,115,0,109
-Petroleum and Natural Gas,Enrgy,interest_cover,Balance sheet,Y,134,117,12.7,117,0,108
-Petroleum and Natural Gas,Enrgy,short_debt,Balance sheet,Y,134,127,5.2,127,0,117
-Petroleum and Natural Gas,Enrgy,payout_yield,Capital use,Y,134,127,5.2,127,0,117
-Petroleum and Natural Gas,Enrgy,share_change,Capital use,Y,134,123,8.2,123,0,113
-Petroleum and Natural Gas,Enrgy,fcf_yield,Capital use,Y,134,121,9.7,121,0,111
-Petroleum and Natural Gas,Enrgy,reinvest_rate,Capital use,N,133,106,20.3,106,0,103
-Petroleum and Natural Gas,Enrgy,results_move,Earnings surprise,Y,134,125,6.7,125,0,116
-Petroleum and Natural Gas,Enrgy,insider_buying,Owner signals,Y,134,134,0.0,134,0,117
-Petroleum and Natural Gas,Enrgy,inst_change,Owner signals,Y,134,134,0.0,134,0,117
+Petroleum and Natural Gas,Enrgy,rev_growth,Growth,Y,135,119,11.9,119,0,109
+Petroleum and Natural Gas,Enrgy,rev_accel,Growth,Y,135,114,15.6,114,0,105
+Petroleum and Natural Gas,Enrgy,earn_growth,Growth,Y,135,121,10.4,121,0,111
+Petroleum and Natural Gas,Enrgy,roe,Profitability,Y,135,120,11.1,120,0,110
+Petroleum and Natural Gas,Enrgy,op_margin,Profitability,Y,135,121,10.4,121,0,111
+Petroleum and Natural Gas,Enrgy,roic,Profitability,Y,135,122,9.6,122,0,112
+Petroleum and Natural Gas,Enrgy,margin_stability,Profitability,Y,135,115,14.8,115,0,107
+Petroleum and Natural Gas,Enrgy,net_debt_ebitda,Balance sheet,Y,135,116,14.1,116,0,110
+Petroleum and Natural Gas,Enrgy,interest_cover,Balance sheet,Y,135,118,12.6,118,0,109
+Petroleum and Natural Gas,Enrgy,short_debt,Balance sheet,Y,135,128,5.2,128,0,118
+Petroleum and Natural Gas,Enrgy,payout_yield,Capital use,Y,135,128,5.2,128,0,118
+Petroleum and Natural Gas,Enrgy,share_change,Capital use,Y,135,124,8.1,124,0,114
+Petroleum and Natural Gas,Enrgy,fcf_yield,Capital use,Y,135,122,9.6,122,0,112
+Petroleum and Natural Gas,Enrgy,reinvest_rate,Capital use,N,134,107,20.1,107,0,104
+Petroleum and Natural Gas,Enrgy,results_move,Earnings surprise,Y,135,126,6.7,126,0,117
+Petroleum and Natural Gas,Enrgy,insider_buying,Owner signals,Y,135,135,0.0,135,0,118
+Petroleum and Natural Gas,Enrgy,inst_change,Owner signals,Y,135,135,0.0,135,0,118
 Pharmaceutical Products,Hlth,rev_growth,Growth,Y,681,383,43.8,383,0,291
 Pharmaceutical Products,Hlth,rev_accel,Growth,Y,681,346,49.2,346,0,266
 Pharmaceutical Products,Hlth,earn_growth,Growth,Y,681,621,8.8,621,0,419
@@ -811,7 +811,7 @@ Shipbuilding Railroad Equipment,Manuf,payout_yield,Capital use,Y,12,12,0.0,12,12
 Shipbuilding Railroad Equipment,Manuf,share_change,Capital use,Y,12,12,0.0,12,12,308
 Shipbuilding Railroad Equipment,Manuf,fcf_yield,Capital use,Y,12,12,0.0,12,12,302
 Shipbuilding Railroad Equipment,Manuf,capex_depr,Capital use,Y,12,12,0.0,0,0,0
-Shipbuilding Railroad Equipment,Manuf,results_move,Earnings surprise,Y,12,11,8.3,11,11,318
+Shipbuilding Railroad Equipment,Manuf,results_move,Earnings surprise,Y,12,11,8.3,11,11,319
 Shipbuilding Railroad Equipment,Manuf,insider_buying,Owner signals,Y,12,12,0.0,12,12,321
 Shipbuilding Railroad Equipment,Manuf,inst_change,Owner signals,Y,12,12,0.0,12,12,321
 Shipping Containers,Manuf,rev_growth,Growth,Y,13,13,0.0,13,0,11
@@ -912,7 +912,7 @@ Trading,BusEq,sbc_share,Capital use,Y,2,0,100.0,0,0,0
 Trading,Manuf,capex_depr,Capital use,Y,5,4,20.0,0,0,0
 Trading,Telcm,capex_rev,Capital use,Y,2,1,50.0,0,0,0
 Trading,BusEq,rnd_share,Profitability,N,2,0,100.0,0,0,0
-Trading,Money,results_move,Earnings surprise,Y,619,602,2.7,602,0,559
+Trading,Money,results_move,Earnings surprise,Y,619,603,2.6,603,0,560
 Trading,Money,insider_buying,Owner signals,Y,619,619,0.0,619,0,565
 Trading,Money,inst_change,Owner signals,Y,619,595,3.9,595,0,541
 Transportation,Other,rev_growth,Growth,Y,162,129,20.4,129,0,106

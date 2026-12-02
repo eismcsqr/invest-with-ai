@@ -1,6 +1,6 @@
 # Upcoming dates check report
 
-Run: 2026-12-02. Written by scripts/upcoming_dates.py in 144s (1,015 SEC requests).
+Run: 2026-12-02. Written by scripts/upcoming_dates.py in 802s (5,512 SEC requests).
 
 ## Checks
 
@@ -9,16 +9,16 @@ Run: 2026-12-02. Written by scripts/upcoming_dates.py in 144s (1,015 SEC request
 | Fed decision: at least one date ahead | pass | next 2026-12-09, 9 in the next 400 days |
 | CPI release: at least one date ahead | pass | next 2026-12-10, 1 in the next 400 days |
 | Jobs report: at least one date ahead | pass | next 2026-12-04, 1 in the next 400 days |
-| Most stocks matched to an SEC number | pass | 1,000 of 1,000 |
-| Most matched stocks get a results date | FAIL | 798 of 1,000 |
-| Estimates within a week for most past releases | pass | 2,859 of 3,280 releases in the past year |
+| Most stocks matched to an SEC number | pass | 5,496 of 5,498 |
+| Most matched stocks get a results date | FAIL | 4,277 of 5,496 |
+| Estimates within a week for most past releases | pass | 12,769 of 16,484 releases in the past year |
 | No results date before the run date | pass | 0 found |
 
 ## Stocks
 
-- **Stocks:** 1,000 (first 1,000 companies in the Sharadar tickers table (active, largest first), plus the six spot-check companies).
+- **Stocks:** 5,498 (scored stocks in company_scores_2026-12-02.csv, plus the six spot-check companies).
 - **SEC numbers from:** Sharadar tickers table.
-- **Results date basis:** same quarter last year 774, no results filings 189, usual gap 17, late (last year's date has passed) 12, same quarter last year, from 10-Q/10-K 7, no results filing in 200 days 1.
+- **Results date basis:** same quarter last year 3,244, no results filings 1,131, same quarter last year, from 10-Q/10-K 374, usual gap 364, usual gap, from 10-Q/10-K 295, late (last year's date has passed) 63, no results filing in 200 days 19, late (last year's date has passed), from 10-Q/10-K 6, no SEC number 2.
 - **Per-stock file:** raw/upcoming/ on the runner (the stock list comes from the licensed company data).
 
 ## Measured check of the results date estimate
@@ -27,13 +27,13 @@ Each 8-K item 2.02 filed in the past year, estimated 21 days before it from the 
 
 | Basis | Releases | Exact | Within 1 day | Within 3 days | Within 7 days | Off by over 14 days | Median days off |
 |---|---|---|---|---|---|---|---|
-| all | 3280 | 49% | 62% | 69% | 87% | 8% | 1 |
-| same quarter last year | 3154 | 51% | 64% | 70% | 89% | 7% | 0 |
-| same quarter last year, from 10-Q/10-K | 21 | 24% | 24% | 52% | 81% | 0% | 3 |
-| usual gap | 101 | 17% | 26% | 32% | 44% | 43% | 12 |
-| usual gap, from 10-Q/10-K | 4 | 0% | 0% | 0% | 0% | 100% | 20 |
+| all | 16484 | 36% | 51% | 59% | 77% | 16% | 1 |
+| same quarter last year | 13049 | 43% | 58% | 66% | 86% | 9% | 1 |
+| same quarter last year, from 10-Q/10-K | 1253 | 18% | 37% | 54% | 74% | 17% | 3 |
+| usual gap | 1277 | 8% | 14% | 20% | 30% | 60% | 24 |
+| usual gap, from 10-Q/10-K | 905 | 6% | 13% | 20% | 29% | 64% | 32 |
 
-945 estimates were early and 718 late.
+5,123 estimates were early and 5,408 late.
 
 ## Spot check
 

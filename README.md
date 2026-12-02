@@ -58,7 +58,7 @@ Each source has its own repository secret. A source whose secret is missing is s
 
 `scripts/upcoming_dates.py` builds the Coming up section: each scored stock's next three dates from its next results date and the next Fed decision, CPI release and jobs report. It runs every Saturday as the last step of the company data workflow, and on its own from `.github/workflows/upcoming-dates.yml`. Write-up, sources and licence terms: `docs/upcoming-dates.md`.
 
-- **Results date:** estimated from the company's SEC filings (8-K item 2.02): last year's release for the same quarter moved forward 52 weeks, or the usual gap since its last release; companies that file no 8-K for results fall back to their 10-Q and 10-K dates. Marked as expected. A measured check against the past year's releases is in the report.
+- **Results date:** estimated from the company's SEC filings (8-K item 2.02): last year's release for the same quarter moved forward 52 weeks (estimates from the usual gap since the last release are too rough and not shown); companies that file no 8-K for results fall back to their 10-Q and 10-K dates. Marked as expected. A measured check against the past year's releases is in the report.
 - **Fed, CPI and jobs:** the Fed's FOMC calendar and the BLS release calendar, with FRED's release calendar as fallback and cross-check.
 - **Committed:** `data/upcoming/` (market dates, the measured check, a six-company spot check, `UPCOMING_CHECK_REPORT.md`). The per-stock file stays on the runner in `raw/upcoming/`.
 - **SEC and BLS contact:** both refuse scripts that don't name a contact. Add a `SEC_USER_AGENT` secret such as `Your Name you@example.com` and it is sent to both.

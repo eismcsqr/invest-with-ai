@@ -95,6 +95,9 @@ STALE = 200                # no release for this long = no estimate
 HISTORY_DAYS = 800          # filing history read per company
 DEDUPE = 20                # releases closer than this count as one (amendments, previews)
 CHECK_LEAD = 21            # the measured check estimates each release 3 weeks ahead
+# The usual-gap rule lands within a week only about 40% of the time, so its
+# dates are not shown (decided Dec 2). Its measured check is still reported.
+SHOW_USUAL_GAP = False
 RESULTS_HORIZON = 92       # a results date within this many days always takes a slot
 
 # Companies for the spot check (public SEC data; same six as the EDGAR check).
@@ -495,6 +498,8 @@ def main() -> int:
             est, basis = None, "SEC read failed"
         else:
             est, basis = pick(series, today + dt.timedelta(days=1))
+            if est and basis.startswith("usual gap") and not SHOW_USUAL_GAP:
+                est, basis = None, f"{basis} (hidden: too rough)"
         bases[basis] += 1
         last = dates[-1].isoformat() if dates else ""
         rows.append([t, cik, est.isoformat() if est else "", basis, last, len(dates)])

@@ -30,6 +30,8 @@ Companies file an 8-K with item 2.02 the day they release quarterly results.
 3. **10-Q and 10-K dates:** a company that has filed no 8-K for its results in 200 days (many small companies announce results only in their quarterly report) gets the same two steps run on its 10-Q and 10-K filing dates instead. The basis says "from 10-Q/10-K".
 4. **No date:** no release in the last 200 days, no 2.02 or 10-Q filings at all (most foreign companies, which file 6-Ks and 20-Fs instead, and funds), or "late", when last year's date for this quarter has passed and no new release has come.
 
+Usual-gap dates are not shown (decided Dec 2): in the measured check they land within a week only about 40% of the time, against about 90% for same-quarter dates. Those stocks show no results date, and the report counts them as "hidden: too rough". `SHOW_USUAL_GAP` in the script turns them back on.
+
 The estimate is marked "expected" wherever it is shown. Releases filed within 20 days of each other count as one (previews and amendments).
 
 **Measured check:** every release filed in the past year is estimated 21 days before it, from the filings before then, and compared with the real date. `data/upcoming/results_date_check.csv` and the report give the share exact, within 1, 3 and 7 days, and off by more than two weeks.

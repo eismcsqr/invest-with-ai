@@ -42,6 +42,18 @@ Each source has its own repository secret. A source whose secret is missing is s
 - **The six checks:** matches EDGAR within 1%, no number dated before its filing, splits handled, delisted names present, under 2% missing quarters (domestic common stocks), and the newest filing in the data within 5 days.
 - **SEC contact:** SEC asks scripts to name a contact. If SEC refuses the generic one, add a `SEC_USER_AGENT` secret such as `Your Name you@example.com`; until then the EDGAR check is skipped with a note.
 
+## Macro now
+
+`scripts/macro_now.py` runs in the macro data pull and writes `results/macro_now/`: a current reading (−1, 0 or +1, with range and confidence) for rates, inflation, consumer spending and the dollar, from each factor's move over 6 months ranked against the last 20 years. Write-up: `docs/macro-now.md`.
+
+## Stock mapping
+
+`scripts/stock_mapping.py` runs right after Macro now and writes `results/stock_mapping/`: each industry group's measured macro exposures, its effect now (exposure × reading) and its industry scores. `config/french48_groups.csv` links Sharadar's 48 group names to French's 49 and 12 groups. Group-level only. Write-up: `docs/stock-mapping.md`.
+
+## Stock view
+
+`scripts/stock_view.py` runs in the company data pull after the company measures and builds each company's answer line and macro, industry and company cards. Per-company views stay on the runner (`raw/stock_view/`); only counts are committed (`data/company/stock_view/`). Write-up: `docs/stock-view.md`.
+
 ## Industry run
 
 `scripts/industry_assessment.py` runs the industry pillar on French's 12 groups from the data already in the repo and writes `results/industry_run/` (write-up: `docs/industry-run.md`). Standard library only; about a minute.

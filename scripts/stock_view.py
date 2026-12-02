@@ -1,0 +1,376 @@
+"""Stock view: turn the pillars into the Stock overview's answer line and its
+macro, industry and company cards (tracker, Basic launch task "Stock view").
+
+The view logic is kept apart from where the data comes from:
+
+  build_view(company, link)   pure: one company's row + its group link -> view
+  company_rows(path)          adapter: reads a company results CSV (any source
+                              that writes the company_scores columns)
+  Mapper().link(...)          scripts/stock_mapping.py: macro and industry
+                              readings for the company's groups
+
+So a buyer-owned data account, or a different company source, only needs to
+produce the same company columns; nothing here changes.
+
+Pillar scores, all -3..+3:
+  Macro     3 x sum(exposure x reading) / sum(|exposure|) over the four factors
+            (0 when the group has no clear reaction to any of them)
+  Industry  3 x sum(score) / sum(exposure) over the scored industry factors
+            (the industry run's score is already exposure x reading)
+  Company   the company run's score against its peers, as it is
+
+Confidence of a pillar: the lowest confidence among its heaviest factors
+(the company run's rule). Ranges: the sum of the factor ranges, same scaling.
+
+Answer line (default, open to change): only pillars at Medium confidence or
+better reach it; Low ones stay on their cards. Lean: only pillars that
+reach it and point one way (at least 0.5 either side) count, so steady ones
+don't pull it toward zero. All one way: "Leans favorable" or "Leans
+unfavorable". Both ways: their average decides when it is at least 1 either
+side, otherwise "Mixed".
+
+Events: the fourth pillar is the "Upcoming dates" task, not built yet. The
+view has an empty slot for it.
+
+On the runner (company results stay off the public repo):
+  python scripts/stock_view.py
+    reads  raw/company_results/company_scores_<latest>.csv
+    writes raw/stock_view/stock_view_<date>.csv and .jsonl   (per company)
+           data/company/stock_view/VIEW_CHECK.md, view_summary.csv
+                                                    (counts only, committed)
+Standard library only.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import sys
+from collections import Counter
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from stock_mapping import BROAD_NAMES, Mapper  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+COMPANY_RESULTS = ROOT / "raw" / "company_results"
+RAW_OUT = ROOT / "raw" / "stock_view"
+CHECK_OUT = ROOT / "data" / "company" / "stock_view"
+
+CONF = ["Low", "Medium", "High"]
+ANSWER_MIN_CONFIDENCE = "Medium"          # Low pillars stay on their cards
+WEIGHTS = {"company": 1.0, "macro": 1.0, "industry": 1.0}
+
+COMPANY_FACTORS = {"growth": "Growth", "profitability": "Profitability",
+                   "balance": "Balance sheet", "capital": "Capital use",
+                   "surprise": "Earnings surprise", "owner": "Owner signals"}
+PEER_BANDS = [(1.5, "Well above peers"), (0.5, "Above peers"), (-0.5, "In line with peers"),
+              (-1.5, "Below peers"), (-99, "Well below peers")]
+UP_WORDS = {"rates": "rises", "inflation": "runs hot", "spending": "runs strong",
+            "dollar": "strengthens"}
+WIND_BANDS = [(1.5, "Strong tailwind"), (0.5, "Tailwind"), (-0.5, "Neutral"),
+              (-1.5, "Headwind"), (-99, "Strong headwind")]
+
+
+# ------------------------------------------------------------------- helpers --
+
+def num(x) -> float | None:
+    if x is None or x == "":
+        return None
+    return float(x)
+
+
+def clamp(x: float) -> float:
+    return max(-3.0, min(3.0, x))
+
+
+def label(score: float, bands) -> str:
+    for cut, name in bands:
+        if score >= cut:
+            return name
+    return bands[-1][1]
+
+
+def sign(score: float) -> int:
+    return 1 if score >= 0.5 else -1 if score <= -0.5 else 0
+
+
+def lowest(confs: list[str]) -> str:
+    return min(confs, key=CONF.index) if confs else "Low"
+
+
+def reaches(p: dict) -> bool:
+    return (p["score"] is not None and p["confidence"] in CONF
+            and CONF.index(p["confidence"]) >= CONF.index(ANSWER_MIN_CONFIDENCE))
+
+
+# ------------------------------------------------------------------- pillars --
+
+def macro_pillar(link: dict) -> dict:
+    items = [m for m in link["macro"] if m["exposure"] != 0]
+    if not items:
+        return {"pillar": "macro", "score": 0.0, "low": 0.0, "high": 0.0,
+                "confidence": "Low", "label": "Neutral",
+                "reactions": [], "note": "no clear reaction to rates, inflation, "
+                                         "spending or the dollar"}
+    total = sum(abs(m["exposure"]) for m in items)
+    score = clamp(3 * sum(m["effect"] for m in items) / total)
+    low = clamp(3 * sum(m["effect_low"] for m in items) / total)
+    high = clamp(3 * sum(m["effect_high"] for m in items) / total)
+    top = max(abs(m["exposure"]) for m in items)
+    conf = lowest([m["confidence"] for m in items if abs(m["exposure"]) == top])
+    order = sorted(items, key=lambda m: (-abs(m["effect"]), -abs(m["exposure"])))
+    reactions = []
+    for m in order[:2]:
+        if m["effect"] < 0:
+            now = f"{m['move']}, which hurts this group"
+        elif m["effect"] > 0:
+            now = f"{m['move']}, which helps this group"
+        else:
+            now = f"{m['move']} now; this group {'gains' if m['exposure'] > 0 else 'lags'} " \
+                  f"when it {UP_WORDS[m['factor']]}"
+        reactions.append({"factor": m["name"], "exposure": m["exposure"],
+                          "effect": m["effect"], "range": [m["effect_low"], m["effect_high"]],
+                          "confidence": m["confidence"], "text": f"{m['name']}: {now}"})
+    return {"pillar": "macro", "score": score, "low": low, "high": high, "confidence": conf,
+            "label": label(score, WIND_BANDS), "reactions": reactions, "note": ""}
+
+
+def industry_pillar(link: dict) -> dict:
+    scored = [i for i in link["industry"] if i["scored"] and i["exposure"] > 0]
+    missing = [i["factor"] for i in link["industry"] if not i["scored"]]
+    group = link["broad_name"]
+    if not scored:
+        return {"pillar": "industry", "score": None, "low": None, "high": None,
+                "confidence": "", "label": "Not scored", "group": group,
+                "factors": [], "not_scored": missing}
+    total = sum(i["exposure"] for i in scored)
+    score = clamp(3 * sum(i["score"] for i in scored) / total)
+    low = clamp(3 * sum(i["score_low"] for i in scored) / total)
+    high = clamp(3 * sum(i["score_high"] for i in scored) / total)
+    top = max(i["exposure"] for i in scored)
+    conf = lowest([i["confidence"] for i in scored if i["exposure"] == top])
+    factors = [{"factor": i["factor"], "score": i["score"],
+                "range": [i["score_low"], i["score_high"]], "confidence": i["confidence"]}
+               for i in sorted(scored, key=lambda i: (-abs(i["score"]), -i["exposure"]))]
+    return {"pillar": "industry", "score": score, "low": low, "high": high,
+            "confidence": conf, "label": label(score, WIND_BANDS), "group": group,
+            "factors": factors, "not_scored": missing}
+
+
+def company_pillar(c: dict) -> dict:
+    score = num(c.get("score"))
+    strengths, weaknesses, missing = [], [], []
+    for f, name in COMPANY_FACTORS.items():
+        r = num(c.get(f"{f}_reading"))
+        if r is None:
+            missing.append(name)
+            continue
+        item = {"factor": name, "reading": r, "percentile": num(c.get(f"{f}_pct")),
+                "confidence": c.get(f"{f}_confidence", "")}
+        if r >= 0.5:
+            strengths.append(item)
+        elif r <= -0.5:
+            weaknesses.append(item)
+    strengths.sort(key=lambda i: -(i["percentile"] or 0))
+    weaknesses.sort(key=lambda i: i["percentile"] or 100)
+    if score is None:
+        return {"pillar": "company", "score": None, "low": None, "high": None,
+                "confidence": "", "label": "Not scored", "strengths": strengths,
+                "weaknesses": weaknesses, "not_scored": missing}
+    return {"pillar": "company", "score": score, "low": num(c.get("score_low")),
+            "high": num(c.get("score_high")), "confidence": c.get("confidence") or "Low",
+            "label": label(score, PEER_BANDS), "strengths": strengths,
+            "weaknesses": weaknesses, "not_scored": missing}
+
+
+# ---------------------------------------------------------------- answer line --
+
+def conditions(macro: dict, industry: dict) -> str:
+    parts = {k: p for k, p in (("macro", macro), ("industry", industry)) if reaches(p)}
+    if not parts:
+        return "macro and industry conditions too uncertain to call"
+    words = {k: ("tailwind" if sign(p["score"]) > 0 else "headwind" if sign(p["score"]) < 0
+                 else "steady") for k, p in parts.items()}
+    strong = {k: p["label"].startswith("Strong") for k, p in parts.items()}
+
+    def wind(k: str) -> str:
+        phrase = f"{'strong ' if strong[k] else ''}{k} {words[k]}"
+        return ("an " if phrase[0] in "aeiou" else "a ") + phrase
+
+    if len(parts) == 1:
+        (k,) = parts
+        return f"steady {k} conditions" if words[k] == "steady" else wind(k)
+    m, i = words["macro"], words["industry"]
+    if m == i == "steady":
+        return "steady macro and industry conditions"
+    if m == i:
+        adj = "strong " if strong["macro"] and strong["industry"] else ""
+        return f"{adj}macro and industry {m}s"
+    if "steady" in (m, i):
+        k = "macro" if m != "steady" else "industry"
+        other = "industry" if k == "macro" else "macro"
+        return f"{wind(k)} and a steady {other}"
+    return f"{wind('macro')} but {wind('industry')}"
+
+
+def answer(company: dict, macro: dict, industry: dict) -> dict:
+    pillars = {"company": company, "macro": macro, "industry": industry}
+    used = {k: p for k, p in pillars.items() if reaches(p)}
+    moving = {k: p for k, p in used.items() if sign(p["score"]) != 0}
+    signs = {sign(p["score"]) for p in moving.values()}
+    lean_score = None
+    if not used:
+        lean = "Not enough to call"
+    elif not moving:
+        lean = "Neutral"
+    else:
+        w = sum(WEIGHTS[k] for k in moving)
+        lean_score = sum(WEIGHTS[k] * p["score"] for k, p in moving.items()) / w
+        if len(signs) == 1 or abs(lean_score) >= 1.0:
+            lean = "Leans favorable" if lean_score > 0 else "Leans unfavorable"
+        else:
+            lean = "Mixed"
+    if reaches(company):
+        who = company["label"]
+    elif company["score"] is None:
+        who = "Not compared with peers"
+    else:
+        who = "Too little reliable data to compare with peers"
+    cond = conditions(macro, industry)
+    if lean == "Not enough to call":
+        line = f"{who}, with {cond}."
+    else:
+        line = f"{lean}: {who[0].lower() + who[1:]}, with {cond}."
+    return {"lean": lean, "lean_score": lean_score, "line": line,
+            "pillars_used": sorted(used), "pillars_held_back":
+                sorted(k for k, p in pillars.items() if p["score"] is not None and k not in used)}
+
+
+# ---------------------------------------------------------------------- view --
+
+def build_view(c: dict, link: dict) -> dict:
+    """One company's view: the answer line and the three cards. Pure."""
+    company = company_pillar(c)
+    macro = macro_pillar(link)
+    industry = industry_pillar(link)
+    return {
+        "ticker": c.get("ticker", ""), "name": c.get("name", ""),
+        "detailed_group": link["detailed_name"] or "(none)",
+        "broad_group": link["broad_name"],
+        "answer": answer(company, macro, industry),
+        "cards": {"macro": macro, "industry": industry, "company": company},
+        "events": None,                     # "Upcoming dates" task fills this
+    }
+
+
+def company_rows(path: Path) -> list[dict]:
+    with path.open(newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def latest(folder: Path) -> Path:
+    files = sorted(folder.glob("company_scores_*.csv"))
+    if not files:
+        raise SystemExit(f"No company results in {folder}: run scripts/company_measures.py first.")
+    return files[-1]
+
+
+def fmt(x) -> str:
+    return "" if x is None else f"{x:+.2f}"
+
+
+def flat(v: dict) -> dict:
+    cards = v["cards"]
+    row = {"ticker": v["ticker"], "name": v["name"], "detailed_group": v["detailed_group"],
+           "broad_group": v["broad_group"], "lean": v["answer"]["lean"],
+           "answer_line": v["answer"]["line"],
+           "pillars_used": " ".join(v["answer"]["pillars_used"])}
+    for k in ("company", "macro", "industry"):
+        p = cards[k]
+        row.update({f"{k}_label": p["label"], f"{k}_score": fmt(p["score"]),
+                    f"{k}_low": fmt(p["low"]), f"{k}_high": fmt(p["high"]),
+                    f"{k}_confidence": p["confidence"]})
+    row["macro_reactions"] = "; ".join(r["text"] for r in cards["macro"]["reactions"])
+    row["company_strengths"] = ", ".join(s["factor"] for s in cards["company"]["strengths"])
+    row["company_weaknesses"] = ", ".join(s["factor"] for s in cards["company"]["weaknesses"])
+    return row
+
+
+def write_check(views: list[dict], source: Path, out: Path) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+    n = len(views)
+    counts = {
+        "lean": Counter(v["answer"]["lean"] for v in views),
+        "company": Counter(v["cards"]["company"]["label"] for v in views),
+        "macro": Counter(v["cards"]["macro"]["label"] for v in views),
+        "industry": Counter(v["cards"]["industry"]["label"] for v in views),
+        "used": Counter(" + ".join(v["answer"]["pillars_used"]) or "none" for v in views),
+        "conf": Counter(f"{k}: {v['cards'][k]['confidence'] or 'not scored'}"
+                        for v in views for k in ("company", "macro", "industry")),
+    }
+    rows = [{"what": w, "value": k, "companies": c, "share": f"{100 * c / n:.1f}"}
+            for w, cnt in counts.items() for k, c in cnt.most_common()]
+    with (out / "view_summary.csv").open("w", newline="") as f:
+        wr = csv.DictWriter(f, fieldnames=["what", "value", "companies", "share"])
+        wr.writeheader()
+        wr.writerows(rows)
+
+    def table(title: str, key: str) -> list[str]:
+        lines = [f"### {title}", "", "| | Companies | Share |", "|---|---|---|"]
+        lines += [f"| {k} | {c:,} | {100 * c / n:.0f}% |" for k, c in counts[key].most_common()]
+        return lines + [""]
+
+    by_group = Counter((v["broad_group"], v["cards"]["macro"]["label"]) for v in views)
+    lines = [
+        "# Stock view check", "",
+        f"Built from `{source.name}` (company results stay on the runner). "
+        f"{n:,} companies. Counts only; no company is named here.", "",
+        f"Answer line rule: pillars at {ANSWER_MIN_CONFIDENCE} confidence or better reach it; "
+        "Low ones stay on their cards.", "",
+    ]
+    lines += table("Lean", "lean") + table("Pillars that reach the answer line", "used")
+    lines += table("Company card", "company") + table("Macro card", "macro")
+    lines += table("Industry card", "industry") + table("Confidence by pillar", "conf")
+    lines += ["### Macro card by broad group", "", "| Group | Labels |", "|---|---|"]
+    for g in BROAD_NAMES.values():
+        labs = [(lab, c) for (gg, lab), c in by_group.items() if gg == g]
+        if labs:
+            lines.append(f"| {g} | " + ", ".join(f"{lab} {c:,}" for lab, c in
+                                                   sorted(labs, key=lambda x: -x[1])) + " |")
+    (out / "VIEW_CHECK.md").write_text("\n".join(lines) + "\n")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--company-results", type=Path, help="a company results CSV "
+                    "(default: the latest in raw/company_results/)")
+    ap.add_argument("--out", type=Path, default=RAW_OUT)
+    ap.add_argument("--check", type=Path, default=CHECK_OUT)
+    a = ap.parse_args()
+    src = a.company_results or latest(COMPANY_RESULTS)
+    m = Mapper()
+    links: dict[tuple, dict] = {}
+    views = []
+    for c in company_rows(src):
+        key = (c.get("detailed_group", ""), c.get("broad_group", ""))
+        if key not in links:
+            links[key] = m.link(*key)
+        views.append(build_view(c, links[key]))
+    a.out.mkdir(parents=True, exist_ok=True)
+    stem = src.stem.replace("company_scores", "stock_view")
+    flats = [flat(v) for v in views]
+    with (a.out / f"{stem}.csv").open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(flats[0].keys()))
+        w.writeheader()
+        w.writerows(flats)
+    with (a.out / f"{stem}.jsonl").open("w") as f:
+        for v in views:
+            f.write(json.dumps(v) + "\n")
+    write_check(views, src, a.check)
+    print(f"{len(views)} stock views from {src.name}; check in {a.check}")
+
+
+if __name__ == "__main__":
+    main()

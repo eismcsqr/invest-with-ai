@@ -92,6 +92,7 @@ SAME_QUARTER_WINDOW = (220, 420)  # last year's release: this many days before t
 MIN_GAP = 50               # an estimate this close to the last release is skipped
 MAX_GAP = 135              # nor one further than this from it (that is a later quarter)
 STALE = 200                # no release for this long = no estimate
+HISTORY_DAYS = 800          # filing history read per company
 DEDUPE = 20                # releases closer than this count as one (amendments, previews)
 CHECK_LEAD = 21            # the measured check estimates each release 3 weeks ahead
 RESULTS_HORIZON = 92       # a results date within this many days always takes a slot
@@ -259,9 +260,13 @@ def results_filings(f: Fetcher, cik: str, today: dt.date) -> tuple[dict, str]:
         return {"release": [], "report": []}, str(e)
     blocks = [sub.get("filings", {}).get("recent", {})]
     oldest = min((d(x) for x in blocks[0].get("filingDate", [])), default=today)
-    # Busy filers fill the recent list fast; read one older page if needed.
-    for extra in sub.get("filings", {}).get("files", [])[:1]:
-        if (today - oldest).days < SAME_QUARTER_WINDOW[1] + 30:
+    # Busy filers fill the recent list fast; read the older pages that cover
+    # the last two years (the measured check looks a year further back).
+    cutoff = (today - dt.timedelta(days=HISTORY_DAYS)).isoformat()
+    older = [x for x in sub.get("filings", {}).get("files", [])
+             if x.get("filingTo", "9999") >= cutoff]
+    for extra in older[:3]:
+        if (today - oldest).days < HISTORY_DAYS:
             try:
                 blocks.append(json.loads(f.get(SUBMISSIONS.format(name=extra["name"]),
                                                label=f"SEC {extra['name']}", sec=True)))

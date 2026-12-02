@@ -464,7 +464,7 @@ Fabricated Products,Manuf,short_debt,Balance sheet,Y,9,9,0.0,9,9,316
 Fabricated Products,Manuf,payout_yield,Capital use,Y,9,9,0.0,9,9,321
 Fabricated Products,Manuf,share_change,Capital use,Y,9,8,11.1,8,8,308
 Fabricated Products,Manuf,fcf_yield,Capital use,Y,9,8,11.1,8,8,302
-Fabricated Products,Manuf,capex_depr,Capital use,N,9,8,11.1,0,0,0
+Fabricated Products,Manuf,capex_depr,Capital use,Y,9,8,11.1,0,0,0
 Fabricated Products,Manuf,results_move,Earnings surprise,Y,9,8,11.1,8,8,319
 Fabricated Products,Manuf,insider_buying,Owner signals,Y,9,9,0.0,9,9,321
 Fabricated Products,Manuf,inst_change,Owner signals,Y,9,9,0.0,9,9,321
@@ -810,7 +810,7 @@ Shipbuilding Railroad Equipment,Manuf,short_debt,Balance sheet,Y,12,10,16.7,10,1
 Shipbuilding Railroad Equipment,Manuf,payout_yield,Capital use,Y,12,12,0.0,12,12,321
 Shipbuilding Railroad Equipment,Manuf,share_change,Capital use,Y,12,12,0.0,12,12,308
 Shipbuilding Railroad Equipment,Manuf,fcf_yield,Capital use,Y,12,12,0.0,12,12,302
-Shipbuilding Railroad Equipment,Manuf,capex_depr,Capital use,N,12,12,0.0,0,0,0
+Shipbuilding Railroad Equipment,Manuf,capex_depr,Capital use,Y,12,12,0.0,0,0,0
 Shipbuilding Railroad Equipment,Manuf,results_move,Earnings surprise,Y,12,11,8.3,11,11,319
 Shipbuilding Railroad Equipment,Manuf,insider_buying,Owner signals,Y,12,12,0.0,12,12,321
 Shipbuilding Railroad Equipment,Manuf,inst_change,Owner signals,Y,12,12,0.0,12,12,321
@@ -912,8 +912,6 @@ Trading,BusEq,sbc_share,Capital use,Y,2,0,100.0,0,0,0
 Trading,Manuf,capex_depr,Capital use,Y,5,4,20.0,0,0,0
 Trading,Telcm,capex_rev,Capital use,Y,2,1,50.0,0,0,0
 Trading,BusEq,rnd_share,Profitability,N,2,0,100.0,0,0,0
-Trading,Manuf,capex_depr,Capital use,N,5,4,20.0,0,0,0
-Trading,Telcm,capex_rev,Capital use,N,2,1,50.0,0,0,0
 Trading,Money,results_move,Earnings surprise,Y,619,603,2.6,603,0,560
 Trading,Money,insider_buying,Owner signals,Y,619,619,0.0,619,0,565
 Trading,Money,inst_change,Owner signals,Y,619,595,3.9,595,0,541
@@ -951,7 +949,7 @@ Utilities,Utils,fcf_yield,Capital use,Y,124,111,10.5,111,0,107
 Utilities,Utils,payout_ratio,Capital use,N,123,87,29.3,87,0,87
 Utilities,Utils,results_move,Earnings surprise,Y,124,110,11.3,110,0,105
 Utilities,Utils,insider_buying,Owner signals,Y,124,124,0.0,124,0,110
-Utilities,Utils,inst_change,Owner signals,Y,124,123,0.8,123,0,110
+Utilities,Utils,inst_change,Owner signals,Y,124,124,0.0,124,0,110
 Wholesale,Shops,rev_growth,Growth,Y,105,93,11.4,93,0,68
 Wholesale,Shops,rev_accel,Growth,Y,105,85,19.0,85,0,65
 Wholesale,Shops,earn_growth,Growth,Y,105,94,10.5,94,0,68

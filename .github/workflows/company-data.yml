@@ -4,7 +4,8 @@ name: Company data pull
 # 8-K events, corporate actions) with the bulk route, runs the six data
 # checks agreed on Nov 25, and commits the small files built from them to
 # data/company/, then builds the company factor measures and peer ranks
-# (scripts/company_measures.py). The raw tables stay on the runner: too big for the
+# (scripts/company_measures.py) and each company's stock view
+# (scripts/stock_view.py). The raw tables stay on the runner: too big for the
 # repository, and the personal licence does not allow redistributing them.
 #
 # Needs the SHARADAR_API_KEY repository secret. SEC_USER_AGENT is optional
@@ -20,6 +21,8 @@ on:
     paths:
       - scripts/fetch_company_data.py
       - scripts/company_measures.py
+      - scripts/stock_view.py
+      - scripts/stock_mapping.py
       - .github/workflows/company-data.yml
 
 permissions:
@@ -54,6 +57,13 @@ jobs:
       - name: Company factor measures and peer ranks
         if: ${{ !cancelled() }}
         run: python scripts/company_measures.py
+
+      # Each company's answer line and macro, industry and company cards.
+      # Per-company views stay on the runner (raw/stock_view/); only counts
+      # are committed (data/company/stock_view/).
+      - name: Stock view
+        if: ${{ !cancelled() }}
+        run: python scripts/stock_view.py
 
       - name: Commit data changes
         if: ${{ !cancelled() }}

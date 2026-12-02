@@ -1,0 +1,98 @@
+level,group,name,factor,exposure,confidence,slope,lo,hi,unit
+French 12,NoDur,Consumer staples,rates,0,Low,0.0097,-0.1764,0.1916,per +10 bp on Fed days
+French 12,Durbl,Consumer durables,rates,-3,High,-0.3069,-0.5381,-0.0854,per +10 bp on Fed days
+French 12,Manuf,Manufacturing,rates,0,Low,-0.0423,-0.1367,0.0528,per +10 bp on Fed days
+French 12,Enrgy,Energy,rates,0,Medium,0.2251,-0.0004,0.4627,per +10 bp on Fed days
+French 12,Chems,Chemicals,rates,0,Low,-0.0304,-0.2094,0.1333,per +10 bp on Fed days
+French 12,BusEq,Business equipment and tech,rates,0,Low,-0.0217,-0.2184,0.1575,per +10 bp on Fed days
+French 12,Telcm,Telecom,rates,0,Low,-0.0866,-0.2425,0.0622,per +10 bp on Fed days
+French 12,Utils,Utilities,rates,0,Low,-0.0149,-0.2471,0.2212,per +10 bp on Fed days
+French 12,Shops,Retail and wholesale,rates,-2,High,-0.2056,-0.3441,-0.0787,per +10 bp on Fed days
+French 12,Hlth,Healthcare,rates,0,Low,0.085,-0.0986,0.2792,per +10 bp on Fed days
+French 12,Money,Finance,rates,0,Low,0.0873,-0.1945,0.3243,per +10 bp on Fed days
+French 12,Other,Other,rates,-1,High,-0.112,-0.2231,-0.0205,per +10 bp on Fed days
+French 12,NoDur,Consumer staples,inflation,0,Low,0.0774,-0.0062,0.1741,per +0.1 pt core CPI surprise
+French 12,Durbl,Consumer durables,inflation,0,Medium,0.1309,-0.0292,0.3169,per +0.1 pt core CPI surprise
+French 12,Manuf,Manufacturing,inflation,0,Low,0.0087,-0.0525,0.0821,per +0.1 pt core CPI surprise
+French 12,Enrgy,Energy,inflation,0,Low,0.1215,-0.0079,0.2528,per +0.1 pt core CPI surprise
+French 12,Chems,Chemicals,inflation,0,Low,0.0207,-0.0355,0.0812,per +0.1 pt core CPI surprise
+French 12,BusEq,Business equipment and tech,inflation,-2,Medium,-0.0853,-0.1708,-0.0185,per +0.1 pt core CPI surprise
+French 12,Telcm,Telecom,inflation,0,Low,0.051,-0.0212,0.1207,per +0.1 pt core CPI surprise
+French 12,Utils,Utilities,inflation,0,Low,-0.0032,-0.0961,0.0939,per +0.1 pt core CPI surprise
+French 12,Shops,Retail and wholesale,inflation,0,Low,-0.0125,-0.0683,0.0455,per +0.1 pt core CPI surprise
+French 12,Hlth,Healthcare,inflation,3,Medium,0.1235,0.0406,0.208,per +0.1 pt core CPI surprise
+French 12,Money,Finance,inflation,0,Low,0.0397,-0.0539,0.144,per +0.1 pt core CPI surprise
+French 12,Other,Other,inflation,0,Low,-0.0009,-0.05,0.0573,per +0.1 pt core CPI surprise
+French 12,NoDur,Consumer staples,spending,0,Low,-0.0168,-0.0833,0.0399,per +10 bp on retail sales days
+French 12,Durbl,Consumer durables,spending,2,High,0.0907,0.0131,0.1738,per +10 bp on retail sales days
+French 12,Manuf,Manufacturing,spending,2,High,0.0597,0.0194,0.112,per +10 bp on retail sales days
+French 12,Enrgy,Energy,spending,0,Low,0.0286,-0.1079,0.1809,per +10 bp on retail sales days
+French 12,Chems,Chemicals,spending,0,Low,-0.011,-0.0554,0.0372,per +10 bp on retail sales days
+French 12,BusEq,Business equipment and tech,spending,0,Low,0.0116,-0.0604,0.0779,per +10 bp on retail sales days
+French 12,Telcm,Telecom,spending,0,Low,-0.0229,-0.1176,0.066,per +10 bp on retail sales days
+French 12,Utils,Utilities,spending,-3,High,-0.0967,-0.181,-0.0137,per +10 bp on retail sales days
+French 12,Shops,Retail and wholesale,spending,2,Medium,0.0704,0.0184,0.1171,per +10 bp on retail sales days
+French 12,Hlth,Healthcare,spending,-3,High,-0.1103,-0.187,-0.0428,per +10 bp on retail sales days
+French 12,Money,Finance,spending,0,Low,0.0033,-0.0398,0.0491,per +10 bp on retail sales days
+French 12,Other,Other,spending,1,High,0.053,0.0076,0.0991,per +10 bp on retail sales days
+French 12,NoDur,Consumer staples,dollar,-1,High,-0.3595,-0.5596,-0.1502,per +1% dollar move
+French 12,Durbl,Consumer durables,dollar,0,Low,0.1098,-0.3197,0.5583,per +1% dollar move
+French 12,Manuf,Manufacturing,dollar,-1,High,-0.3611,-0.5532,-0.1637,per +1% dollar move
+French 12,Enrgy,Energy,dollar,-3,High,-0.7637,-1.1763,-0.358,per +1% dollar move
+French 12,Chems,Chemicals,dollar,-2,High,-0.5136,-0.7152,-0.3207,per +1% dollar move
+French 12,BusEq,Business equipment and tech,dollar,2,High,0.4467,0.1819,0.7184,per +1% dollar move
+French 12,Telcm,Telecom,dollar,0,Low,-0.0157,-0.2868,0.216,per +1% dollar move
+French 12,Utils,Utilities,dollar,-2,High,-0.3907,-0.6535,-0.1372,per +1% dollar move
+French 12,Shops,Retail and wholesale,dollar,1,High,0.2332,0.0311,0.4235,per +1% dollar move
+French 12,Hlth,Healthcare,dollar,0,Low,-0.0036,-0.1934,0.1869,per +1% dollar move
+French 12,Money,Finance,dollar,0,Low,-0.0468,-0.2875,0.1942,per +1% dollar move
+French 12,Other,Other,dollar,-1,High,-0.2415,-0.3742,-0.1074,per +1% dollar move
+French 49,Agric,Agriculture,rates,0,Medium,0.3279,-0.0215,0.7037,per +10 bp on Fed days
+French 49,Food,Food products,rates,0,Low,0.0179,-0.232,0.2776,per +10 bp on Fed days
+French 49,Soda,Soft drinks,rates,0,Low,-0.1215,-0.4342,0.2017,per +10 bp on Fed days
+French 49,Beer,Beer and liquor,rates,0,Medium,-0.1243,-0.3433,0.0816,per +10 bp on Fed days
+French 49,Smoke,Tobacco,rates,0,Low,0.1986,-0.0981,0.4976,per +10 bp on Fed days
+French 49,Toys,Toys and recreation,rates,0,Low,-0.2134,-0.4292,0.0074,per +10 bp on Fed days
+French 49,Fun,Entertainment,rates,0,Medium,-0.2673,-0.5567,0.0245,per +10 bp on Fed days
+French 49,Books,Printing and publishing,rates,0,Low,-0.0214,-0.192,0.1408,per +10 bp on Fed days
+French 49,Hshld,Household goods,rates,0,Low,-0.097,-0.3124,0.1041,per +10 bp on Fed days
+French 49,Clths,Apparel,rates,0,Low,-0.2028,-0.4457,0.0346,per +10 bp on Fed days
+French 49,Hlth,Healthcare services,rates,0,Low,0.1532,-0.0609,0.3932,per +10 bp on Fed days
+French 49,MedEq,Medical equipment,rates,0,Low,-0.0165,-0.1614,0.1269,per +10 bp on Fed days
+French 49,Drugs,Drugs,rates,0,Low,0.1058,-0.1043,0.3198,per +10 bp on Fed days
+French 49,Chems,Chemicals,rates,0,Low,0.0044,-0.1962,0.1734,per +10 bp on Fed days
+French 49,Rubbr,Rubber and plastics,rates,-3,High,-0.2717,-0.4222,-0.1272,per +10 bp on Fed days
+French 49,Txtls,Textiles,rates,0,Low,-0.2032,-0.5053,0.098,per +10 bp on Fed days
+French 49,BldMt,Building materials,rates,0,Low,-0.1097,-0.2981,0.0635,per +10 bp on Fed days
+French 49,Cnstr,Construction,rates,0,Medium,-0.2479,-0.5956,0.0995,per +10 bp on Fed days
+French 49,Steel,Steel,rates,-2,High,-0.2307,-0.4318,-0.0398,per +10 bp on Fed days
+French 49,FabPr,Fabricated products,rates,0,Medium,-0.1209,-0.45,0.1985,per +10 bp on Fed days
+French 49,Mach,Machinery,rates,0,Low,-0.036,-0.191,0.1207,per +10 bp on Fed days
+French 49,ElcEq,Electrical equipment,rates,0,Low,-0.1678,-0.3407,0.0281,per +10 bp on Fed days
+French 49,Autos,Autos and parts,rates,-2,High,-0.2504,-0.5157,-0.0133,per +10 bp on Fed days
+French 49,Aero,Aircraft,rates,0,Low,0.0109,-0.2628,0.2551,per +10 bp on Fed days
+French 49,Ships,Ships and railcars,rates,3,High,0.2935,0.0587,0.543,per +10 bp on Fed days
+French 49,Guns,Defense,rates,0,Low,0.2498,-0.0645,0.6347,per +10 bp on Fed days
+French 49,Gold,Precious metals,rates,-3,Medium,-0.7652,-1.4509,-0.0641,per +10 bp on Fed days
+French 49,Mines,Metal mining,rates,0,Low,-0.2226,-0.5217,0.082,per +10 bp on Fed days
+French 49,Coal,Coal,rates,0,Low,0.0482,-0.502,0.5813,per +10 bp on Fed days
+French 49,Oil,Oil and gas,rates,0,Medium,0.2241,-0.0134,0.4448,per +10 bp on Fed days
+French 49,Util,Utilities,rates,0,Low,-0.0149,-0.242,0.2172,per +10 bp on Fed days
+French 49,Telcm,Telecom,rates,0,Low,-0.0866,-0.2403,0.0701,per +10 bp on Fed days
+French 49,PerSv,Personal services,rates,0,Low,0.0832,-0.1421,0.2928,per +10 bp on Fed days
+French 49,BusSv,Business services,rates,0,Low,-0.0595,-0.201,0.0529,per +10 bp on Fed days
+French 49,Hardw,Computers,rates,0,Low,0.059,-0.1798,0.2928,per +10 bp on Fed days
+French 49,Softw,Software,rates,0,Low,-0.0564,-0.2529,0.1279,per +10 bp on Fed days
+French 49,Chips,Chips and electronics,rates,0,Low,0.0233,-0.2601,0.2547,per +10 bp on Fed days
+French 49,LabEq,Measuring equipment,rates,0,Low,-0.0887,-0.2886,0.1039,per +10 bp on Fed days
+French 49,Paper,Business supplies,rates,0,Medium,-0.1447,-0.3217,0.0192,per +10 bp on Fed days
+French 49,Boxes,Packaging,rates,-3,High,-0.2612,-0.4622,-0.0648,per +10 bp on Fed days
+French 49,Trans,Transportation,rates,0,Low,-0.0348,-0.2444,0.1286,per +10 bp on Fed days
+French 49,Whlsl,Wholesale,rates,0,Low,0.0672,-0.0595,0.1876,per +10 bp on Fed days
+French 49,Rtail,Retail,rates,-3,High,-0.2763,-0.4717,-0.099,per +10 bp on Fed days
+French 49,Meals,Restaurants and hotels,rates,0,Low,-0.0661,-0.2353,0.1032,per +10 bp on Fed days
+French 49,Banks,Banks,rates,0,Low,0.0838,-0.2565,0.3849,per +10 bp on Fed days
+French 49,Insur,Insurance,rates,0,Low,0.0617,-0.1971,0.2955,per +10 bp on Fed days
+French 49,RlEst,Real estate,rates,0,Low,0.0021,-0.2755,0.2835,per +10 bp on Fed days
+French 49,Fin,Trading and finance,rates,0,Low,0.0706,-0.2572,0.4419,per +10 bp on Fed days
+French 49,Other,Other,rates,0,Low,-0.0883,-0.2555,0.0742,per +10 bp on Fed days

@@ -1,6 +1,6 @@
 # Event calendar check report
 
-Run date: 2026-11-28
+Run date: 2026-12-02
 
 **271 Fed decision days for the rates test (1994-02-04 to 2026-10-28), 0 target changes without a decision day, 15 of 15 Fed spot checks and 5 of 5 first-print spot checks pass.**
 

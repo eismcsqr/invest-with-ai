@@ -3,7 +3,9 @@ name: Macro data pull
 # Fetches the macro pillar's FRED series (config/fred_series.csv) and Kenneth
 # French's 12 and 49 industry portfolios and market factors, builds the event calendar
 # (Fed decision days, data release dates, first prints and surprise series),
-# writes everything under data/ with check reports, and commits any changes
+# writes everything under data/ with check reports, reads which way each
+# macro factor is moving now (results/macro_now/), links each industry group
+# to those readings (results/stock_mapping/), and commits any changes
 # back to the branch it ran on.
 on:
   workflow_dispatch:
@@ -17,6 +19,9 @@ on:
       - scripts/fetch_macro_data.py
       - scripts/build_event_calendar.py
       - config/fred_series.csv
+      - scripts/macro_now.py
+      - scripts/stock_mapping.py
+      - config/french48_groups.csv
       - .github/workflows/macro-data.yml
 
 permissions:
@@ -49,11 +54,21 @@ jobs:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: python scripts/build_event_calendar.py
 
+      # Which way each macro factor is moving now (results/macro_now/).
+      # Reads only the data committed above, so it needs no key.
+      - name: Macro now readings
+        run: python scripts/macro_now.py
+
+      # Each industry group's macro exposures, effects now and industry scores
+      # (results/stock_mapping/). Group-level only.
+      - name: Stock mapping
+        run: python scripts/stock_mapping.py
+
       - name: Commit data changes
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data
+          git add data results/macro_now results/stock_mapping
           if git diff --cached --quiet; then
             echo "No data changes."
             exit 0

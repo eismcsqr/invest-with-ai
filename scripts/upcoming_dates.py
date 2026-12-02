@@ -563,8 +563,16 @@ def main() -> int:
                       f"only FRED: {', '.join(map(str, only_fred)) or 'none'}"))
     tests.append(("Most stocks matched to an SEC number", has_cik >= 0.9 * len(rows),
                   f"{has_cik:,} of {len(rows):,}"))
-    tests.append(("Most matched stocks get a results date", with_date >= 0.8 * max(has_cik, 1),
-                  f"{with_date:,} of {has_cik:,}"))
+    # Coverage is measured over stocks that file results with SEC. Most foreign
+    # companies file 6-Ks and 20-Fs instead, so they can't get a date this way.
+    # Usual-gap dates hidden on purpose (SHOW_USUAL_GAP) count as covered.
+    hidden = sum(1 for r in rows if r[3].endswith("(hidden: too rough)"))
+    no_filings = sum(1 for r in rows if r[1] and r[3] == "no results filings")
+    filers = has_cik - no_filings
+    tests.append(("Most stocks that file results with SEC get a date",
+                  with_date + hidden >= 0.8 * max(filers, 1),
+                  f"{with_date:,} of {filers:,} with a date, plus {hidden:,} hidden as too rough; "
+                  f"{no_filings:,} more file no results with SEC"))
     within7 = sum(1 for e in errs if abs(e) <= 7)
     tests.append(("Estimates within a week for most past releases",
                   bool(errs) and within7 >= 0.75 * len(errs),

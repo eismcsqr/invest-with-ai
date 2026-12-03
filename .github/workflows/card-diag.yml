@@ -21,10 +21,6 @@ jobs:
           path: raw/edgar/sic.csv
           key: sic-${{ github.run_id }}
           restore-keys: sic-
-      - name: Company scores
-        env:
-          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
-        run: python scripts/site_scores.py
       - name: Diag
         env:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}

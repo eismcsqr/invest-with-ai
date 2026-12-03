@@ -1,67 +1,45 @@
-"""Temporary diagnostic for the company card bugs (not for merge)."""
-import csv, sys, json, datetime as dt
-from collections import Counter
-from pathlib import Path
+"""Temporary diagnostic: why revenue is missing (not for merge)."""
+import sys, datetime as dt
 sys.path.insert(0, "scripts")
-import company_measures as cm, edgar_fundamentals as ef, site_scores as ss
-import stock_view as sv
+import edgar_fundamentals as ef, site_scores as ss
 
-src = sorted(Path("raw/company_results").glob("company_scores_*.csv"))[-1]
-rows = list(csv.DictReader(src.open()))
-out = [f"rows {len(rows)} from {src.name}"]
-asof = rows[0]["asof"]
-# growth missing with a fresh filing
-miss = Counter(); who = []
-for r in rows:
-    lf = r["latest_filing"]
-    fresh = lf and (dt.date.fromisoformat(asof) - dt.date.fromisoformat(lf)).days <= 200
-    for f in ("growth", "profitability", "capital"):
-        if r[f + "_reading"] == "" and fresh:
-            miss[f] += 1
-            if f == "growth":
-                ms = {k: (r.get(k + "_value", ""), r.get(k + "_pct", "")) for k in
-                      ("rev_growth", "rev_accel", "deferred_growth", "deposit_growth", "tbvps_growth")}
-                who.append(f"{r['ticker']} {r['broad_group']} {r['detailed_group']} {r['growth_measures']} lf={lf} " +
-                           " ".join(f"{k}=({v},{p})" for k, (v, p) in ms.items() if v or p))
-out.append(f"fresh filing but factor unscored: {dict(miss)}")
-out += who
-# headline mismatch
-bad = Counter(); badlist = []
-for r in rows:
-    s = sv.num(r["score"])
-    if s is None: continue
-    lab = sv.label(s, sv.PEER_BANDS)
-    if lab == "In line with peers": continue
-    up = s > 0
-    reads = {f: sv.num(r[f + "_reading"]) for f in ("growth", "profitability", "capital")}
-    off = [f for f, x in reads.items() if x is None or (x < 0.5 if up else x > -0.5)]
-    if off:
-        bad[lab] += 1
-        badlist.append(f"{r['ticker']} {lab} {s} " + " ".join(f"{f}={reads[f]}" for f in reads))
-out.append(f"headline names a factor that doesn't match: {sum(bad.values())} {dict(bad)}")
-out += badlist[:40]
-for t in ("GOOGL", "AAPL"):
-    r = next((x for x in rows if x["ticker"] == t), None)
-    if r:
-        out.append(t + " " + " ".join(f"{k}={r[k]}" for k in r if k.startswith(("growth","profitability","capital","score","confidence","latest","peers","rev_","deferred"))))
-# explain revenue rows for GOOGL
-for cik in ("0001652044",):
+D = lambda o: dt.date.fromordinal(o).isoformat() if o else "-"
+TAGS = ef.TAGS["revenue"]
+CIKS = {"GOOGL": "0001652044", "AOS": "0000091142", "PEP": "0000077476", "XOM": "0000034088"}
+for t, cik in CIKS.items():
+    out = [t]
     facts = ss.get_json(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json")
-    art, arq, notes = ef.company_rows(facts, None)
-    out.append(f"CIK {cik} notes {notes}")
-    for cal, filed, v in art[-14:]:
-        out.append(f"  cal {dt.date.fromordinal(cal)} filed {dt.date.fromordinal(filed)} rev {v.get('revenue')} defrev {v.get('deferredrev')}")
     fx = ef.Facts(facts)
-    for acc, (form, filed, end) in sorted(fx.filings.items(), key=lambda x: x[1][1])[-10:]:
-        out.append(f"  filing {acc} {form} filed {dt.date.fromordinal(filed)} end {dt.date.fromordinal(end)}")
-    g = facts.get("us-gaap", {})
-    for tag in ("Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "ContractWithCustomerLiability",
-                "ContractWithCustomerLiabilityCurrent", "DeferredRevenueCurrent", "ContractWithCustomerLiabilityNoncurrent"):
-        u = g.get(tag, {}).get("units", {}).get("USD", [])
-        last = sorted(u, key=lambda f: f.get("filed", ""))[-4:]
-        out.append(f"  tag {tag}: {len(u)} facts; last " + "; ".join(f"{f.get('start','')}..{f['end']} {f['form']} {f['filed']}" for f in last))
-txt = "\n".join(out)
-print(txt)
-Path("diag.txt").write_text(txt)
-for i in range(0, len(txt), 30000):
-    print("::notice title=diag%d::" % i + txt[i:i+30000].replace("%", "%25").replace("\r", "").replace("\n", "%0A"))
+    art, _, _ = ef.company_rows(facts, None)
+    out.append("rows: " + " ".join(f"{D(c)}/{D(f)}/{'R' if v.get('revenue') else '-'}" for c, f, v in art[-9:]))
+    fl = sorted(fx.filings.items(), key=lambda x: x[1][1])
+    for acc, (form, filed, end) in fl[-6:]:
+        out.append(f"filing {form} filed {D(filed)} end {D(end)}")
+        for tag in TAGS:
+            got = fx.tags.get(tag)
+            if not got:
+                continue
+            fy = fx.duration(tag, end, filed, 330, 380)
+            ytd = None
+            for lo, hi in ((260, 285), (170, 190), (80, 100)):
+                ytd = fx.duration(tag, end, filed, lo, hi)
+                if ytd: break
+            s = f"  {tag[:40]} fy={'Y' if fy else '-'}"
+            if ytd:
+                start, val, fld, e = ytd
+                dur = e - start
+                lfy = fx.duration(tag, start - 1, filed, 330, 380, tol=5)
+                pr = fx.duration(tag, end - 365, filed, dur - 12, dur + 12, tol=8)
+                s += f" ytd {D(start)}..{D(e)} lastfy={'Y' if lfy else '-'} prior={'Y' if pr else '-'}"
+                if not pr:
+                    ends, by = got
+                    near = [(D(st), D(e2)) for e2 in ends if abs(e2 - (end - 365)) <= 20 for st, _, _ in by[e2]]
+                    s += f" near={near[:6]}"
+            else:
+                s += " ytd=-"
+            s += f" ttm={'Y' if fx.ttm(tag, end, filed, form.startswith('10-K')) is not None else '-'}"
+            out.append(s)
+    txt = "\n".join(out)
+    print(txt)
+    for i in range(0, len(txt), 3800):
+        print(f"::notice title={t}-{i}::" + txt[i:i+3800].replace("%", "%25").replace("\n", "%0A"))

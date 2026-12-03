@@ -16,7 +16,13 @@ Each company gets one answer line and three cards. User-facing text follows the 
 
 **Industry card:** the same label scale, read for the company's broad group ("Read for Retail and wholesale"), the scored factors with their scores, and the factors not scored yet.
 
-**Company card:** a peer label (Well above, Above, In line with, Below, Well below peers), score, range and confidence, with strengths (factor readings in the top two fifths) and weaknesses (bottom two fifths), and factors without enough data.
+**Company card ("Company vs. peers"):** a comparison with the company's industry peers, with no claim that it predicts the share price or returns (Kshitij's call Dec 3, "Yes, peer comparison"; wording from ux's company card handoff of Dec 3).
+
+- **Scored in Basic:** growth, profitability and capital use, from SEC filings. Balance sheet, earnings surprise and owner signals sit in one muted row, "Not in the Basic score yet", with a tooltip saying why. There is no "Already priced in?" at launch.
+- **Peer word:** Well above (+2.25 and up), Above (+0.75), In line with (−0.75 to +0.75), Below, Well below peers, then a headline line for that word, the score and its range, the peer count ("Compared with {n} {industry} companies, sized by revenue"), confidence as bars plus a short reason, and the always-on line: "This compares {company} with its {industry} peers. It doesn't predict the share price or future returns."
+- **Factor rows:** each scored factor with its own peer word and one line, strongest first; a factor with no recent filing reads "Not scored yet". What stands out leaves out Low-confidence factors.
+- **Empty states:** fewer than two of the three factors scored: "Not enough to compare yet." Fewer than 10 peers: "Not compared yet." No filings: "No company reading for {company}." Newest filing over 120 days old: "Based on filings up to {date}. Newer results aren't in yet."
+- **Disclaimer under the card:** "For learning only. This compares {company} with its peers; it isn't a forecast or a recommendation to buy or sell."
 
 ## How each pillar becomes a score
 
@@ -28,7 +34,7 @@ All on −3 to +3.
 | Industry | 3 × Σ score ÷ Σ exposure over the scored industry factors (each score is already exposure × reading) | Lowest among the heaviest scored factors |
 | Company | The company run's score against its peers, unchanged | The company run's |
 
-Ranges add up the factor ranges with the same scaling. Labels: ±1.5 and beyond is "Strong" or "Well", ±0.5 to ±1.5 is the plain word, in between is Neutral or In line.
+Ranges add up the factor ranges with the same scaling. Economy and industry labels: ±1.5 and beyond is "Strong", ±0.5 to ±1.5 is the plain word, in between is Neutral. Company peer words use ux's cuts: ±2.25 and beyond is "Well", ±0.75 to ±2.25 is the plain word, in between is In line.
 
 ## The answer line
 

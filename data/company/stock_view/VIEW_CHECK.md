@@ -8,22 +8,22 @@ Answer line rule: pillars at Medium confidence or better reach it; Low ones stay
 
 | | Companies | Share |
 |---|---|---|
-| Neutral readings | 2,209 | 40% |
-| The readings lean unfavorable | 1,263 | 23% |
-| The readings lean favorable | 1,228 | 22% |
-| Not enough to call | 426 | 8% |
+| Neutral readings | 2,207 | 40% |
+| The readings lean unfavorable | 1,265 | 23% |
+| The readings lean favorable | 1,229 | 22% |
+| Not enough to call | 425 | 8% |
 | Mixed readings | 372 | 7% |
 
 ### Pillars that reach the answer line
 
 | | Companies | Share |
 |---|---|---|
-| company + industry | 1,980 | 36% |
-| company + macro | 876 | 16% |
-| macro | 671 | 12% |
-| company | 644 | 12% |
-| industry | 541 | 10% |
-| none | 426 | 8% |
+| company + industry | 1,981 | 36% |
+| company + macro | 875 | 16% |
+| macro | 672 | 12% |
+| company | 645 | 12% |
+| industry | 540 | 10% |
+| none | 425 | 8% |
 | company + industry + macro | 289 | 5% |
 | industry + macro | 71 | 1% |
 
@@ -31,11 +31,11 @@ Answer line rule: pillars at Medium confidence or better reach it; Low ones stay
 
 | | Companies | Share |
 |---|---|---|
-| In line with peers | 1,813 | 33% |
-| Below peers | 1,431 | 26% |
-| Above peers | 1,070 | 19% |
-| Well below peers | 630 | 11% |
-| Well above peers | 310 | 6% |
+| In line with peers | 1,811 | 33% |
+| Below peers | 1,429 | 26% |
+| Above peers | 1,073 | 20% |
+| Well below peers | 633 | 12% |
+| Well above peers | 308 | 6% |
 | Not scored | 244 | 4% |
 
 ### Economy card
@@ -60,11 +60,11 @@ Answer line rule: pillars at Medium confidence or better reach it; Low ones stay
 | | Companies | Share |
 |---|---|---|
 | macro: Low | 3,591 | 65% |
-| company: Medium | 3,078 | 56% |
+| company: Medium | 3,079 | 56% |
 | industry: Medium | 2,881 | 52% |
 | industry: Low | 2,617 | 48% |
 | macro: Medium | 1,683 | 31% |
-| company: Low | 1,465 | 27% |
+| company: Low | 1,464 | 27% |
 | company: High | 711 | 13% |
 | company: not scored | 244 | 4% |
 | macro: High | 224 | 4% |

@@ -1,6 +1,6 @@
 # Upcoming dates check report
 
-Run: 2026-12-03. Written by scripts/upcoming_dates.py in 809s (5,290 SEC requests).
+Run: 2026-12-03. Written by scripts/upcoming_dates.py in 739s (5,290 SEC requests).
 
 ## Checks
 
@@ -12,15 +12,15 @@ Run: 2026-12-03. Written by scripts/upcoming_dates.py in 809s (5,290 SEC request
 | CPI release: BLS and FRED agree | pass | 1 dates match; only BLS: none; only FRED: none |
 | Jobs report: BLS and FRED agree | pass | 1 dates match; only BLS: none; only FRED: none |
 | Most stocks matched to an SEC number | pass | 5,253 of 5,254 |
-| Most stocks that file results with SEC get a date | pass | 3,605 of 4,308 with a date, plus 612 hidden as too rough; 945 more file no results with SEC |
-| Estimates within a week for most past releases | pass | 12,769 of 16,443 releases in the past year |
+| Most stocks that file results with SEC get a date | pass | 3,615 of 4,308 with a date, plus 612 hidden as too rough; 945 more file no results with SEC |
+| Estimates within a week for most past releases | pass | 12,780 of 16,455 releases in the past year |
 | No results date before the run date | pass | 0 found |
 
 ## Stocks
 
 - **Stocks:** 5,254 (scored stocks in company_scores_2026-12-03.csv, plus the six spot-check companies).
 - **SEC numbers from:** SEC ticker list.
-- **Results date basis:** same quarter last year 3,234, no results filings 945, same quarter last year, from 10-Q/10-K 371, usual gap (hidden: too rough) 338, usual gap, from 10-Q/10-K (hidden: too rough) 274, late (last year's date has passed) 75, no results filing in 200 days 10, late (last year's date has passed), from 10-Q/10-K 6, no SEC number 1.
+- **Results date basis:** same quarter last year 3,244, no results filings 945, same quarter last year, from 10-Q/10-K 371, usual gap (hidden: too rough) 338, usual gap, from 10-Q/10-K (hidden: too rough) 274, late (last year's date has passed) 65, no results filing in 200 days 10, late (last year's date has passed), from 10-Q/10-K 6, no SEC number 1.
 - **Per-stock file:** raw/upcoming/ on the runner (the stock list comes from the licensed company data).
 
 ## Measured check of the results date estimate
@@ -29,24 +29,24 @@ Each 8-K item 2.02 filed in the past year, estimated 21 days before it from the 
 
 | Basis | Releases | Exact | Within 1 day | Within 3 days | Within 7 days | Off by over 14 days | Median days off |
 |---|---|---|---|---|---|---|---|
-| all | 16443 | 36% | 51% | 59% | 78% | 16% | 1 |
-| same quarter last year | 13049 | 43% | 58% | 66% | 86% | 9% | 1 |
+| all | 16455 | 36% | 51% | 59% | 78% | 16% | 1 |
+| same quarter last year | 13061 | 43% | 58% | 66% | 86% | 9% | 1 |
 | same quarter last year, from 10-Q/10-K | 1245 | 18% | 37% | 54% | 74% | 17% | 3 |
 | usual gap | 1262 | 8% | 14% | 20% | 30% | 61% | 24 |
 | usual gap, from 10-Q/10-K | 887 | 6% | 13% | 20% | 29% | 64% | 32 |
 
-5,116 estimates were early and 5,370 late.
+5,117 estimates were early and 5,373 late.
 
 ## Spot check
 
 | Stock | Last results filing | Expected next | Basis | Same quarter last year |
 |---|---|---|---|---|
 | AAPL | 2026-11-02 | 2027-01-28 | same quarter last year | 2026-01-29 |
-| WMT | 2026-11-19 | 2027-02-18 | same quarter last year | 2026-02-19 |
-| JPM | 2026-10-13 | 2027-01-12 | same quarter last year | 2026-01-13 |
-| XOM | 2026-10-30 |  | usual gap (hidden: too rough) |  |
-| JNJ | 2026-10-13 | 2027-01-20 | same quarter last year | 2026-01-21 |
 | HD | 2026-11-17 | 2027-02-23 | same quarter last year | 2026-02-24 |
+| JNJ | 2026-10-13 | 2027-01-20 | same quarter last year | 2026-01-21 |
+| JPM | 2026-10-13 | 2027-01-12 | same quarter last year | 2026-01-13 |
+| WMT | 2026-11-19 | 2027-02-18 | same quarter last year | 2026-02-19 |
+| XOM | 2026-10-30 |  | usual gap (hidden: too rough) |  |
 
 ## Next market dates
 

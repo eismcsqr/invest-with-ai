@@ -1,29 +1,29 @@
 detailed_group,broad_group,measure,factor,scored,companies,with_value,missing_pct,ranked,broad_fallback,peers_used
-(none),Manuf,rev_growth,Growth,Y,98,15,84.7,15,15,829
-(none),Manuf,rev_accel,Growth,Y,98,12,87.8,12,12,805
+(none),Manuf,rev_growth,Growth,Y,98,15,84.7,15,15,828
+(none),Manuf,rev_accel,Growth,Y,98,12,87.8,12,12,804
 (none),Manuf,earn_growth,Growth,Y,98,13,86.7,13,13,550
 (none),BusEq,deferred_growth,Growth,Y,9,3,66.7,0,0,0
-(none),Manuf,roe,Profitability,Y,98,24,75.5,24,24,878
+(none),Manuf,roe,Profitability,Y,98,24,75.5,24,24,877
 (none),Manuf,op_margin,Profitability,Y,98,23,76.5,23,23,577
-(none),Manuf,roic,Profitability,Y,98,26,73.5,26,26,572
+(none),Manuf,roic,Profitability,Y,98,26,73.5,26,26,573
 (none),Manuf,margin_stability,Profitability,Y,98,12,87.8,12,12,538
 (none),BusEq,gross_margin,Profitability,Y,23,12,47.8,0,0,0
 (none),Manuf,incr_margin,Profitability,Y,4,0,100.0,0,0,0
 (none),Manuf,net_debt_ebitda,Balance sheet,Y,98,19,80.6,19,19,478
-(none),Manuf,interest_cover,Balance sheet,Y,98,20,79.6,20,20,485
-(none),Manuf,short_debt,Balance sheet,Y,98,87,11.2,87,87,644
+(none),Manuf,interest_cover,Balance sheet,Y,98,20,79.6,20,20,486
+(none),Manuf,short_debt,Balance sheet,Y,98,87,11.2,87,87,645
 (none),BusEq,inventory_turns,Balance sheet,Y,23,10,56.5,0,0,0
 (none),Hlth,cash_runway,Balance sheet,Y,15,0,100.0,0,0,0
-(none),Manuf,payout_yield,Capital use,Y,98,75,23.5,75,75,1166
-(none),Manuf,share_change,Capital use,Y,98,27,72.4,27,27,1042
+(none),Manuf,payout_yield,Capital use,Y,98,75,23.5,75,75,1165
+(none),Manuf,share_change,Capital use,Y,98,27,72.4,27,27,1041
 (none),Manuf,fcf_yield,Capital use,Y,98,22,77.6,22,22,563
 (none),BusEq,sbc_share,Capital use,Y,9,4,55.6,0,0,0
 (none),Manuf,capex_depr,Capital use,Y,4,0,100.0,0,0,0
 (none),BusEq,rnd_share,Profitability,N,24,5,79.2,0,0,0
 (none),Utils,payout_ratio,Capital use,N,2,0,100.0,0,0,0
 (none),Manuf,results_move,Earnings surprise,Y,98,0,100.0,0,0,0
-(none),Manuf,insider_buying,Owner signals,Y,98,98,0.0,98,98,1166
-(none),Manuf,inst_change,Owner signals,Y,98,25,74.5,25,25,1142
+(none),Manuf,insider_buying,Owner signals,Y,98,98,0.0,98,98,1165
+(none),Manuf,inst_change,Owner signals,Y,98,25,74.5,25,25,1141
 Agriculture,NoDur,rev_growth,Growth,Y,22,18,18.2,18,0,12
 Agriculture,NoDur,rev_accel,Growth,Y,22,18,18.2,18,0,12
 Agriculture,NoDur,earn_growth,Growth,Y,22,17,22.7,17,0,12
@@ -57,23 +57,23 @@ Aircraft,Manuf,payout_yield,Capital use,Y,38,37,2.6,37,0,31
 Aircraft,Manuf,share_change,Capital use,Y,38,33,13.2,33,0,27
 Aircraft,Manuf,fcf_yield,Capital use,Y,38,33,13.2,33,0,27
 Aircraft,Manuf,capex_depr,Capital use,Y,37,30,18.9,30,0,25
-Aircraft,Manuf,results_move,Earnings surprise,Y,38,36,5.3,36,0,31
+Aircraft,Manuf,results_move,Earnings surprise,Y,38,37,2.6,37,0,31
 Aircraft,Manuf,insider_buying,Owner signals,Y,38,38,0.0,38,0,31
 Aircraft,Manuf,inst_change,Owner signals,Y,38,38,0.0,38,0,31
 Almost Nothing,Other,rev_growth,Growth,Y,15,13,13.3,13,13,493
 Almost Nothing,Other,rev_accel,Growth,Y,15,11,26.7,11,11,474
-Almost Nothing,Other,earn_growth,Growth,Y,15,13,13.3,13,13,526
-Almost Nothing,Other,roe,Profitability,Y,15,13,13.3,13,13,518
-Almost Nothing,Other,op_margin,Profitability,Y,15,13,13.3,13,13,525
+Almost Nothing,Other,earn_growth,Growth,Y,15,13,13.3,13,13,527
+Almost Nothing,Other,roe,Profitability,Y,15,13,13.3,13,13,519
+Almost Nothing,Other,op_margin,Profitability,Y,15,13,13.3,13,13,526
 Almost Nothing,Other,roic,Profitability,Y,15,13,13.3,13,13,550
 Almost Nothing,Other,margin_stability,Profitability,Y,15,11,26.7,11,11,482
 Almost Nothing,Other,net_debt_ebitda,Balance sheet,Y,15,11,26.7,11,11,478
-Almost Nothing,Other,interest_cover,Balance sheet,Y,15,12,20.0,12,12,485
-Almost Nothing,Other,short_debt,Balance sheet,Y,15,14,6.7,14,14,556
+Almost Nothing,Other,interest_cover,Balance sheet,Y,15,12,20.0,12,12,486
+Almost Nothing,Other,short_debt,Balance sheet,Y,15,14,6.7,14,14,557
 Almost Nothing,Other,payout_yield,Capital use,Y,15,14,6.7,14,14,593
 Almost Nothing,Other,share_change,Capital use,Y,15,13,13.3,13,13,571
-Almost Nothing,Other,fcf_yield,Capital use,Y,15,13,13.3,13,13,550
-Almost Nothing,Other,results_move,Earnings surprise,Y,15,13,13.3,13,13,584
+Almost Nothing,Other,fcf_yield,Capital use,Y,15,13,13.3,13,13,551
+Almost Nothing,Other,results_move,Earnings surprise,Y,15,13,13.3,13,13,585
 Almost Nothing,Other,insider_buying,Owner signals,Y,15,15,0.0,15,15,593
 Almost Nothing,Other,inst_change,Owner signals,Y,15,15,0.0,15,15,590
 Apparel,NoDur,rev_growth,Growth,Y,41,40,2.4,40,0,33
@@ -122,22 +122,22 @@ Automobiles and Trucks,Manuf,capex_depr,Capital use,Y,13,12,7.7,12,0,10
 Automobiles and Trucks,BusEq,rnd_share,Profitability,N,5,5,0.0,0,0,0
 Automobiles and Trucks,Enrgy,reinvest_rate,Capital use,N,1,1,0.0,0,0,0
 Automobiles and Trucks,Utils,payout_ratio,Capital use,N,1,0,100.0,0,0,0
-Automobiles and Trucks,Durbl,results_move,Earnings surprise,Y,85,80,5.9,80,0,62
+Automobiles and Trucks,Durbl,results_move,Earnings surprise,Y,85,79,7.1,79,0,61
 Automobiles and Trucks,Durbl,insider_buying,Owner signals,Y,85,85,0.0,85,0,63
 Automobiles and Trucks,Durbl,inst_change,Owner signals,Y,85,85,0.0,85,0,63
-Banking,Money,rev_growth,Growth,Y,466,395,15.2,395,0,375
-Banking,Money,rev_accel,Growth,Y,466,384,17.6,384,0,366
-Banking,Money,deposit_growth,Growth,Y,466,329,29.4,329,0,326
-Banking,Money,tbvps_growth,Growth,Y,466,411,11.8,411,0,394
-Banking,Money,roe,Profitability,Y,466,421,9.7,421,0,399
-Banking,Money,roa,Profitability,Y,466,428,8.2,428,0,404
-Banking,Money,efficiency,Profitability,Y,466,418,10.3,418,0,397
-Banking,Money,tangible_equity,Balance sheet,Y,466,437,6.2,437,0,412
-Banking,Money,payout_yield,Capital use,Y,466,437,6.2,437,0,412
-Banking,Money,share_change,Capital use,Y,466,427,8.4,427,0,403
-Banking,Money,results_move,Earnings surprise,Y,466,424,9.0,424,0,401
-Banking,Money,insider_buying,Owner signals,Y,466,465,0.2,465,0,412
-Banking,Money,inst_change,Owner signals,Y,466,464,0.4,464,0,412
+Banking,Money,rev_growth,Growth,Y,466,395,15.2,395,0,373
+Banking,Money,rev_accel,Growth,Y,466,384,17.6,384,0,364
+Banking,Money,deposit_growth,Growth,Y,466,329,29.4,329,0,324
+Banking,Money,tbvps_growth,Growth,Y,466,411,11.8,411,0,393
+Banking,Money,roe,Profitability,Y,466,421,9.7,421,0,398
+Banking,Money,roa,Profitability,Y,466,428,8.2,428,0,402
+Banking,Money,efficiency,Profitability,Y,466,418,10.3,418,0,395
+Banking,Money,tangible_equity,Balance sheet,Y,466,437,6.2,437,0,410
+Banking,Money,payout_yield,Capital use,Y,466,437,6.2,437,0,410
+Banking,Money,share_change,Capital use,Y,466,427,8.4,427,0,401
+Banking,Money,results_move,Earnings surprise,Y,466,424,9.0,424,0,399
+Banking,Money,insider_buying,Owner signals,Y,466,465,0.2,465,0,410
+Banking,Money,inst_change,Owner signals,Y,466,464,0.4,464,0,410
 Beer & Liquor,NoDur,rev_growth,Growth,Y,23,18,21.7,18,0,12
 Beer & Liquor,NoDur,rev_accel,Growth,Y,23,17,26.1,17,0,12
 Beer & Liquor,NoDur,earn_growth,Growth,Y,23,18,21.7,18,0,12
@@ -156,32 +156,32 @@ Beer & Liquor,NoDur,fcf_yield,Capital use,Y,23,18,21.7,18,0,12
 Beer & Liquor,NoDur,results_move,Earnings surprise,Y,23,20,13.0,20,0,13
 Beer & Liquor,NoDur,insider_buying,Owner signals,Y,23,23,0.0,23,0,13
 Beer & Liquor,NoDur,inst_change,Owner signals,Y,23,23,0.0,23,0,13
-Business Services,Other,rev_growth,Growth,Y,690,595,13.8,595,0,438
-Business Services,Other,rev_accel,Growth,Y,690,557,19.3,557,0,422
-Business Services,Other,earn_growth,Growth,Y,690,605,12.3,605,0,443
+Business Services,Other,rev_growth,Growth,Y,690,595,13.8,595,0,440
+Business Services,Other,rev_accel,Growth,Y,690,557,19.3,557,0,424
+Business Services,Other,earn_growth,Growth,Y,690,605,12.3,605,0,445
 Business Services,BusEq,deferred_growth,Growth,Y,404,290,28.2,290,0,228
-Business Services,Other,roe,Profitability,Y,690,592,14.2,592,0,436
-Business Services,Other,op_margin,Profitability,Y,690,638,7.5,638,0,468
-Business Services,Other,roic,Profitability,Y,690,583,15.5,583,0,446
-Business Services,Other,margin_stability,Profitability,Y,690,529,23.3,529,0,430
+Business Services,Other,roe,Profitability,Y,690,592,14.2,592,0,437
+Business Services,Other,op_margin,Profitability,Y,690,638,7.5,638,0,470
+Business Services,Other,roic,Profitability,Y,690,583,15.5,583,0,447
+Business Services,Other,margin_stability,Profitability,Y,690,529,23.3,529,0,431
 Business Services,BusEq,gross_margin,Profitability,Y,406,378,6.9,378,0,282
 Business Services,Manuf,incr_margin,Profitability,Y,7,6,14.3,0,0,0
 Business Services,Telcm,ebitda_margin,Profitability,Y,2,2,0.0,0,0,0
-Business Services,Other,net_debt_ebitda,Balance sheet,Y,690,477,30.9,477,0,390
-Business Services,Other,interest_cover,Balance sheet,Y,690,505,26.8,505,0,366
-Business Services,Other,short_debt,Balance sheet,Y,690,658,4.6,658,0,480
+Business Services,Other,net_debt_ebitda,Balance sheet,Y,690,477,30.9,477,0,391
+Business Services,Other,interest_cover,Balance sheet,Y,690,505,26.8,505,0,368
+Business Services,Other,short_debt,Balance sheet,Y,690,658,4.6,658,0,482
 Business Services,BusEq,inventory_turns,Balance sheet,Y,405,75,81.5,75,0,49
 Business Services,Hlth,cash_runway,Balance sheet,Y,7,7,0.0,0,0,0
-Business Services,Other,payout_yield,Capital use,Y,690,673,2.5,673,0,493
-Business Services,Other,share_change,Capital use,Y,690,654,5.2,654,0,478
-Business Services,Other,fcf_yield,Capital use,Y,690,622,9.9,622,0,459
+Business Services,Other,payout_yield,Capital use,Y,690,673,2.5,673,0,495
+Business Services,Other,share_change,Capital use,Y,690,654,5.2,654,0,480
+Business Services,Other,fcf_yield,Capital use,Y,690,622,9.9,622,0,461
 Business Services,BusEq,sbc_share,Capital use,Y,404,325,19.6,325,0,253
 Business Services,Manuf,capex_depr,Capital use,Y,7,6,14.3,0,0,0
 Business Services,Telcm,capex_rev,Capital use,Y,2,2,0.0,0,0,0
 Business Services,BusEq,rnd_share,Profitability,N,411,379,7.8,379,0,284
-Business Services,Other,results_move,Earnings surprise,Y,690,642,7.0,642,0,481
-Business Services,Other,insider_buying,Owner signals,Y,690,690,0.0,690,0,493
-Business Services,Other,inst_change,Owner signals,Y,690,683,1.0,683,0,489
+Business Services,Other,results_move,Earnings surprise,Y,690,645,6.5,645,0,486
+Business Services,Other,insider_buying,Owner signals,Y,690,690,0.0,690,0,495
+Business Services,Other,inst_change,Owner signals,Y,690,683,1.0,683,0,491
 Business Supplies,Manuf,rev_growth,Growth,Y,17,17,0.0,17,0,14
 Business Supplies,Manuf,rev_accel,Growth,Y,17,17,0.0,17,0,14
 Business Supplies,Manuf,earn_growth,Growth,Y,17,17,0.0,17,0,14
@@ -215,92 +215,92 @@ Candy & Soda,NoDur,inventory_turns,Balance sheet,Y,11,8,27.3,0,0,0
 Candy & Soda,NoDur,payout_yield,Capital use,Y,11,8,27.3,8,8,136
 Candy & Soda,NoDur,share_change,Capital use,Y,11,8,27.3,8,8,134
 Candy & Soda,NoDur,fcf_yield,Capital use,Y,11,8,27.3,8,8,131
-Candy & Soda,NoDur,results_move,Earnings surprise,Y,11,8,27.3,8,8,131
+Candy & Soda,NoDur,results_move,Earnings surprise,Y,11,8,27.3,8,8,130
 Candy & Soda,NoDur,insider_buying,Owner signals,Y,11,11,0.0,11,11,136
 Candy & Soda,NoDur,inst_change,Owner signals,Y,11,11,0.0,11,11,135
-Chemicals,Chems,rev_growth,Growth,Y,83,76,8.4,76,0,63
-Chemicals,Chems,rev_accel,Growth,Y,83,73,12.0,73,0,61
-Chemicals,Chems,earn_growth,Growth,Y,83,77,7.2,77,0,64
-Chemicals,Chems,roe,Profitability,Y,83,72,13.3,72,0,60
-Chemicals,Chems,op_margin,Profitability,Y,83,76,8.4,76,0,64
-Chemicals,Chems,roic,Profitability,Y,83,78,6.0,78,0,65
-Chemicals,Chems,margin_stability,Profitability,Y,83,72,13.3,72,0,61
-Chemicals,Chems,gross_margin,Profitability,Y,80,74,7.5,74,0,63
+Chemicals,Chems,rev_growth,Growth,Y,82,75,8.5,75,0,64
+Chemicals,Chems,rev_accel,Growth,Y,82,73,11.0,73,0,62
+Chemicals,Chems,earn_growth,Growth,Y,82,76,7.3,76,0,65
+Chemicals,Chems,roe,Profitability,Y,82,71,13.4,71,0,62
+Chemicals,Chems,op_margin,Profitability,Y,82,75,8.5,75,0,65
+Chemicals,Chems,roic,Profitability,Y,82,77,6.1,77,0,66
+Chemicals,Chems,margin_stability,Profitability,Y,82,72,12.2,72,0,62
+Chemicals,Chems,gross_margin,Profitability,Y,79,73,7.6,73,0,64
 Chemicals,Manuf,incr_margin,Profitability,Y,1,1,0.0,0,0,0
-Chemicals,Chems,net_debt_ebitda,Balance sheet,Y,83,67,19.3,67,0,60
-Chemicals,Chems,interest_cover,Balance sheet,Y,83,74,10.8,74,0,63
-Chemicals,Chems,short_debt,Balance sheet,Y,83,81,2.4,81,0,66
+Chemicals,Chems,net_debt_ebitda,Balance sheet,Y,82,66,19.5,66,0,60
+Chemicals,Chems,interest_cover,Balance sheet,Y,82,73,11.0,73,0,64
+Chemicals,Chems,short_debt,Balance sheet,Y,82,80,2.4,80,0,68
 Chemicals,Hlth,cash_runway,Balance sheet,Y,1,1,0.0,0,0,0
-Chemicals,Chems,payout_yield,Capital use,Y,83,81,2.4,81,0,66
-Chemicals,Chems,share_change,Capital use,Y,83,80,3.6,80,0,65
-Chemicals,Chems,fcf_yield,Capital use,Y,83,78,6.0,78,0,65
+Chemicals,Chems,payout_yield,Capital use,Y,82,80,2.4,80,0,68
+Chemicals,Chems,share_change,Capital use,Y,82,79,3.7,79,0,67
+Chemicals,Chems,fcf_yield,Capital use,Y,82,77,6.1,77,0,67
 Chemicals,Manuf,capex_depr,Capital use,Y,1,1,0.0,0,0,0
 Chemicals,Hlth,rnd_share,Profitability,N,1,0,100.0,0,0,0
-Chemicals,Chems,results_move,Earnings surprise,Y,83,79,4.8,79,0,65
-Chemicals,Chems,insider_buying,Owner signals,Y,83,83,0.0,83,0,66
-Chemicals,Chems,inst_change,Owner signals,Y,83,82,1.2,82,0,65
-Coal,Enrgy,rev_growth,Growth,Y,8,8,0.0,8,8,119
-Coal,Enrgy,rev_accel,Growth,Y,8,8,0.0,8,8,115
-Coal,Enrgy,earn_growth,Growth,Y,8,8,0.0,8,8,121
-Coal,Enrgy,roe,Profitability,Y,8,8,0.0,8,8,120
-Coal,Enrgy,op_margin,Profitability,Y,8,8,0.0,8,8,120
-Coal,Enrgy,roic,Profitability,Y,8,8,0.0,8,8,122
-Coal,Enrgy,margin_stability,Profitability,Y,8,8,0.0,8,8,117
-Coal,Enrgy,net_debt_ebitda,Balance sheet,Y,8,8,0.0,8,8,120
-Coal,Enrgy,interest_cover,Balance sheet,Y,8,8,0.0,8,8,119
-Coal,Enrgy,short_debt,Balance sheet,Y,8,8,0.0,8,8,127
-Coal,Enrgy,payout_yield,Capital use,Y,8,8,0.0,8,8,128
-Coal,Enrgy,share_change,Capital use,Y,8,8,0.0,8,8,124
-Coal,Enrgy,fcf_yield,Capital use,Y,8,8,0.0,8,8,122
+Chemicals,Chems,results_move,Earnings surprise,Y,82,78,4.9,78,0,67
+Chemicals,Chems,insider_buying,Owner signals,Y,82,82,0.0,82,0,68
+Chemicals,Chems,inst_change,Owner signals,Y,82,81,1.2,81,0,67
+Coal,Enrgy,rev_growth,Growth,Y,8,8,0.0,8,8,118
+Coal,Enrgy,rev_accel,Growth,Y,8,8,0.0,8,8,114
+Coal,Enrgy,earn_growth,Growth,Y,8,8,0.0,8,8,120
+Coal,Enrgy,roe,Profitability,Y,8,8,0.0,8,8,119
+Coal,Enrgy,op_margin,Profitability,Y,8,8,0.0,8,8,119
+Coal,Enrgy,roic,Profitability,Y,8,8,0.0,8,8,121
+Coal,Enrgy,margin_stability,Profitability,Y,8,8,0.0,8,8,116
+Coal,Enrgy,net_debt_ebitda,Balance sheet,Y,8,8,0.0,8,8,119
+Coal,Enrgy,interest_cover,Balance sheet,Y,8,8,0.0,8,8,118
+Coal,Enrgy,short_debt,Balance sheet,Y,8,8,0.0,8,8,126
+Coal,Enrgy,payout_yield,Capital use,Y,8,8,0.0,8,8,127
+Coal,Enrgy,share_change,Capital use,Y,8,8,0.0,8,8,123
+Coal,Enrgy,fcf_yield,Capital use,Y,8,8,0.0,8,8,121
 Coal,Enrgy,reinvest_rate,Capital use,N,7,6,14.3,0,0,0
 Coal,Utils,payout_ratio,Capital use,N,1,0,100.0,0,0,0
-Coal,Enrgy,results_move,Earnings surprise,Y,8,8,0.0,8,8,126
-Coal,Enrgy,insider_buying,Owner signals,Y,8,8,0.0,8,8,128
-Coal,Enrgy,inst_change,Owner signals,Y,8,8,0.0,8,8,128
-Communication,Telcm,rev_growth,Growth,Y,82,63,23.2,63,0,49
-Communication,Telcm,rev_accel,Growth,Y,82,60,26.8,60,0,46
-Communication,Telcm,earn_growth,Growth,Y,82,64,22.0,64,0,49
+Coal,Enrgy,results_move,Earnings surprise,Y,8,8,0.0,8,8,125
+Coal,Enrgy,insider_buying,Owner signals,Y,8,8,0.0,8,8,127
+Coal,Enrgy,inst_change,Owner signals,Y,8,8,0.0,8,8,127
+Communication,Telcm,rev_growth,Growth,Y,82,63,23.2,63,0,48
+Communication,Telcm,rev_accel,Growth,Y,82,60,26.8,60,0,45
+Communication,Telcm,earn_growth,Growth,Y,82,64,22.0,64,0,48
 Communication,BusEq,deferred_growth,Growth,Y,1,1,0.0,0,0,0
 Communication,Telcm,roe,Profitability,Y,82,60,26.8,60,0,49
-Communication,Telcm,op_margin,Profitability,Y,82,70,14.6,70,0,54
-Communication,Telcm,roic,Profitability,Y,82,69,15.9,69,0,54
-Communication,Telcm,margin_stability,Profitability,Y,82,63,23.2,63,0,48
+Communication,Telcm,op_margin,Profitability,Y,82,70,14.6,70,0,53
+Communication,Telcm,roic,Profitability,Y,82,69,15.9,69,0,53
+Communication,Telcm,margin_stability,Profitability,Y,82,63,23.2,63,0,47
 Communication,BusEq,gross_margin,Profitability,Y,1,1,0.0,0,0,0
-Communication,Telcm,ebitda_margin,Profitability,Y,81,65,19.8,65,0,51
-Communication,Telcm,net_debt_ebitda,Balance sheet,Y,82,58,29.3,58,0,49
-Communication,Telcm,interest_cover,Balance sheet,Y,82,59,28.0,59,0,46
-Communication,Telcm,short_debt,Balance sheet,Y,82,72,12.2,72,0,54
+Communication,Telcm,ebitda_margin,Profitability,Y,81,65,19.8,65,0,50
+Communication,Telcm,net_debt_ebitda,Balance sheet,Y,82,58,29.3,58,0,48
+Communication,Telcm,interest_cover,Balance sheet,Y,82,59,28.0,59,0,45
+Communication,Telcm,short_debt,Balance sheet,Y,82,72,12.2,72,0,53
 Communication,BusEq,inventory_turns,Balance sheet,Y,1,0,100.0,0,0,0
-Communication,Telcm,payout_yield,Capital use,Y,82,72,12.2,72,0,54
-Communication,Telcm,share_change,Capital use,Y,82,72,12.2,72,0,54
-Communication,Telcm,fcf_yield,Capital use,Y,82,70,14.6,70,0,54
+Communication,Telcm,payout_yield,Capital use,Y,82,72,12.2,72,0,53
+Communication,Telcm,share_change,Capital use,Y,82,72,12.2,72,0,53
+Communication,Telcm,fcf_yield,Capital use,Y,82,70,14.6,70,0,53
 Communication,BusEq,sbc_share,Capital use,Y,1,1,0.0,0,0,0
-Communication,Telcm,capex_rev,Capital use,Y,81,68,16.0,68,0,54
+Communication,Telcm,capex_rev,Capital use,Y,81,68,16.0,68,0,53
 Communication,BusEq,rnd_share,Profitability,N,1,1,0.0,0,0,0
-Communication,Telcm,results_move,Earnings surprise,Y,82,72,12.2,72,0,54
-Communication,Telcm,insider_buying,Owner signals,Y,82,82,0.0,82,0,54
-Communication,Telcm,inst_change,Owner signals,Y,82,82,0.0,82,0,54
-Computers,BusEq,rev_growth,Growth,Y,93,86,7.5,86,0,67
-Computers,BusEq,rev_accel,Growth,Y,93,75,19.4,75,0,59
-Computers,BusEq,earn_growth,Growth,Y,93,87,6.5,87,0,69
-Computers,BusEq,deferred_growth,Growth,Y,92,54,41.3,54,0,46
-Computers,BusEq,roe,Profitability,Y,93,74,20.4,74,0,59
-Computers,BusEq,op_margin,Profitability,Y,93,89,4.3,89,0,69
-Computers,BusEq,roic,Profitability,Y,93,85,8.6,85,0,68
-Computers,BusEq,margin_stability,Profitability,Y,93,80,14.0,80,0,67
-Computers,BusEq,gross_margin,Profitability,Y,92,88,4.3,88,0,68
-Computers,BusEq,net_debt_ebitda,Balance sheet,Y,93,69,25.8,69,0,57
-Computers,BusEq,interest_cover,Balance sheet,Y,93,64,31.2,64,0,49
-Computers,BusEq,short_debt,Balance sheet,Y,93,93,0.0,93,0,73
-Computers,BusEq,inventory_turns,Balance sheet,Y,92,61,33.7,61,0,48
-Computers,BusEq,payout_yield,Capital use,Y,93,93,0.0,93,0,73
-Computers,BusEq,share_change,Capital use,Y,93,91,2.2,91,0,71
-Computers,BusEq,fcf_yield,Capital use,Y,93,85,8.6,85,0,67
-Computers,BusEq,sbc_share,Capital use,Y,92,81,12.0,81,0,64
-Computers,BusEq,rnd_share,Profitability,N,92,88,4.3,88,0,68
-Computers,BusEq,results_move,Earnings surprise,Y,93,90,3.2,90,0,72
-Computers,BusEq,insider_buying,Owner signals,Y,93,93,0.0,93,0,73
-Computers,BusEq,inst_change,Owner signals,Y,93,92,1.1,92,0,73
+Communication,Telcm,results_move,Earnings surprise,Y,82,72,12.2,72,0,53
+Communication,Telcm,insider_buying,Owner signals,Y,82,82,0.0,82,0,53
+Communication,Telcm,inst_change,Owner signals,Y,82,82,0.0,82,0,53
+Computers,BusEq,rev_growth,Growth,Y,92,85,7.6,85,0,67
+Computers,BusEq,rev_accel,Growth,Y,92,74,19.6,74,0,59
+Computers,BusEq,earn_growth,Growth,Y,92,86,6.5,86,0,69
+Computers,BusEq,deferred_growth,Growth,Y,91,54,40.7,54,0,46
+Computers,BusEq,roe,Profitability,Y,92,73,20.7,73,0,59
+Computers,BusEq,op_margin,Profitability,Y,92,88,4.3,88,0,69
+Computers,BusEq,roic,Profitability,Y,92,84,8.7,84,0,68
+Computers,BusEq,margin_stability,Profitability,Y,92,79,14.1,79,0,67
+Computers,BusEq,gross_margin,Profitability,Y,91,87,4.4,87,0,68
+Computers,BusEq,net_debt_ebitda,Balance sheet,Y,92,68,26.1,68,0,57
+Computers,BusEq,interest_cover,Balance sheet,Y,92,63,31.5,63,0,49
+Computers,BusEq,short_debt,Balance sheet,Y,92,92,0.0,92,0,73
+Computers,BusEq,inventory_turns,Balance sheet,Y,91,61,33.0,61,0,48
+Computers,BusEq,payout_yield,Capital use,Y,92,92,0.0,92,0,73
+Computers,BusEq,share_change,Capital use,Y,92,90,2.2,90,0,71
+Computers,BusEq,fcf_yield,Capital use,Y,92,84,8.7,84,0,67
+Computers,BusEq,sbc_share,Capital use,Y,91,80,12.1,80,0,64
+Computers,BusEq,rnd_share,Profitability,N,91,87,4.4,87,0,68
+Computers,BusEq,results_move,Earnings surprise,Y,92,90,2.2,90,0,73
+Computers,BusEq,insider_buying,Owner signals,Y,92,92,0.0,92,0,73
+Computers,BusEq,inst_change,Owner signals,Y,92,91,1.1,91,0,73
 Construction,Other,rev_growth,Growth,Y,67,58,13.4,58,0,45
 Construction,Other,rev_accel,Growth,Y,67,54,19.4,54,0,44
 Construction,Other,earn_growth,Growth,Y,67,58,13.4,58,0,45
@@ -336,7 +336,7 @@ Construction Materials,Manuf,share_change,Capital use,Y,60,55,8.3,55,0,45
 Construction Materials,Manuf,fcf_yield,Capital use,Y,60,53,11.7,53,0,44
 Construction Materials,Manuf,capex_depr,Capital use,Y,46,41,10.9,41,0,33
 Construction Materials,Telcm,capex_rev,Capital use,Y,1,0,100.0,0,0,0
-Construction Materials,Manuf,results_move,Earnings surprise,Y,60,56,6.7,56,0,45
+Construction Materials,Manuf,results_move,Earnings surprise,Y,60,57,5.0,57,0,46
 Construction Materials,Manuf,insider_buying,Owner signals,Y,60,60,0.0,60,0,46
 Construction Materials,Manuf,inst_change,Owner signals,Y,60,60,0.0,60,0,46
 Consumer Goods,Durbl,rev_growth,Growth,Y,59,56,5.1,56,0,45
@@ -377,7 +377,7 @@ Defense,NoDur,payout_yield,Capital use,Y,16,16,0.0,16,0,16
 Defense,NoDur,share_change,Capital use,Y,16,15,6.2,15,0,15
 Defense,NoDur,fcf_yield,Capital use,Y,16,15,6.2,15,0,15
 Defense,Manuf,capex_depr,Capital use,Y,14,13,7.1,13,0,13
-Defense,NoDur,results_move,Earnings surprise,Y,16,15,6.2,15,0,16
+Defense,NoDur,results_move,Earnings surprise,Y,16,14,12.5,14,0,15
 Defense,NoDur,insider_buying,Owner signals,Y,16,16,0.0,16,0,16
 Defense,NoDur,inst_change,Owner signals,Y,16,16,0.0,16,0,16
 Electrical Equipment,BusEq,rev_growth,Growth,Y,75,64,14.7,64,0,39
@@ -425,7 +425,7 @@ Electronic Equipment,BusEq,fcf_yield,Capital use,Y,198,182,8.1,182,0,148
 Electronic Equipment,BusEq,sbc_share,Capital use,Y,186,164,11.8,164,0,137
 Electronic Equipment,Telcm,capex_rev,Capital use,Y,5,5,0.0,0,0,0
 Electronic Equipment,BusEq,rnd_share,Profitability,N,186,175,5.9,175,0,145
-Electronic Equipment,BusEq,results_move,Earnings surprise,Y,198,189,4.5,189,0,153
+Electronic Equipment,BusEq,results_move,Earnings surprise,Y,198,191,3.5,191,0,155
 Electronic Equipment,BusEq,insider_buying,Owner signals,Y,198,198,0.0,198,0,155
 Electronic Equipment,BusEq,inst_change,Owner signals,Y,198,197,0.5,197,0,154
 Entertainment,Other,rev_growth,Growth,Y,69,58,15.9,58,0,39
@@ -450,24 +450,24 @@ Entertainment,Enrgy,reinvest_rate,Capital use,N,1,1,0.0,0,0,0
 Entertainment,Other,results_move,Earnings surprise,Y,69,64,7.2,64,0,44
 Entertainment,Other,insider_buying,Owner signals,Y,69,69,0.0,69,0,45
 Entertainment,Other,inst_change,Owner signals,Y,69,67,2.9,67,0,44
-Fabricated Products,Manuf,rev_growth,Growth,Y,9,7,22.2,7,7,285
-Fabricated Products,Manuf,rev_accel,Growth,Y,9,6,33.3,6,6,272
-Fabricated Products,Manuf,earn_growth,Growth,Y,9,8,11.1,8,8,291
-Fabricated Products,Manuf,roe,Profitability,Y,9,7,22.2,7,7,288
-Fabricated Products,Manuf,op_margin,Profitability,Y,9,6,33.3,6,6,300
-Fabricated Products,Manuf,roic,Profitability,Y,9,8,11.1,8,8,302
+Fabricated Products,Manuf,rev_growth,Growth,Y,9,7,22.2,7,7,284
+Fabricated Products,Manuf,rev_accel,Growth,Y,9,6,33.3,6,6,271
+Fabricated Products,Manuf,earn_growth,Growth,Y,9,8,11.1,8,8,290
+Fabricated Products,Manuf,roe,Profitability,Y,9,7,22.2,7,7,287
+Fabricated Products,Manuf,op_margin,Profitability,Y,9,6,33.3,6,6,299
+Fabricated Products,Manuf,roic,Profitability,Y,9,8,11.1,8,8,301
 Fabricated Products,Manuf,margin_stability,Profitability,Y,9,6,33.3,6,6,277
 Fabricated Products,Manuf,incr_margin,Profitability,Y,9,6,33.3,0,0,0
-Fabricated Products,Manuf,net_debt_ebitda,Balance sheet,Y,9,7,22.2,7,7,271
-Fabricated Products,Manuf,interest_cover,Balance sheet,Y,9,8,11.1,8,8,268
-Fabricated Products,Manuf,short_debt,Balance sheet,Y,9,9,0.0,9,9,316
-Fabricated Products,Manuf,payout_yield,Capital use,Y,9,9,0.0,9,9,321
-Fabricated Products,Manuf,share_change,Capital use,Y,9,8,11.1,8,8,308
-Fabricated Products,Manuf,fcf_yield,Capital use,Y,9,8,11.1,8,8,302
+Fabricated Products,Manuf,net_debt_ebitda,Balance sheet,Y,9,7,22.2,7,7,270
+Fabricated Products,Manuf,interest_cover,Balance sheet,Y,9,8,11.1,8,8,267
+Fabricated Products,Manuf,short_debt,Balance sheet,Y,9,9,0.0,9,9,315
+Fabricated Products,Manuf,payout_yield,Capital use,Y,9,9,0.0,9,9,320
+Fabricated Products,Manuf,share_change,Capital use,Y,9,8,11.1,8,8,307
+Fabricated Products,Manuf,fcf_yield,Capital use,Y,9,8,11.1,8,8,301
 Fabricated Products,Manuf,capex_depr,Capital use,Y,9,8,11.1,0,0,0
-Fabricated Products,Manuf,results_move,Earnings surprise,Y,9,8,11.1,8,8,319
-Fabricated Products,Manuf,insider_buying,Owner signals,Y,9,9,0.0,9,9,321
-Fabricated Products,Manuf,inst_change,Owner signals,Y,9,9,0.0,9,9,321
+Fabricated Products,Manuf,results_move,Earnings surprise,Y,9,8,11.1,8,8,317
+Fabricated Products,Manuf,insider_buying,Owner signals,Y,9,9,0.0,9,9,320
+Fabricated Products,Manuf,inst_change,Owner signals,Y,9,9,0.0,9,9,320
 Food Products,NoDur,rev_growth,Growth,Y,58,52,10.3,52,0,36
 Food Products,NoDur,rev_accel,Growth,Y,58,49,15.5,49,0,34
 Food Products,NoDur,earn_growth,Growth,Y,58,53,8.6,53,0,36
@@ -515,30 +515,30 @@ Insurance,Money,share_change,Capital use,Y,135,133,1.5,133,0,121
 Insurance,Money,results_move,Earnings surprise,Y,135,130,3.7,130,0,121
 Insurance,Money,insider_buying,Owner signals,Y,135,135,0.0,135,0,121
 Insurance,Money,inst_change,Owner signals,Y,135,135,0.0,135,0,121
-Machinery,Manuf,rev_growth,Growth,Y,125,112,10.4,112,0,98
-Machinery,Manuf,rev_accel,Growth,Y,125,106,15.2,106,0,94
-Machinery,Manuf,earn_growth,Growth,Y,125,113,9.6,113,0,97
+Machinery,Manuf,rev_growth,Growth,Y,125,112,10.4,112,0,97
+Machinery,Manuf,rev_accel,Growth,Y,125,106,15.2,106,0,93
+Machinery,Manuf,earn_growth,Growth,Y,125,113,9.6,113,0,96
 Machinery,BusEq,deferred_growth,Growth,Y,2,0,100.0,0,0,0
-Machinery,Manuf,roe,Profitability,Y,125,115,8.0,115,0,100
-Machinery,Manuf,op_margin,Profitability,Y,125,116,7.2,116,0,101
-Machinery,Manuf,roic,Profitability,Y,125,114,8.8,114,0,101
+Machinery,Manuf,roe,Profitability,Y,125,115,8.0,115,0,99
+Machinery,Manuf,op_margin,Profitability,Y,125,116,7.2,116,0,100
+Machinery,Manuf,roic,Profitability,Y,125,114,8.8,114,0,100
 Machinery,Manuf,margin_stability,Profitability,Y,125,105,16.0,105,0,94
 Machinery,BusEq,gross_margin,Profitability,Y,3,3,0.0,0,0,0
-Machinery,Manuf,incr_margin,Profitability,Y,120,100,16.7,100,0,87
-Machinery,Manuf,net_debt_ebitda,Balance sheet,Y,125,101,19.2,101,0,91
-Machinery,Manuf,interest_cover,Balance sheet,Y,125,99,20.8,99,0,87
-Machinery,Manuf,short_debt,Balance sheet,Y,125,120,4.0,120,0,103
+Machinery,Manuf,incr_margin,Profitability,Y,120,100,16.7,100,0,86
+Machinery,Manuf,net_debt_ebitda,Balance sheet,Y,125,101,19.2,101,0,90
+Machinery,Manuf,interest_cover,Balance sheet,Y,125,99,20.8,99,0,86
+Machinery,Manuf,short_debt,Balance sheet,Y,125,120,4.0,120,0,102
 Machinery,BusEq,inventory_turns,Balance sheet,Y,2,2,0.0,0,0,0
 Machinery,Hlth,cash_runway,Balance sheet,Y,1,1,0.0,0,0,0
-Machinery,Manuf,payout_yield,Capital use,Y,125,122,2.4,122,0,105
-Machinery,Manuf,share_change,Capital use,Y,125,120,4.0,120,0,103
-Machinery,Manuf,fcf_yield,Capital use,Y,125,117,6.4,117,0,100
+Machinery,Manuf,payout_yield,Capital use,Y,125,122,2.4,122,0,104
+Machinery,Manuf,share_change,Capital use,Y,125,120,4.0,120,0,102
+Machinery,Manuf,fcf_yield,Capital use,Y,125,117,6.4,117,0,99
 Machinery,BusEq,sbc_share,Capital use,Y,2,2,0.0,0,0,0
-Machinery,Manuf,capex_depr,Capital use,Y,120,112,6.7,112,0,96
+Machinery,Manuf,capex_depr,Capital use,Y,120,112,6.7,112,0,95
 Machinery,Hlth,rnd_share,Profitability,N,3,3,0.0,0,0,0
-Machinery,Manuf,results_move,Earnings surprise,Y,125,119,4.8,119,0,105
-Machinery,Manuf,insider_buying,Owner signals,Y,125,125,0.0,125,0,105
-Machinery,Manuf,inst_change,Owner signals,Y,125,125,0.0,125,0,105
+Machinery,Manuf,results_move,Earnings surprise,Y,125,119,4.8,119,0,104
+Machinery,Manuf,insider_buying,Owner signals,Y,125,125,0.0,125,0,104
+Machinery,Manuf,inst_change,Owner signals,Y,125,125,0.0,125,0,104
 Measuring and Control Equipment,BusEq,rev_growth,Growth,Y,73,67,8.2,67,0,52
 Measuring and Control Equipment,BusEq,rev_accel,Growth,Y,73,66,9.6,66,0,51
 Measuring and Control Equipment,BusEq,earn_growth,Growth,Y,73,68,6.8,68,0,54
@@ -561,28 +561,28 @@ Measuring and Control Equipment,BusEq,rnd_share,Profitability,N,72,69,4.2,69,0,5
 Measuring and Control Equipment,BusEq,results_move,Earnings surprise,Y,73,70,4.1,70,0,54
 Measuring and Control Equipment,BusEq,insider_buying,Owner signals,Y,73,73,0.0,73,0,56
 Measuring and Control Equipment,BusEq,inst_change,Owner signals,Y,73,73,0.0,73,0,56
-Medical Equipment,Hlth,rev_growth,Growth,Y,189,162,14.3,162,0,111
-Medical Equipment,Hlth,rev_accel,Growth,Y,189,151,20.1,151,0,103
-Medical Equipment,Hlth,earn_growth,Growth,Y,189,174,7.9,174,0,114
+Medical Equipment,Hlth,rev_growth,Growth,Y,188,161,14.4,161,0,110
+Medical Equipment,Hlth,rev_accel,Growth,Y,188,150,20.2,150,0,102
+Medical Equipment,Hlth,earn_growth,Growth,Y,188,173,8.0,173,0,113
 Medical Equipment,BusEq,deferred_growth,Growth,Y,2,2,0.0,0,0,0
-Medical Equipment,Hlth,roe,Profitability,Y,189,169,10.6,169,0,114
-Medical Equipment,Hlth,op_margin,Profitability,Y,189,164,13.2,164,0,117
-Medical Equipment,Hlth,roic,Profitability,Y,189,172,9.0,172,0,117
-Medical Equipment,Hlth,margin_stability,Profitability,Y,189,151,20.1,151,0,109
+Medical Equipment,Hlth,roe,Profitability,Y,188,168,10.6,168,0,114
+Medical Equipment,Hlth,op_margin,Profitability,Y,188,163,13.3,163,0,116
+Medical Equipment,Hlth,roic,Profitability,Y,188,171,9.0,171,0,116
+Medical Equipment,Hlth,margin_stability,Profitability,Y,188,150,20.2,150,0,108
 Medical Equipment,BusEq,gross_margin,Profitability,Y,2,2,0.0,0,0,0
-Medical Equipment,Hlth,net_debt_ebitda,Balance sheet,Y,189,121,36.0,121,0,90
-Medical Equipment,Hlth,interest_cover,Balance sheet,Y,189,141,25.4,141,0,93
-Medical Equipment,Hlth,short_debt,Balance sheet,Y,189,186,1.6,186,0,123
+Medical Equipment,Hlth,net_debt_ebitda,Balance sheet,Y,188,120,36.2,120,0,89
+Medical Equipment,Hlth,interest_cover,Balance sheet,Y,188,141,25.0,141,0,92
+Medical Equipment,Hlth,short_debt,Balance sheet,Y,188,185,1.6,185,0,122
 Medical Equipment,BusEq,inventory_turns,Balance sheet,Y,2,1,50.0,0,0,0
-Medical Equipment,Hlth,cash_runway,Balance sheet,Y,181,173,4.4,173,0,115
-Medical Equipment,Hlth,payout_yield,Capital use,Y,189,186,1.6,186,0,123
-Medical Equipment,Hlth,share_change,Capital use,Y,189,183,3.2,183,0,121
-Medical Equipment,Hlth,fcf_yield,Capital use,Y,189,181,4.2,181,0,120
+Medical Equipment,Hlth,cash_runway,Balance sheet,Y,180,172,4.4,172,0,114
+Medical Equipment,Hlth,payout_yield,Capital use,Y,188,185,1.6,185,0,122
+Medical Equipment,Hlth,share_change,Capital use,Y,188,182,3.2,182,0,120
+Medical Equipment,Hlth,fcf_yield,Capital use,Y,188,180,4.3,180,0,119
 Medical Equipment,BusEq,sbc_share,Capital use,Y,2,2,0.0,0,0,0
-Medical Equipment,Hlth,rnd_share,Profitability,N,183,159,13.1,159,0,114
-Medical Equipment,Hlth,results_move,Earnings surprise,Y,189,182,3.7,182,0,123
-Medical Equipment,Hlth,insider_buying,Owner signals,Y,189,188,0.5,188,0,123
-Medical Equipment,Hlth,inst_change,Owner signals,Y,189,187,1.1,187,0,123
+Medical Equipment,Hlth,rnd_share,Profitability,N,182,158,13.2,158,0,113
+Medical Equipment,Hlth,results_move,Earnings surprise,Y,188,181,3.7,181,0,122
+Medical Equipment,Hlth,insider_buying,Owner signals,Y,188,187,0.5,187,0,122
+Medical Equipment,Hlth,inst_change,Owner signals,Y,188,186,1.1,186,0,122
 Non-Metallic and Industrial Metal Mining,Other,rev_growth,Growth,Y,76,35,53.9,35,0,33
 Non-Metallic and Industrial Metal Mining,Other,rev_accel,Growth,Y,76,34,55.3,34,0,32
 Non-Metallic and Industrial Metal Mining,Other,earn_growth,Growth,Y,76,58,23.7,58,0,51
@@ -623,46 +623,46 @@ Personal Services,Enrgy,reinvest_rate,Capital use,N,1,0,100.0,0,0,0
 Personal Services,Other,results_move,Earnings surprise,Y,75,70,6.7,70,0,42
 Personal Services,Other,insider_buying,Owner signals,Y,75,75,0.0,75,0,43
 Personal Services,Other,inst_change,Owner signals,Y,75,73,2.7,73,0,42
-Petroleum and Natural Gas,Enrgy,rev_growth,Growth,Y,135,119,11.9,119,0,109
-Petroleum and Natural Gas,Enrgy,rev_accel,Growth,Y,135,114,15.6,114,0,105
-Petroleum and Natural Gas,Enrgy,earn_growth,Growth,Y,135,121,10.4,121,0,111
-Petroleum and Natural Gas,Enrgy,roe,Profitability,Y,135,120,11.1,120,0,110
-Petroleum and Natural Gas,Enrgy,op_margin,Profitability,Y,135,121,10.4,121,0,111
-Petroleum and Natural Gas,Enrgy,roic,Profitability,Y,135,122,9.6,122,0,112
-Petroleum and Natural Gas,Enrgy,margin_stability,Profitability,Y,135,115,14.8,115,0,107
-Petroleum and Natural Gas,Enrgy,net_debt_ebitda,Balance sheet,Y,135,116,14.1,116,0,110
-Petroleum and Natural Gas,Enrgy,interest_cover,Balance sheet,Y,135,118,12.6,118,0,109
-Petroleum and Natural Gas,Enrgy,short_debt,Balance sheet,Y,135,128,5.2,128,0,118
-Petroleum and Natural Gas,Enrgy,payout_yield,Capital use,Y,135,128,5.2,128,0,118
-Petroleum and Natural Gas,Enrgy,share_change,Capital use,Y,135,124,8.1,124,0,114
-Petroleum and Natural Gas,Enrgy,fcf_yield,Capital use,Y,135,122,9.6,122,0,112
-Petroleum and Natural Gas,Enrgy,reinvest_rate,Capital use,N,134,107,20.1,107,0,104
-Petroleum and Natural Gas,Enrgy,results_move,Earnings surprise,Y,135,126,6.7,126,0,117
-Petroleum and Natural Gas,Enrgy,insider_buying,Owner signals,Y,135,135,0.0,135,0,118
-Petroleum and Natural Gas,Enrgy,inst_change,Owner signals,Y,135,135,0.0,135,0,118
-Pharmaceutical Products,Hlth,rev_growth,Growth,Y,681,383,43.8,383,0,291
-Pharmaceutical Products,Hlth,rev_accel,Growth,Y,681,346,49.2,346,0,266
-Pharmaceutical Products,Hlth,earn_growth,Growth,Y,681,621,8.8,621,0,419
+Petroleum and Natural Gas,Enrgy,rev_growth,Growth,Y,135,119,11.9,119,0,108
+Petroleum and Natural Gas,Enrgy,rev_accel,Growth,Y,135,114,15.6,114,0,104
+Petroleum and Natural Gas,Enrgy,earn_growth,Growth,Y,135,121,10.4,121,0,110
+Petroleum and Natural Gas,Enrgy,roe,Profitability,Y,135,120,11.1,120,0,109
+Petroleum and Natural Gas,Enrgy,op_margin,Profitability,Y,135,121,10.4,121,0,110
+Petroleum and Natural Gas,Enrgy,roic,Profitability,Y,135,122,9.6,122,0,111
+Petroleum and Natural Gas,Enrgy,margin_stability,Profitability,Y,135,115,14.8,115,0,106
+Petroleum and Natural Gas,Enrgy,net_debt_ebitda,Balance sheet,Y,135,116,14.1,116,0,109
+Petroleum and Natural Gas,Enrgy,interest_cover,Balance sheet,Y,135,118,12.6,118,0,108
+Petroleum and Natural Gas,Enrgy,short_debt,Balance sheet,Y,135,128,5.2,128,0,117
+Petroleum and Natural Gas,Enrgy,payout_yield,Capital use,Y,135,128,5.2,128,0,117
+Petroleum and Natural Gas,Enrgy,share_change,Capital use,Y,135,124,8.1,124,0,113
+Petroleum and Natural Gas,Enrgy,fcf_yield,Capital use,Y,135,122,9.6,122,0,111
+Petroleum and Natural Gas,Enrgy,reinvest_rate,Capital use,N,134,107,20.1,107,0,103
+Petroleum and Natural Gas,Enrgy,results_move,Earnings surprise,Y,135,125,7.4,125,0,116
+Petroleum and Natural Gas,Enrgy,insider_buying,Owner signals,Y,135,135,0.0,135,0,117
+Petroleum and Natural Gas,Enrgy,inst_change,Owner signals,Y,135,135,0.0,135,0,117
+Pharmaceutical Products,Hlth,rev_growth,Growth,Y,682,383,43.8,383,0,291
+Pharmaceutical Products,Hlth,rev_accel,Growth,Y,682,346,49.3,346,0,266
+Pharmaceutical Products,Hlth,earn_growth,Growth,Y,682,622,8.8,622,0,421
 Pharmaceutical Products,BusEq,deferred_growth,Growth,Y,3,1,66.7,0,0,0
-Pharmaceutical Products,Hlth,roe,Profitability,Y,681,558,18.1,558,0,381
-Pharmaceutical Products,Hlth,op_margin,Profitability,Y,681,399,41.4,399,0,299
-Pharmaceutical Products,Hlth,roic,Profitability,Y,681,518,23.9,518,0,392
-Pharmaceutical Products,Hlth,margin_stability,Profitability,Y,681,374,45.1,374,0,288
+Pharmaceutical Products,Hlth,roe,Profitability,Y,682,559,18.0,559,0,383
+Pharmaceutical Products,Hlth,op_margin,Profitability,Y,682,400,41.3,400,0,301
+Pharmaceutical Products,Hlth,roic,Profitability,Y,682,519,23.9,519,0,394
+Pharmaceutical Products,Hlth,margin_stability,Profitability,Y,682,374,45.2,374,0,288
 Pharmaceutical Products,BusEq,gross_margin,Profitability,Y,4,4,0.0,0,0,0
-Pharmaceutical Products,Hlth,net_debt_ebitda,Balance sheet,Y,681,273,59.9,273,0,207
-Pharmaceutical Products,Hlth,interest_cover,Balance sheet,Y,681,407,40.2,407,0,265
-Pharmaceutical Products,Hlth,short_debt,Balance sheet,Y,681,670,1.6,670,0,455
+Pharmaceutical Products,Hlth,net_debt_ebitda,Balance sheet,Y,682,273,60.0,273,0,207
+Pharmaceutical Products,Hlth,interest_cover,Balance sheet,Y,682,407,40.3,407,0,266
+Pharmaceutical Products,Hlth,short_debt,Balance sheet,Y,682,671,1.6,671,0,457
 Pharmaceutical Products,BusEq,inventory_turns,Balance sheet,Y,4,4,0.0,0,0,0
-Pharmaceutical Products,Hlth,cash_runway,Balance sheet,Y,666,627,5.9,627,0,426
-Pharmaceutical Products,Hlth,payout_yield,Capital use,Y,681,671,1.5,671,0,456
-Pharmaceutical Products,Hlth,share_change,Capital use,Y,681,647,5.0,647,0,436
-Pharmaceutical Products,Hlth,fcf_yield,Capital use,Y,681,643,5.6,643,0,431
+Pharmaceutical Products,Hlth,cash_runway,Balance sheet,Y,667,628,5.8,628,0,428
+Pharmaceutical Products,Hlth,payout_yield,Capital use,Y,682,672,1.5,672,0,458
+Pharmaceutical Products,Hlth,share_change,Capital use,Y,682,648,5.0,648,0,438
+Pharmaceutical Products,Hlth,fcf_yield,Capital use,Y,682,644,5.6,644,0,433
 Pharmaceutical Products,BusEq,sbc_share,Capital use,Y,3,3,0.0,0,0,0
-Pharmaceutical Products,Hlth,rnd_share,Profitability,N,669,389,41.9,389,0,295
+Pharmaceutical Products,Hlth,rnd_share,Profitability,N,670,390,41.8,390,0,297
 Pharmaceutical Products,Utils,payout_ratio,Capital use,N,1,0,100.0,0,0,0
-Pharmaceutical Products,Hlth,results_move,Earnings surprise,Y,681,627,7.9,627,0,450
-Pharmaceutical Products,Hlth,insider_buying,Owner signals,Y,681,681,0.0,681,0,456
-Pharmaceutical Products,Hlth,inst_change,Owner signals,Y,681,673,1.2,673,0,450
+Pharmaceutical Products,Hlth,results_move,Earnings surprise,Y,682,628,7.9,628,0,452
+Pharmaceutical Products,Hlth,insider_buying,Owner signals,Y,682,682,0.0,682,0,458
+Pharmaceutical Products,Hlth,inst_change,Owner signals,Y,682,674,1.2,674,0,452
 Precious Metals,Other,rev_growth,Growth,Y,72,34,52.8,34,0,33
 Precious Metals,Other,rev_accel,Growth,Y,72,32,55.6,32,0,32
 Precious Metals,Other,earn_growth,Growth,Y,72,54,25.0,54,0,51
@@ -713,7 +713,7 @@ Real Estate,Money,payout_yield,Capital use,Y,61,61,0.0,61,0,50
 Real Estate,Money,share_change,Capital use,Y,61,60,1.6,60,0,49
 Real Estate,Money,fcf_yield,Capital use,Y,61,59,3.3,59,0,49
 Real Estate,Hlth,rnd_share,Profitability,N,1,1,0.0,0,0,0
-Real Estate,Money,results_move,Earnings surprise,Y,61,57,6.6,57,0,48
+Real Estate,Money,results_move,Earnings surprise,Y,61,58,4.9,58,0,48
 Real Estate,Money,insider_buying,Owner signals,Y,61,61,0.0,61,0,50
 Real Estate,Money,inst_change,Owner signals,Y,61,61,0.0,61,0,50
 Recreation,Other,rev_growth,Growth,Y,29,26,10.3,26,0,17
@@ -752,7 +752,7 @@ Restaraunts Hotels Motels,Shops,inventory_turns,Balance sheet,Y,52,44,15.4,44,0,
 Restaraunts Hotels Motels,Shops,payout_yield,Capital use,Y,83,78,6.0,78,0,65
 Restaraunts Hotels Motels,Shops,share_change,Capital use,Y,83,77,7.2,77,0,64
 Restaraunts Hotels Motels,Shops,fcf_yield,Capital use,Y,83,73,12.0,73,0,61
-Restaraunts Hotels Motels,Shops,results_move,Earnings surprise,Y,83,76,8.4,76,0,65
+Restaraunts Hotels Motels,Shops,results_move,Earnings surprise,Y,83,75,9.6,75,0,64
 Restaraunts Hotels Motels,Shops,insider_buying,Owner signals,Y,83,83,0.0,83,0,65
 Restaraunts Hotels Motels,Shops,inst_change,Owner signals,Y,83,81,2.4,81,0,64
 Retail,Shops,rev_growth,Growth,Y,174,162,6.9,162,0,133
@@ -773,7 +773,7 @@ Retail,Shops,share_change,Capital use,Y,174,169,2.9,169,0,137
 Retail,Shops,fcf_yield,Capital use,Y,174,162,6.9,162,0,133
 Retail,BusEq,sbc_share,Capital use,Y,1,1,0.0,0,0,0
 Retail,BusEq,rnd_share,Profitability,N,1,1,0.0,0,0,0
-Retail,Shops,results_move,Earnings surprise,Y,174,166,4.6,166,0,137
+Retail,Shops,results_move,Earnings surprise,Y,174,163,6.3,163,0,134
 Retail,Shops,insider_buying,Owner signals,Y,174,174,0.0,174,0,140
 Retail,Shops,inst_change,Owner signals,Y,174,173,0.6,173,0,140
 Rubber and Plastic Products,Manuf,rev_growth,Growth,Y,16,16,0.0,16,0,14
@@ -796,24 +796,24 @@ Rubber and Plastic Products,Hlth,rnd_share,Profitability,N,1,1,0.0,0,0,0
 Rubber and Plastic Products,Manuf,results_move,Earnings surprise,Y,16,16,0.0,16,0,14
 Rubber and Plastic Products,Manuf,insider_buying,Owner signals,Y,16,16,0.0,16,0,14
 Rubber and Plastic Products,Manuf,inst_change,Owner signals,Y,16,16,0.0,16,0,14
-Shipbuilding Railroad Equipment,Manuf,rev_growth,Growth,Y,12,11,8.3,11,11,285
-Shipbuilding Railroad Equipment,Manuf,rev_accel,Growth,Y,12,11,8.3,11,11,272
-Shipbuilding Railroad Equipment,Manuf,earn_growth,Growth,Y,12,11,8.3,11,11,291
-Shipbuilding Railroad Equipment,Manuf,roe,Profitability,Y,12,12,0.0,12,12,288
-Shipbuilding Railroad Equipment,Manuf,op_margin,Profitability,Y,12,12,0.0,12,12,300
-Shipbuilding Railroad Equipment,Manuf,roic,Profitability,Y,12,12,0.0,12,12,302
+Shipbuilding Railroad Equipment,Manuf,rev_growth,Growth,Y,12,11,8.3,11,11,284
+Shipbuilding Railroad Equipment,Manuf,rev_accel,Growth,Y,12,11,8.3,11,11,271
+Shipbuilding Railroad Equipment,Manuf,earn_growth,Growth,Y,12,11,8.3,11,11,290
+Shipbuilding Railroad Equipment,Manuf,roe,Profitability,Y,12,12,0.0,12,12,287
+Shipbuilding Railroad Equipment,Manuf,op_margin,Profitability,Y,12,12,0.0,12,12,299
+Shipbuilding Railroad Equipment,Manuf,roic,Profitability,Y,12,12,0.0,12,12,301
 Shipbuilding Railroad Equipment,Manuf,margin_stability,Profitability,Y,12,10,16.7,10,10,277
 Shipbuilding Railroad Equipment,Manuf,incr_margin,Profitability,Y,12,11,8.3,0,0,0
-Shipbuilding Railroad Equipment,Manuf,net_debt_ebitda,Balance sheet,Y,12,11,8.3,11,11,271
-Shipbuilding Railroad Equipment,Manuf,interest_cover,Balance sheet,Y,12,11,8.3,11,11,268
-Shipbuilding Railroad Equipment,Manuf,short_debt,Balance sheet,Y,12,10,16.7,10,10,316
-Shipbuilding Railroad Equipment,Manuf,payout_yield,Capital use,Y,12,12,0.0,12,12,321
-Shipbuilding Railroad Equipment,Manuf,share_change,Capital use,Y,12,12,0.0,12,12,308
-Shipbuilding Railroad Equipment,Manuf,fcf_yield,Capital use,Y,12,12,0.0,12,12,302
+Shipbuilding Railroad Equipment,Manuf,net_debt_ebitda,Balance sheet,Y,12,11,8.3,11,11,270
+Shipbuilding Railroad Equipment,Manuf,interest_cover,Balance sheet,Y,12,11,8.3,11,11,267
+Shipbuilding Railroad Equipment,Manuf,short_debt,Balance sheet,Y,12,10,16.7,10,10,315
+Shipbuilding Railroad Equipment,Manuf,payout_yield,Capital use,Y,12,12,0.0,12,12,320
+Shipbuilding Railroad Equipment,Manuf,share_change,Capital use,Y,12,12,0.0,12,12,307
+Shipbuilding Railroad Equipment,Manuf,fcf_yield,Capital use,Y,12,12,0.0,12,12,301
 Shipbuilding Railroad Equipment,Manuf,capex_depr,Capital use,Y,12,12,0.0,0,0,0
-Shipbuilding Railroad Equipment,Manuf,results_move,Earnings surprise,Y,12,11,8.3,11,11,319
-Shipbuilding Railroad Equipment,Manuf,insider_buying,Owner signals,Y,12,12,0.0,12,12,321
-Shipbuilding Railroad Equipment,Manuf,inst_change,Owner signals,Y,12,12,0.0,12,12,321
+Shipbuilding Railroad Equipment,Manuf,results_move,Earnings surprise,Y,12,11,8.3,11,11,317
+Shipbuilding Railroad Equipment,Manuf,insider_buying,Owner signals,Y,12,12,0.0,12,12,320
+Shipbuilding Railroad Equipment,Manuf,inst_change,Owner signals,Y,12,12,0.0,12,12,320
 Shipping Containers,Manuf,rev_growth,Growth,Y,13,13,0.0,13,0,11
 Shipping Containers,Manuf,rev_accel,Growth,Y,13,12,7.7,12,0,10
 Shipping Containers,Manuf,earn_growth,Growth,Y,13,13,0.0,13,0,11
@@ -887,7 +887,7 @@ Tobacco Products,NoDur,inventory_turns,Balance sheet,Y,8,7,12.5,0,0,0
 Tobacco Products,NoDur,payout_yield,Capital use,Y,8,8,0.0,8,8,136
 Tobacco Products,NoDur,share_change,Capital use,Y,8,8,0.0,8,8,134
 Tobacco Products,NoDur,fcf_yield,Capital use,Y,8,7,12.5,7,7,131
-Tobacco Products,NoDur,results_move,Earnings surprise,Y,8,8,0.0,8,8,131
+Tobacco Products,NoDur,results_move,Earnings surprise,Y,8,8,0.0,8,8,130
 Tobacco Products,NoDur,insider_buying,Owner signals,Y,8,8,0.0,8,8,136
 Tobacco Products,NoDur,inst_change,Owner signals,Y,8,8,0.0,8,8,135
 Trading,Money,rev_growth,Growth,Y,619,304,50.9,304,0,271
@@ -915,24 +915,24 @@ Trading,BusEq,rnd_share,Profitability,N,2,0,100.0,0,0,0
 Trading,Money,results_move,Earnings surprise,Y,619,603,2.6,603,0,560
 Trading,Money,insider_buying,Owner signals,Y,619,619,0.0,619,0,565
 Trading,Money,inst_change,Owner signals,Y,619,595,3.9,595,0,541
-Transportation,Other,rev_growth,Growth,Y,162,129,20.4,129,0,106
-Transportation,Other,rev_accel,Growth,Y,162,120,25.9,120,0,101
-Transportation,Other,earn_growth,Growth,Y,162,129,20.4,129,0,106
-Transportation,Other,roe,Profitability,Y,162,127,21.6,127,0,101
-Transportation,Other,op_margin,Profitability,Y,162,136,16.0,136,0,110
-Transportation,Other,roic,Profitability,Y,162,134,17.3,134,0,109
-Transportation,Other,margin_stability,Profitability,Y,162,121,25.3,121,0,107
+Transportation,Other,rev_growth,Growth,Y,161,129,19.9,129,0,105
+Transportation,Other,rev_accel,Growth,Y,161,120,25.5,120,0,100
+Transportation,Other,earn_growth,Growth,Y,161,128,20.5,128,0,105
+Transportation,Other,roe,Profitability,Y,161,127,21.1,127,0,101
+Transportation,Other,op_margin,Profitability,Y,161,136,15.5,136,0,109
+Transportation,Other,roic,Profitability,Y,161,133,17.4,133,0,108
+Transportation,Other,margin_stability,Profitability,Y,161,121,24.8,121,0,106
 Transportation,Manuf,incr_margin,Profitability,Y,1,1,0.0,0,0,0
-Transportation,Other,net_debt_ebitda,Balance sheet,Y,162,116,28.4,116,0,99
-Transportation,Other,interest_cover,Balance sheet,Y,162,130,19.8,130,0,103
-Transportation,Other,short_debt,Balance sheet,Y,162,139,14.2,139,0,111
-Transportation,Other,payout_yield,Capital use,Y,162,144,11.1,144,0,114
-Transportation,Other,share_change,Capital use,Y,162,139,14.2,139,0,111
-Transportation,Other,fcf_yield,Capital use,Y,162,131,19.1,131,0,106
+Transportation,Other,net_debt_ebitda,Balance sheet,Y,161,115,28.6,115,0,98
+Transportation,Other,interest_cover,Balance sheet,Y,161,130,19.3,130,0,102
+Transportation,Other,short_debt,Balance sheet,Y,161,138,14.3,138,0,110
+Transportation,Other,payout_yield,Capital use,Y,161,143,11.2,143,0,113
+Transportation,Other,share_change,Capital use,Y,161,138,14.3,138,0,110
+Transportation,Other,fcf_yield,Capital use,Y,161,130,19.3,130,0,105
 Transportation,Manuf,capex_depr,Capital use,Y,1,0,100.0,0,0,0
-Transportation,Other,results_move,Earnings surprise,Y,162,143,11.7,143,0,113
-Transportation,Other,insider_buying,Owner signals,Y,162,162,0.0,162,0,114
-Transportation,Other,inst_change,Owner signals,Y,162,162,0.0,162,0,114
+Transportation,Other,results_move,Earnings surprise,Y,161,142,11.8,142,0,112
+Transportation,Other,insider_buying,Owner signals,Y,161,161,0.0,161,0,113
+Transportation,Other,inst_change,Owner signals,Y,161,161,0.0,161,0,113
 Utilities,Utils,rev_growth,Growth,Y,124,105,15.3,105,0,102
 Utilities,Utils,rev_accel,Growth,Y,124,102,17.7,102,0,99
 Utilities,Utils,earn_growth,Growth,Y,124,109,12.1,109,0,105
@@ -947,28 +947,28 @@ Utilities,Utils,payout_yield,Capital use,Y,124,115,7.3,115,0,110
 Utilities,Utils,share_change,Capital use,Y,124,114,8.1,114,0,109
 Utilities,Utils,fcf_yield,Capital use,Y,124,111,10.5,111,0,107
 Utilities,Utils,payout_ratio,Capital use,N,123,87,29.3,87,0,87
-Utilities,Utils,results_move,Earnings surprise,Y,124,110,11.3,110,0,105
+Utilities,Utils,results_move,Earnings surprise,Y,124,112,9.7,112,0,107
 Utilities,Utils,insider_buying,Owner signals,Y,124,124,0.0,124,0,110
 Utilities,Utils,inst_change,Owner signals,Y,124,124,0.0,124,0,110
 Wholesale,Shops,rev_growth,Growth,Y,105,93,11.4,93,0,68
 Wholesale,Shops,rev_accel,Growth,Y,105,85,19.0,85,0,65
 Wholesale,Shops,earn_growth,Growth,Y,105,94,10.5,94,0,68
 Wholesale,BusEq,deferred_growth,Growth,Y,2,1,50.0,0,0,0
-Wholesale,Shops,roe,Profitability,Y,105,87,17.1,87,0,60
-Wholesale,Shops,op_margin,Profitability,Y,105,98,6.7,98,0,70
-Wholesale,Shops,roic,Profitability,Y,105,98,6.7,98,0,70
+Wholesale,Shops,roe,Profitability,Y,105,87,17.1,87,0,59
+Wholesale,Shops,op_margin,Profitability,Y,105,98,6.7,98,0,69
+Wholesale,Shops,roic,Profitability,Y,105,98,6.7,98,0,69
 Wholesale,Shops,margin_stability,Profitability,Y,105,84,20.0,84,0,67
-Wholesale,Shops,gross_margin,Profitability,Y,101,94,6.9,94,0,68
-Wholesale,Shops,net_debt_ebitda,Balance sheet,Y,105,90,14.3,90,0,69
-Wholesale,Shops,interest_cover,Balance sheet,Y,105,86,18.1,86,0,65
-Wholesale,Shops,short_debt,Balance sheet,Y,105,100,4.8,100,0,71
-Wholesale,Shops,inventory_turns,Balance sheet,Y,101,88,12.9,88,0,67
+Wholesale,Shops,gross_margin,Profitability,Y,101,94,6.9,94,0,67
+Wholesale,Shops,net_debt_ebitda,Balance sheet,Y,105,90,14.3,90,0,68
+Wholesale,Shops,interest_cover,Balance sheet,Y,105,86,18.1,86,0,64
+Wholesale,Shops,short_debt,Balance sheet,Y,105,100,4.8,100,0,70
+Wholesale,Shops,inventory_turns,Balance sheet,Y,101,88,12.9,88,0,66
 Wholesale,Hlth,cash_runway,Balance sheet,Y,2,2,0.0,0,0,0
-Wholesale,Shops,payout_yield,Capital use,Y,105,101,3.8,101,0,72
-Wholesale,Shops,share_change,Capital use,Y,105,100,4.8,100,0,71
-Wholesale,Shops,fcf_yield,Capital use,Y,105,99,5.7,99,0,70
+Wholesale,Shops,payout_yield,Capital use,Y,105,101,3.8,101,0,71
+Wholesale,Shops,share_change,Capital use,Y,105,100,4.8,100,0,70
+Wholesale,Shops,fcf_yield,Capital use,Y,105,99,5.7,99,0,69
 Wholesale,BusEq,sbc_share,Capital use,Y,2,2,0.0,0,0,0
 Wholesale,BusEq,rnd_share,Profitability,N,4,4,0.0,0,0,0
-Wholesale,Shops,results_move,Earnings surprise,Y,105,99,5.7,99,0,71
-Wholesale,Shops,insider_buying,Owner signals,Y,105,105,0.0,105,0,72
-Wholesale,Shops,inst_change,Owner signals,Y,105,104,1.0,104,0,71
+Wholesale,Shops,results_move,Earnings surprise,Y,105,100,4.8,100,0,71
+Wholesale,Shops,insider_buying,Owner signals,Y,105,105,0.0,105,0,71
+Wholesale,Shops,inst_change,Owner signals,Y,105,104,1.0,104,0,70

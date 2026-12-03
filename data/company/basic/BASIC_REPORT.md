@@ -15,8 +15,8 @@ Latest quarter tested (2026-06-30): 503 S&P 500 members; Basic score for 496 of 
 | | Spread | Range | Quarters positive | 2012-19 / 2020 on |
 |---|---|---|---|---|
 | Full score (Sharadar, all inputs) | +1.83 | +0.56 to +3.00 | 78% | +1.68 / +2.16 |
-| Basic score on Sharadar fundamentals | +2.02 | +0.70 to +3.30 | 75% | +2.02 / +2.24 |
-| Basic score on EDGAR (what Basic would ship) | +1.37 | +0.14 to +2.58 | 66% | +1.26 / +1.63 |
+| Basic score on Sharadar fundamentals | +2.02 | +0.69 to +3.30 | 75% | +2.02 / +2.24 |
+| Basic score on EDGAR (what Basic would ship) | +1.37 | +0.14 to +2.58 | 66% | +1.25 / +1.63 |
 
 Same-quarter correlation of full and Basic (EDGAR) score spreads: 0.91.
 
@@ -24,9 +24,9 @@ Basic factors and measures on EDGAR:
 
 | Item | Spread | Range | Quarters positive |
 |---|---|---|---|
-| Growth | +0.38 | -0.37 to +1.09 | 64% |
+| Growth | +0.38 | -0.37 to +1.08 | 64% |
 | Profitability | +0.91 | -0.60 to +2.42 | 61% |
-| Capital use | +1.71 | +0.39 to +2.97 | 66% |
+| Capital use | +1.71 | +0.39 to +2.96 | 66% |
 | Revenue growth | +0.45 | -0.48 to +1.31 | 59% |
 | Change in revenue growth | +0.45 | -0.13 to +1.06 | 60% |
 | Deferred revenue growth | +0.93 | -0.26 to +2.16 | 61% |
@@ -34,9 +34,9 @@ Basic factors and measures on EDGAR:
 | Tangible book per share growth | +0.77 | -0.09 to +1.67 | 53% |
 | Return on equity | +0.54 | -0.78 to +1.88 | 61% |
 | Operating margin | +0.92 | -0.72 to +2.51 | 61% |
-| Return on invested capital | +0.94 | -0.63 to +2.42 | 63% |
-| Operating margin swings (3 years) | +0.90 | -0.69 to +2.44 | 61% |
-| Gross margin | +0.33 | -0.72 to +1.35 | 66% |
+| Return on invested capital | +0.93 | -0.63 to +2.42 | 63% |
+| Operating margin swings (3 years) | +0.89 | -0.69 to +2.44 | 61% |
+| Gross margin | +0.33 | -0.74 to +1.34 | 64% |
 | Incremental margin | +1.28 | -0.61 to +3.18 | 54% |
 | EBITDA margin | -1.67 | -4.86 to +1.37 | 46% |
 | Return on assets | -1.03 | -2.13 to +0.04 | 44% |

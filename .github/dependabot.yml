@@ -1,0 +1,8 @@
+# Weekly pull requests when a GitHub Action this repository uses has a new
+# release (security fixes included). Nothing merges on its own.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

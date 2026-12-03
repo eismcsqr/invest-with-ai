@@ -1,0 +1,73 @@
+window,method,universe,measure,quarters,mean,low,high,share_of_quarters_positive,p,mean_2012_19,mean_2020_on
+development,current,all,agreement,47,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000
+development,current,all,band1,47,0.0011,-0.0113,0.0142,0.4681,0.8707,-0.0039,0.0102
+development,current,all,band2,47,0.0099,0.0033,0.0172,0.5745,0.0055,0.0053,0.0210
+development,current,all,band3,47,0.0104,0.0063,0.0146,0.7447,0.0000,0.0059,0.0215
+development,current,all,band4,47,0.0136,0.0104,0.0172,0.9362,0.0000,0.0099,0.0232
+development,current,all,band5,47,0.0111,0.0078,0.0146,0.8298,0.0000,0.0086,0.0168
+development,current,all,band_change,46,0.4571,0.4447,0.4702,1.0000,0.0000,0.4560,0.4595
+development,current,all,rank_corr,47,0.0446,0.0225,0.0669,0.7660,0.0001,0.0437,0.0505
+development,current,all,same_band,47,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000,1.0000
+development,current,all,scored,47,2725.8511,2609.3617,2818.0213,1.0000,0.0000,2718.3125,2863.5714
+development,current,all,spread,47,0.0101,-0.0039,0.0239,0.6596,0.1536,0.0125,0.0066
+development,current,all,stability,46,0.7801,0.7651,0.7937,1.0000,0.0000,0.7794,0.7816
+development,current,sp,band1,47,0.0146,0.0097,0.0197,0.8085,0.0000,0.0128,0.0181
+development,current,sp,band2,47,0.0108,0.0040,0.0173,0.7447,0.0013,0.0101,0.0152
+development,current,sp,band3,47,0.0118,0.0043,0.0190,0.6809,0.0012,0.0120,0.0123
+development,current,sp,band4,47,0.0121,0.0024,0.0211,0.7447,0.0087,0.0123,0.0122
+development,current,sp,band5,47,0.0150,0.0057,0.0240,0.7234,0.0011,0.0138,0.0167
+development,current,sp,coverage,47,0.8276,0.8068,0.8440,1.0000,0.0000,0.8166,0.8543
+development,current,sp,rank_corr,47,0.0103,-0.0178,0.0365,0.6383,0.4462,0.0141,-0.0008
+development,current,sp,spread,47,0.0003,-0.0088,0.0090,0.5745,0.9450,0.0010,-0.0014
+development,capital,all,agreement,47,0.6027,0.5889,0.6183,1.0000,0.0000,0.5998,0.6051
+development,capital,all,band1,47,-0.0014,-0.0135,0.0111,0.4894,0.8219,-0.0036,0.0019
+development,capital,all,band2,47,0.0106,0.0047,0.0174,0.7021,0.0012,0.0063,0.0206
+development,capital,all,band3,47,0.0087,0.0041,0.0136,0.7447,0.0004,0.0036,0.0205
+development,capital,all,band4,47,0.0134,0.0103,0.0165,0.9362,0.0000,0.0090,0.0232
+development,capital,all,band5,47,0.0150,0.0116,0.0185,0.8936,0.0000,0.0102,0.0272
+development,capital,all,band_change,46,0.3648,0.3544,0.3760,1.0000,0.0000,0.3696,0.3539
+development,capital,all,rank_corr,47,0.0504,0.0321,0.0706,0.7660,0.0000,0.0409,0.0769
+development,capital,all,same_band,47,0.3609,0.3543,0.3684,1.0000,0.0000,0.3605,0.3587
+development,capital,all,scored,47,2681.1489,2557.1277,2774.9787,1.0000,0.0000,2666.3125,2833.7857
+development,capital,all,spread,47,0.0165,0.0037,0.0297,0.6596,0.0148,0.0138,0.0253
+development,capital,all,stability,46,0.8445,0.8352,0.8538,1.0000,0.0000,0.8400,0.8550
+development,capital,sp,band1,47,0.0104,0.0038,0.0165,0.7447,0.0011,0.0123,0.0060
+development,capital,sp,band2,47,0.0094,0.0021,0.0161,0.7021,0.0071,0.0109,0.0060
+development,capital,sp,band3,47,0.0157,0.0080,0.0234,0.7021,0.0000,0.0153,0.0185
+development,capital,sp,band4,47,0.0136,0.0053,0.0217,0.7234,0.0009,0.0120,0.0175
+development,capital,sp,band5,47,0.0159,0.0083,0.0237,0.8085,0.0000,0.0116,0.0267
+development,capital,sp,coverage,47,0.8236,0.8027,0.8399,1.0000,0.0000,0.8126,0.8504
+development,capital,sp,rank_corr,47,0.0242,0.0031,0.0451,0.6170,0.0234,0.0060,0.0683
+development,capital,sp,spread,47,0.0055,-0.0016,0.0126,0.5532,0.1271,-0.0007,0.0207
+development,none,all,agreement,47,-0.0041,-0.0087,0.0011,0.3404,0.1156,-0.0075,0.0035
+development,none,all,band1,47,0.0111,0.0055,0.0176,0.7021,0.0004,0.0058,0.0226
+development,none,all,band2,47,0.0090,0.0046,0.0139,0.6596,0.0002,0.0064,0.0149
+development,none,all,band3,47,0.0081,0.0033,0.0136,0.7021,0.0023,0.0039,0.0181
+development,none,all,band4,47,0.0087,0.0041,0.0140,0.7021,0.0008,0.0037,0.0197
+development,none,all,band5,47,0.0089,0.0039,0.0142,0.7021,0.0009,0.0057,0.0168
+development,none,all,band_change,46,0.8005,0.7981,0.8028,1.0000,0.0000,0.7991,0.8036
+development,none,all,rank_corr,47,-0.0016,-0.0071,0.0045,0.4043,0.5808,0.0000,-0.0028
+development,none,all,same_band,47,0.1998,0.1978,0.2018,1.0000,0.0000,0.1985,0.2016
+development,none,all,scored,47,2725.8511,2609.3617,2818.0213,1.0000,0.0000,2718.3125,2863.5714
+development,none,all,spread,47,-0.0022,-0.0057,0.0018,0.3617,0.2412,-0.0001,-0.0058
+development,none,all,stability,46,-0.0013,-0.0076,0.0047,0.4783,0.6679,0.0013,-0.0073
+development,none,sp,band1,47,0.0126,0.0061,0.0191,0.6809,0.0001,0.0116,0.0140
+development,none,sp,band2,47,0.0123,0.0054,0.0189,0.7234,0.0003,0.0127,0.0124
+development,none,sp,band3,47,0.0164,0.0092,0.0237,0.8085,0.0000,0.0153,0.0191
+development,none,sp,band4,47,0.0107,0.0027,0.0176,0.7021,0.0046,0.0105,0.0124
+development,none,sp,band5,47,0.0132,0.0054,0.0206,0.7660,0.0006,0.0118,0.0173
+development,none,sp,coverage,47,0.8276,0.8068,0.8440,1.0000,0.0000,0.8166,0.8543
+development,none,sp,rank_corr,47,0.0021,-0.0141,0.0178,0.5532,0.8001,-0.0004,0.0103
+development,none,sp,spread,47,0.0006,-0.0044,0.0054,0.6170,0.8198,0.0002,0.0032
+"development, delisting -30%",current,all,rank_corr,47,0.0497,0.0277,0.0721,0.7660,0.0000,0.0493,0.0545
+"development, delisting -30%",current,all,spread,47,0.0124,-0.0014,0.0260,0.7021,0.0737,0.0152,0.0083
+"development, delisting -30%",current,sp,rank_corr,47,0.0128,-0.0152,0.0390,0.6383,0.3421,0.0167,0.0015
+"development, delisting -30%",current,sp,spread,47,0.0011,-0.0079,0.0098,0.5319,0.7995,0.0018,-0.0006
+"development, delisting -30%",capital,all,rank_corr,47,0.0528,0.0346,0.0732,0.7660,0.0000,0.0430,0.0799
+"development, delisting -30%",capital,all,spread,47,0.0178,0.0052,0.0309,0.6809,0.0079,0.0153,0.0263
+"development, delisting -30%",capital,sp,rank_corr,47,0.0262,0.0054,0.0467,0.5957,0.0122,0.0085,0.0696
+"development, delisting -30%",capital,sp,spread,47,0.0058,-0.0011,0.0129,0.5957,0.0995,0.0001,0.0204
+"development, delisting -30%",none,all,rank_corr,47,-0.0026,-0.0084,0.0038,0.3830,0.3939,-0.0009,-0.0038
+"development, delisting -30%",none,all,spread,47,-0.0029,-0.0065,0.0012,0.3404,0.1351,-0.0007,-0.0065
+"development, delisting -30%",none,sp,rank_corr,47,0.0022,-0.0135,0.0179,0.5745,0.7893,0.0003,0.0091
+"development, delisting -30%",none,sp,spread,47,-0.0001,-0.0052,0.0050,0.6383,0.9811,-0.0004,0.0022

@@ -20,7 +20,8 @@ Sources (all free, all public; licence notes in docs/upcoming-dates.md):
   Fed decisions  federalreserve.gov FOMC calendar (decision = the meeting's
                  last day, statement at 2 PM Eastern). Falls back to the
                  calendar the macro pull saved in data/events/.
-  CPI and jobs   BLS release calendar (bls.ics). Falls back to FRED's
+  CPI and jobs   BLS release calendar (bls.ics) and each release's schedule
+                 page (next year's dates). Falls back to FRED's
                  release calendar (release 10, CPI; release 50, Employment
                  Situation), which needs FRED_API_KEY.
 
@@ -73,6 +74,12 @@ SUBMISSIONS = "https://data.sec.gov/submissions/{name}"
 SEC_TICKERS = "https://www.sec.gov/files/company_tickers.json"
 FED_CALENDAR = "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
 BLS_ICS = "https://www.bls.gov/schedule/news_release/bls.ics"
+# Each release's own schedule page. The .ics feed stops at the end of the
+# current year; these pages also list next year's dates once BLS posts them.
+BLS_PAGES = {
+    "cpi": "https://www.bls.gov/schedule/news_release/cpi.htm",
+    "jobs": "https://www.bls.gov/schedule/news_release/empsit.htm",
+}
 FRED_DATES = "https://api.stlouisfed.org/fred/release/dates"
 
 UA = os.environ.get("SEC_USER_AGENT", "").strip() or "invest-with-ai-data-pull"
@@ -194,6 +201,26 @@ def parse_ics(text: str) -> list[tuple[dt.date, str]]:
     return out
 
 
+MONTHS = {m: i for i, m in enumerate(
+    ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
+
+
+def parse_schedule_page(html: str) -> set[dt.date]:
+    """Release dates from a BLS schedule page's tables, written like
+    "Jan. 08, 2027". Reference-month cells ("December 2026") have no day, so
+    only the release-date column matches."""
+    out = set()
+    for table in re.findall(r"<table.*?</table>", html, flags=re.S | re.I):
+        text = re.sub(r"<[^>]+>", " ", table)
+        for mon, day, year in re.findall(
+                r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2}),\s+(\d{4})", text):
+            try:
+                out.add(dt.date(int(year), MONTHS[mon.lower()], int(day)))
+            except ValueError:
+                pass
+    return out
+
+
 def release_dates(f: Fetcher, today: dt.date, notes: list[str]) -> tuple[list[dict], dict]:
     """CPI and jobs dates from BLS, with FRED as a fallback and a cross-check."""
     horizon = today + dt.timedelta(days=MARKET_DAYS)
@@ -206,9 +233,19 @@ def release_dates(f: Fetcher, today: dt.date, notes: list[str]) -> tuple[list[di
                             if s.lower().startswith(title.lower()) and today <= day <= horizon}
         if not any(bls.values()):
             notes.append("BLS calendar: read, but no CPI or jobs dates found in it.")
-            bls = {}
     except Exception as e:  # noqa: BLE001
         notes.append(f"BLS calendar: {e}.")
+    for key, url in BLS_PAGES.items():
+        try:
+            page = parse_schedule_page(f.get(url, label=f"BLS {key} schedule page")
+                                       .decode("utf-8", "replace"))
+            ahead = {x for x in page if today <= x <= horizon}
+            if not ahead:
+                notes.append(f"BLS {key} schedule page: read, but no dates ahead found in it.")
+            bls[key] = bls.get(key, set()) | ahead
+        except Exception as e:  # noqa: BLE001
+            notes.append(f"BLS {key} schedule page: {e}.")
+    bls = {k: v for k, v in bls.items() if v}
     fred: dict[str, set] = {}
     key = os.environ.get("FRED_API_KEY", "").strip()
     if key:

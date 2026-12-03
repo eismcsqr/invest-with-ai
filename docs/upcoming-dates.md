@@ -8,7 +8,7 @@ The Coming up section shows each stock's next three dates: its next results date
 |---|---|---|---|
 | Results date | SEC EDGAR filing history (`data.sec.gov` submissions API): 8-Ks with item 2.02, results of operations | free, no key | SEC filings are public: "Anyone can access and download this information for free." SEC asks automated clients for at most 10 requests a second and a User-Agent naming a contact. No attribution required. |
 | Fed decision | Federal Reserve Board FOMC calendar (federalreserve.gov) | free, no key | A US government work, so public domain. The schedule is fixed a year or more ahead. |
-| CPI release, jobs report | BLS release calendar (`bls.ics`) | free, no key | "Everything that we publish ... is in the public domain"; BLS asks to be cited as the source. The BLS emblem may not be used. |
+| CPI release, jobs report | BLS release calendar (`bls.ics`) and each release's schedule page (`cpi.htm`, `empsit.htm`), which lists next year's dates once BLS posts them; the `.ics` feed stops at the end of the current year | free, no key | "Everything that we publish ... is in the public domain"; BLS asks to be cited as the source. The BLS emblem may not be used. |
 | CPI release, jobs report (fallback and cross-check) | FRED release calendar (releases 10 and 50) | free, needs `FRED_API_KEY` (already set) | FRED's API terms allow apps used by others, but such an app must show "This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.", link to FRED's API terms, and may not use "FRED" or the Fed's marks in its name. Only needed if the site shows dates that came from FRED rather than BLS. |
 
 ### Sources looked at and not used

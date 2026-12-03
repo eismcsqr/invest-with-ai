@@ -291,15 +291,15 @@ def company_pillar(c: dict, group_name: str = "") -> dict:
         except ValueError:
             pass
     empty = dict(base, score=None, low=None, high=None, confidence="")
-    if score is None and have == 0:
+    if lf and peers is not None and peers < MIN_PEERS:
+        return dict(empty, label="Not scored", state="few_peers", headline="Not compared yet.",
+                    line=f"Too few {ind} companies file comparable numbers for a fair "
+                         "comparison.")
+    if score is None and have == 0 and not lf:
         return dict(empty, label="Not scored", state="no_filings",
                     headline=f"No company reading for {name}.",
                     line="It doesn't file the reports we compare with, so we can't place "
                          "it against peers.")
-    if peers is not None and peers < MIN_PEERS:
-        return dict(empty, label="Not scored", state="few_peers", headline="Not compared yet.",
-                    line=f"Too few {ind} companies file comparable numbers for a fair "
-                         "comparison.")
     if have < MIN_FACTORS or score is None:
         return dict(empty, label="Not scored", state="few_factors",
                     headline="Not enough to compare yet.",

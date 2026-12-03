@@ -51,30 +51,31 @@ Basic factors and measures on EDGAR:
 
 | | Spread | Range | Quarters positive | 2012-19 / 2020 on |
 |---|---|---|---|---|
-| Full score (Sharadar, all inputs) | +1.49 | +0.54 to +2.43 | 64% | +1.53 / +1.44 |
-| Basic score on Sharadar fundamentals | +2.16 | +1.14 to +3.22 | 73% | +1.80 / +2.63 |
-| Basic score on EDGAR (what Basic would ship) | +2.58 | +1.64 to +3.55 | 76% | +1.99 / +3.27 |
+| Full score (Sharadar, all inputs) | +0.52 | -0.42 to +1.46 | 61% | +0.58 / +0.51 |
+| Basic score on Sharadar fundamentals | +0.29 | -0.71 to +1.24 | 63% | +0.38 / +0.15 |
+| Basic score on EDGAR (what Basic would ship) | +0.12 | -0.67 to +0.91 | 56% | +0.10 / +0.14 |
 
-Same-quarter correlation of full and Basic (EDGAR) score spreads: 0.76.
+Same-quarter correlation of full and Basic (EDGAR) score spreads: 0.79.
 
 Basic factors and measures on EDGAR:
 
 | Item | Spread | Range | Quarters positive |
 |---|---|---|---|
-| Growth | +0.06 | -0.80 to +0.97 | 53% |
-| Profitability | +0.22 | -0.86 to +1.20 | 61% |
-| Capital use | +0.18 | -0.68 to +0.94 | 54% |
-| Revenue growth | -0.13 | -1.19 to +0.98 | 44% |
-| Change in revenue growth | -0.08 | -0.71 to +0.55 | 57% |
-| Return on equity | +0.22 | -0.65 to +1.06 | 56% |
-| Operating margin | -0.33 | -1.22 to +0.53 | 49% |
-| Return on invested capital | +0.15 | -0.62 to +0.91 | 51% |
-| Operating margin swings (3 years) | +0.07 | -1.09 to +1.16 | 54% |
-| Change in share count | +0.71 | -0.15 to +1.51 | 64% |
-| Free cash flow ÷ revenue | +0.47 | -0.32 to +1.22 | 61% |
+| Growth | +0.03 | -0.81 to +0.93 | 53% |
+| Profitability | +0.21 | -0.85 to +1.18 | 59% |
+| Capital use | +0.17 | -0.68 to +0.93 | 53% |
+| Revenue growth | -0.12 | -1.17 to +0.97 | 44% |
+| Change in revenue growth | -0.10 | -0.74 to +0.52 | 53% |
+| Return on equity | +0.25 | -0.61 to +1.07 | 56% |
+| Operating margin | -0.37 | -1.24 to +0.50 | 42% |
+| Return on invested capital | +0.13 | -0.62 to +0.91 | 49% |
+| Operating margin swings (3 years) | +0.01 | -1.15 to +1.07 | 53% |
+| Gross margin | +2.25 | +0.97 to +4.11 | 100% |
+| Change in share count | +0.70 | -0.16 to +1.48 | 64% |
+| Free cash flow ÷ revenue | +0.46 | -0.34 to +1.20 | 61% |
 
 ## Notes
 
 - The S&P 500 view uses about 100 companies per fifth, so its ranges are wider.
 - Prices are used here only to measure next-quarter returns; Basic itself needs no price to compute the score.
-- EDGAR facts: SEC's per-company API (10,755 companies).
+- EDGAR facts: bulk file (companyfacts.zip).

@@ -193,12 +193,28 @@ def all_us_spread(rows, item, min_tail):
 
 
 def member_spread(rows, item, members):
-    v = sorted((it[item], x) for t, _, _, x, it in rows if t in members and item in it)
+    """Top fifth minus bottom fifth of S&P 500 members by `item`. Ties share a
+    mid-rank (as in company_check.tails), so returns never break a tie."""
+    v = sorted(((it[item], x) for t, _, _, x, it in rows if t in members and item in it),
+               key=lambda z: z[0])
     n = len(v)
-    k = n // 5
-    if k < SP_MIN_TAIL:
+    if n < 2:
         return None, n
-    return statistics.mean(x for _, x in v[-k:]) - statistics.mean(x for _, x in v[:k]), n
+    top, bot = [], []
+    i = 0
+    while i < n:
+        j = i
+        while j + 1 < n and v[j + 1][0] == v[i][0]:
+            j += 1
+        r = (i + j) / 2 / (n - 1)
+        if r >= 0.8:
+            top += [x for _, x in v[i:j + 1]]
+        elif r < 0.2:
+            bot += [x for _, x in v[i:j + 1]]
+        i = j + 1
+    if min(len(top), len(bot)) < SP_MIN_TAIL:
+        return None, n
+    return statistics.mean(top) - statistics.mean(bot), n
 
 
 def largest(data, res, asof, n=500):

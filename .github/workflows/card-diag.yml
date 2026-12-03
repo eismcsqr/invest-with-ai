@@ -1,0 +1,31 @@
+name: Card diag (temporary)
+on:
+  push:
+    branches: ["claude/card-diag"]
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Restore SIC code cache
+        uses: actions/cache/restore@v4
+        with:
+          path: raw/edgar/sic.csv
+          key: sic-${{ github.run_id }}
+          restore-keys: sic-
+      - name: Company scores
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python scripts/site_scores.py
+      - name: Diag
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python .github/card_diag.py

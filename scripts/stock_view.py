@@ -50,6 +50,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import datetime as dt
 import json
 import sys
 from collections import Counter
@@ -57,7 +58,6 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from stock_mapping import BROAD_NAMES, Mapper  # noqa: E402
-from company_measures import OUT_OF_SCORE  # noqa: E402
 from price_chart import price_symbols, resolve  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -73,8 +73,62 @@ WEIGHTS = {"company": 1.0, "macro": 1.0, "industry": 1.0}
 COMPANY_FACTORS = {"growth": "Growth", "profitability": "Profitability",
                    "balance": "Balance sheet", "capital": "Capital use",
                    "surprise": "Earnings surprise", "owner": "Owner signals"}
-PEER_BANDS = [(1.5, "Well above peers"), (0.5, "Above peers"), (-0.5, "In line with peers"),
-              (-1.5, "Below peers"), (-99, "Well below peers")]
+# Company card (ux wording of Dec 3, Kshitij's call "Yes, peer comparison"):
+# a comparison with industry peers that makes no claim to predict returns.
+PEER_BANDS = [(2.25, "Well above peers"), (0.75, "Above peers"), (-0.75, "In line with peers"),
+              (-2.25, "Below peers"), (-99, "Well below peers")]
+# Basic scores three factors from SEC filings; the rest stay on the card,
+# muted, as "Not in the Basic score yet".
+BASIC_FACTORS = ["growth", "profitability", "capital"]
+LEFT_OUT = ["balance", "surprise", "owner"]
+MIN_FACTORS = 2                 # fewer scored factors: no overall reading
+MIN_PEERS = 10                  # fewer peers in the group: not compared
+STALE_FILING_DAYS = 120         # older newest filing: say newer results aren't in
+HEADLINES = {
+    "Well above peers": "Near the top of its {industry} peers on growth, profitability and cash use.",
+    "Above peers": "Ahead of most of its {industry} peers on growth, profitability and cash use.",
+    "In line with peers": "About average for its {industry} peers. Its strengths and "
+                          "weaknesses roughly balance.",
+    "Below peers": "Behind most of its {industry} peers on growth, profitability and cash use.",
+    "Well below peers": "Near the bottom of its {industry} peers on growth, profitability "
+                        "and cash use.",
+}
+FACTOR_LINES = {   # factor -> (above, in line, below)
+    "growth": ("Growing faster than most {industry} peers.",
+               "Growing at about the pace of its {industry} peers.",
+               "Growing more slowly than most {industry} peers."),
+    "profitability": ("Keeps more of each sale as profit than most {industry} peers.",
+                      "Keeps about as much of each sale as profit as its {industry} peers.",
+                      "Keeps less of each sale as profit than most {industry} peers."),
+    "capital": ("Generates more cash than most {industry} peers, and returns some of it "
+                "to shareholders.",
+                "Returns about as much cash as its {industry} peers.",
+                "Returns less cash than most {industry} peers, or its share count is growing."),
+}
+FACTOR_TIPS = {
+    "growth": "How fast sales are growing, and whether that is speeding up.",
+    "profitability": "How much of each sale it keeps as profit, and how steady that has been.",
+    "capital": "What it does with spare cash: dividends, buying back shares, or issuing new ones.",
+}
+# A factor reading (-1, -0.5, 0, 0.5, 1) as a peer word.
+FACTOR_WORDS = {1.0: "Well above peers", 0.5: "Above peers", 0.0: "In line with peers",
+                -0.5: "Below peers", -1.0: "Well below peers"}
+CONF_REASONS = {
+    "High": ("All three checks pass",
+             "All three of our checks pass: the filings are complete and recent, there are "
+             "enough peers to compare with, and this kind of comparison has been consistent "
+             "in past data for this industry."),
+    "Medium": ("Two of three checks pass",
+               "Two of our three checks pass. Treat it as a guide, not a settled result."),
+    "Low": ("One check or none passes",
+            "One check passes, or none. Treat it as a first look."),
+}
+LEFT_OUT_LINE = "Not in the Basic score yet: Balance sheet, Earnings surprise, Owner signals."
+LEFT_OUT_TIP = ("Balance sheet is being rebuilt from SEC filings. Earnings surprise needs price "
+                "data, which Basic doesn't use yet. Owner signals are under review. None of "
+                "them counts toward the reading above.")
+RANGE_LINE = ("The range shows where the score lands if each factor uses its weakest or "
+              "strongest measure. A wide range means the measures disagree.")
 UP_WORDS = {"rates": "rises", "inflation": "runs hot", "spending": "runs strong",
             "dollar": "strengthens"}
 WIND_BANDS = [(1.5, "Strong tailwind"), (0.5, "Tailwind"), (-0.5, "Neutral"),
@@ -167,32 +221,98 @@ def industry_pillar(link: dict) -> dict:
             "factors": factors, "not_scored": missing}
 
 
-def company_pillar(c: dict) -> dict:
+def industry_words(name: str) -> str:
+    """A group name as it reads inside a sentence ("Food products" -> "food products")."""
+    if not name or name == "(none)":
+        return "industry"
+    return name[0].lower() + name[1:] if not name[:2].isupper() else name
+
+
+def factor_word(r: float) -> str:
+    return FACTOR_WORDS.get(round(r * 2) / 2, "In line with peers")
+
+
+def company_pillar(c: dict, group_name: str = "") -> dict:
+    """The Company vs. peers card. Basic scores growth, profitability and
+    capital use only; balance sheet, earnings surprise and owner signals are
+    listed as not in the Basic score yet."""
     score = num(c.get("score"))
-    strengths, weaknesses, missing = [], [], []
-    for f, name in COMPANY_FACTORS.items():
-        if f in OUT_OF_SCORE:          # not in the Basic score, so not on the card
-            continue
+    name = c.get("name") or c.get("ticker") or "This company"
+    ind = industry_words(group_name)
+    peers = num(c.get("peers_in_group"))
+    strengths, weaknesses, missing, factors = [], [], [], []
+    for f in BASIC_FACTORS:
         r = num(c.get(f"{f}_reading"))
+        title = COMPANY_FACTORS[f]
         if r is None:
-            missing.append(name)
+            missing.append(title)
+            factors.append({"key": f, "factor": title, "reading": None, "word": "Not scored yet",
+                            "line": f"{name} hasn't filed the numbers this factor needs in "
+                                    "the last 200 days.",
+                            "tip": FACTOR_TIPS[f], "confidence": ""})
             continue
-        item = {"factor": name, "reading": r, "percentile": num(c.get(f"{f}_pct")),
-                "confidence": c.get(f"{f}_confidence", "")}
+        word = factor_word(r)
+        above, inline, below = FACTOR_LINES[f]
+        line = (above if r >= 0.5 else below if r <= -0.5 else inline).format(industry=ind)
+        conf = c.get(f"{f}_confidence", "")
+        item = {"key": f, "factor": title, "reading": r, "word": word, "line": line,
+                "tip": FACTOR_TIPS[f], "percentile": num(c.get(f"{f}_pct")),
+                "confidence": conf}
+        factors.append(item)
+        if conf == "Low":                   # What stands out leaves Low ones out
+            continue
         if r >= 0.5:
             strengths.append(item)
         elif r <= -0.5:
             weaknesses.append(item)
     strengths.sort(key=lambda i: -(i["percentile"] or 0))
     weaknesses.sort(key=lambda i: i["percentile"] or 100)
-    if score is None:
-        return {"pillar": "company", "score": None, "low": None, "high": None,
-                "confidence": "", "label": "Not scored", "strengths": strengths,
-                "weaknesses": weaknesses, "not_scored": missing}
-    return {"pillar": "company", "score": score, "low": num(c.get("score_low")),
-            "high": num(c.get("score_high")), "confidence": c.get("confidence") or "Low",
-            "label": label(score, PEER_BANDS), "strengths": strengths,
-            "weaknesses": weaknesses, "not_scored": missing}
+    scored = [x for x in factors if x["reading"] is not None]
+    # Strongest first, then factors not scored.
+    factors = sorted(scored, key=lambda x: -x["reading"]) + \
+        [x for x in factors if x["reading"] is None]
+    have = len(scored)
+    base = {"pillar": "company", "title": "Company vs. peers", "factors": factors,
+            "strengths": strengths, "weaknesses": weaknesses, "not_scored": missing,
+            "left_out": LEFT_OUT_LINE, "left_out_tip": LEFT_OUT_TIP,
+            "peers": int(peers) if peers is not None else None,
+            "always": f"This compares {name} with its {ind} peers. It doesn't predict "
+                      "the share price or future returns.",
+            "disclaimer": f"For learning only. This compares {name} with its peers; it "
+                          "isn't a forecast or a recommendation to buy or sell.",
+            "latest_filing": c.get("latest_filing") or "", "stale": ""}
+    lf = c.get("latest_filing") or ""
+    asof = c.get("asof") or ""
+    if lf and asof:
+        try:
+            age = (dt.date.fromisoformat(asof) - dt.date.fromisoformat(lf)).days
+            if age > STALE_FILING_DAYS:
+                base["stale"] = f"Based on filings up to {lf}. Newer results aren't in yet."
+        except ValueError:
+            pass
+    empty = dict(base, score=None, low=None, high=None, confidence="")
+    if lf and peers is not None and peers < MIN_PEERS:
+        return dict(empty, label="Not scored", state="few_peers", headline="Not compared yet.",
+                    line=f"Too few {ind} companies file comparable numbers for a fair "
+                         "comparison.")
+    if score is None and have == 0 and not lf:
+        return dict(empty, label="Not scored", state="no_filings",
+                    headline=f"No company reading for {name}.",
+                    line="It doesn't file the reports we compare with, so we can't place "
+                         "it against peers.")
+    if have < MIN_FACTORS or score is None:
+        return dict(empty, label="Not scored", state="few_factors",
+                    headline="Not enough to compare yet.",
+                    line=f"We could score {have} of 3 factors for {name}, so we don't give "
+                         "an overall reading. Scored factors are below.")
+    lab = label(score, PEER_BANDS)
+    conf = c.get("confidence") or "Low"
+    short, full = CONF_REASONS.get(conf, CONF_REASONS["Low"])
+    return dict(base, score=score, low=num(c.get("score_low")), high=num(c.get("score_high")),
+                confidence=conf, confidence_short=short, confidence_full=full,
+                label=lab, state="scored", headline=HEADLINES[lab].format(industry=ind),
+                line="", range_line=RANGE_LINE,
+                first_look="Treat it as a first look." if conf == "Low" else "")
 
 
 # ---------------------------------------------------------------- answer line --
@@ -264,7 +384,7 @@ def answer(company: dict, macro: dict, industry: dict) -> dict:
 def build_view(c: dict, link: dict, price_symbol: str | None = None) -> dict:
     """One company's view: the answer line, the three cards and the Price
     card's TradingView symbol (None: no chart). Pure."""
-    company = company_pillar(c)
+    company = company_pillar(c, link["detailed_name"])
     macro = macro_pillar(link)
     industry = industry_pillar(link)
     return {

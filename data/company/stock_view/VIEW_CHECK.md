@@ -8,35 +8,35 @@ Answer line rule: pillars at Medium confidence or better reach it; Low ones stay
 
 | | Companies | Share |
 |---|---|---|
-| Neutral readings | 2,207 | 40% |
-| The readings lean unfavorable | 1,265 | 23% |
-| The readings lean favorable | 1,229 | 22% |
-| Not enough to call | 425 | 8% |
-| Mixed readings | 372 | 7% |
+| Neutral readings | 2,490 | 45% |
+| The readings lean favorable | 1,098 | 20% |
+| The readings lean unfavorable | 1,087 | 20% |
+| Not enough to call | 453 | 8% |
+| Mixed readings | 370 | 7% |
 
 ### Pillars that reach the answer line
 
 | | Companies | Share |
 |---|---|---|
-| company + industry | 1,981 | 36% |
-| company + macro | 875 | 16% |
-| macro | 672 | 12% |
-| company | 645 | 12% |
-| industry | 540 | 10% |
-| none | 425 | 8% |
-| company + industry + macro | 289 | 5% |
-| industry + macro | 71 | 1% |
+| company + industry | 1,673 | 30% |
+| industry | 848 | 15% |
+| company + macro | 791 | 14% |
+| macro | 756 | 14% |
+| company | 617 | 11% |
+| none | 453 | 8% |
+| company + industry + macro | 282 | 5% |
+| industry + macro | 78 | 1% |
 
 ### Company card
 
 | | Companies | Share |
 |---|---|---|
-| In line with peers | 1,811 | 33% |
-| Below peers | 1,429 | 26% |
-| Above peers | 1,073 | 20% |
-| Well below peers | 633 | 12% |
-| Well above peers | 308 | 6% |
-| Not scored | 244 | 4% |
+| In line with peers | 2,404 | 44% |
+| Below peers | 1,272 | 23% |
+| Above peers | 874 | 16% |
+| Not scored | 783 | 14% |
+| Well below peers | 150 | 3% |
+| Well above peers | 15 | 0% |
 
 ### Economy card
 
@@ -60,13 +60,13 @@ Answer line rule: pillars at Medium confidence or better reach it; Low ones stay
 | | Companies | Share |
 |---|---|---|
 | macro: Low | 3,591 | 65% |
-| company: Medium | 3,079 | 56% |
 | industry: Medium | 2,881 | 52% |
+| company: Medium | 2,671 | 49% |
 | industry: Low | 2,617 | 48% |
 | macro: Medium | 1,683 | 31% |
-| company: Low | 1,464 | 27% |
-| company: High | 711 | 13% |
-| company: not scored | 244 | 4% |
+| company: Low | 1,352 | 25% |
+| company: not scored | 783 | 14% |
+| company: High | 692 | 13% |
 | macro: High | 224 | 4% |
 
 ### Price card

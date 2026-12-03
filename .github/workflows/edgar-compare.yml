@@ -1,0 +1,70 @@
+name: EDGAR company scores
+
+# Builds company fundamentals from SEC EDGAR's free bulk XBRL file and
+# compares the company pillar on EDGAR against Sharadar: today's scores and
+# the measured check from 2011 on (scripts/edgar_compare.py). Commits only
+# aggregate results to data/company/edgar/. The Sharadar tables and SEC files
+# stay on the runner (personal licence, public repository).
+#
+# Needs the SHARADAR_API_KEY repository secret; SEC_USER_AGENT is optional.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "claude/**"
+    paths:
+      - scripts/edgar_compare.py
+      - scripts/edgar_fundamentals.py
+      - .github/workflows/edgar-compare.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: edgar-compare-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download Sharadar tables
+        env:
+          SHARADAR_API_KEY: ${{ secrets.SHARADAR_API_KEY }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python scripts/fetch_company_data.py
+
+      - name: EDGAR build and comparison
+        if: ${{ !cancelled() }}
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python scripts/edgar_compare.py
+
+      - name: Commit results
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -d data/company/edgar ] || { echo "No results to commit."; exit 0; }
+          git add data/company/edgar
+          if git diff --cached --quiet; then
+            echo "No changes."
+            exit 0
+          fi
+          git commit -m "Update EDGAR company score comparison ($(date -u +%Y-%m-%d))"
+          git checkout -- . && git clean -fdq -e raw/
+          for attempt in 1 2 3; do
+            if git push; then exit 0; fi
+            git pull --rebase
+          done
+          echo "::error::Could not push the results commit."
+          exit 1

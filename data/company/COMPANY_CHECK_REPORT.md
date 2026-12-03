@@ -20,7 +20,7 @@ Run: 2026-12-03. Source: Sharadar (direct API, bulk download of each table).
 - **Filing lag:** median 44 days from period end to filing, 90th percentile 89.
 - **Daily prices:** 45,652,196 rows, 21,053 tickers, 1997-12-31 to 2026-12-02. Rows by decade: 1990s 4,048,246, 2000s 16,352,964, 2010s 13,915,063, 2020s 11,335,923.
 - **8-K events:** 2,551,544 rows, 1993-11-08 to 2026-12-02. Most common codes: 91 (1,113,580), 81 (835,277), 34 (540,619), 22 (380,543), 71 (294,538), 52 (237,758). Code meanings are on Sharadar's events page.
-- **Corporate actions:** 725,162 rows, 1997-12-31 to 2026-12-04. By type: dividend 564,282, listed 22,801, delisted 18,449, tickerchangeto 13,270, tickerchangefrom 13,270, split 13,269, initiated 8,406, acquisitionby 8,151.
+- **Corporate actions:** 725,323 rows, 1997-12-31 to 2026-12-04. By type: dividend 564,440, listed 22,801, delisted 18,449, split 13,270, tickerchangeto 13,270, tickerchangefrom 13,270, initiated 8,406, acquisitionby 8,151.
 
 ## Fields named in the company factors doc
 
@@ -36,7 +36,7 @@ Run: 2026-12-03. Source: Sharadar (direct API, bulk download of each table).
 
 ## Owner-signal tables (optional)
 
-- insiders: downloaded as 'insiders' (whole table), 248 MB in 1s
+- insiders: downloaded as 'insiders' (whole table), 248 MB in 2s
 - holdings: downloaded as 'holdings' (whole table), 717 MB in 4s
 
 ## Not committed

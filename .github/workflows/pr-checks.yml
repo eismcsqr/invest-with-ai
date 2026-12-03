@@ -1,0 +1,52 @@
+name: PR checks
+
+# Runs on every pull request and on pushes to main: every script compiles,
+# the site builds end to end on made-up sample companies (no network, no
+# secrets), and no per-company or raw data is tracked in the repository.
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Scripts compile
+        run: python -m py_compile scripts/*.py tests/*.py
+
+      - name: Site builds on sample data
+        run: |
+          python tests/site_sample.py "$RUNNER_TEMP/sample"
+          python scripts/build_site.py --scores "$(ls "$RUNNER_TEMP"/sample/company_scores_*.csv)" \
+            --out "$RUNNER_TEMP/dist" --min-pages 4 --min-scored 3
+          test -f "$RUNNER_TEMP/dist/_headers"
+          test -f "$RUNNER_TEMP/dist/stock/AAPL/index.html"
+          grep -q "It doesn't predict the share price" "$RUNNER_TEMP/dist/stock/AAPL/index.html"
+
+      - name: No raw or per-company files tracked
+        run: |
+          bad=$(git ls-files | grep -E '^(raw|dist)/|company_scores_|stock_view_[0-9]|coming_up_[0-9]|\.env$|\.pem$' || true)
+          if [ -n "$bad" ]; then echo "::error::These files should not be in the public repository:"; echo "$bad"; exit 1; fi
+
+      - name: Workflows read secrets only through env
+        run: |
+          # A secret written straight into a run line can end up in a public log.
+          if grep -nE '^\s*run:.*secrets\.' .github/workflows/*.yml; then
+            echo "::error::Pass secrets to run steps through env, not inline."; exit 1
+          fi

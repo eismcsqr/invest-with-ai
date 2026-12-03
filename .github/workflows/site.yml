@@ -1,0 +1,144 @@
+name: Site
+
+# Builds the Basic site from SEC EDGAR and the committed economy and industry
+# readings, and publishes it to Cloudflare Pages (free *.pages.dev address).
+#
+# Secrets (repository settings, Secrets and variables, Actions):
+#   CLOUDFLARE_ACCOUNT_ID   the Cloudflare account ID
+#   CLOUDFLARE_API_TOKEN    a custom API token with Account, Cloudflare Pages, Edit
+#   SEC_USER_AGENT          optional but recommended: a name and contact email,
+#                           which SEC asks automated clients to send; without it
+#                           SEC may refuse the bulk filings file and the run
+#                           falls back to one request per company (slower)
+# Optional repository variable:
+#   CF_PAGES_PROJECT        the Pages project name (default: invest-with-ai)
+#
+# Only runs on main publish. Branch runs (claude/**) build and check the site
+# and keep it as a run artifact, without publishing. The build refuses to
+# publish when too few stock pages or scores come out, so a bad data week
+# leaves the last good site up. Per-company results stay on the runner and
+# are never committed.
+on:
+  schedule:
+    - cron: "0 20 * * 6"   # Saturdays 20:00 UTC (noon Pacific), after the weekly pulls
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - "claude/**"
+    paths:
+      - site/**
+      - scripts/build_site.py
+      - scripts/site_scores.py
+      - scripts/stock_view.py
+      - scripts/price_chart.py
+      - scripts/company_measures.py
+      - scripts/edgar_fundamentals.py
+      - config/sp500.csv
+      - config/sic48_groups.csv
+      - results/stock_mapping/**
+      - .github/workflows/site.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  WRANGLER: wrangler@4.163.0
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # SIC codes change rarely; keep the per-company lookups between runs.
+      - name: Restore SIC code cache
+        uses: actions/cache@v4
+        with:
+          path: raw/edgar/sic.csv
+          key: sic-${{ github.run_id }}
+          restore-keys: sic-
+
+      - name: Company scores (SEC EDGAR, S&P 500)
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python scripts/site_scores.py
+
+      - name: Coming up dates
+        continue-on-error: true
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: python scripts/upcoming_dates.py
+
+      - name: Build site
+        run: python scripts/build_site.py --out dist
+
+      - name: Keep the built site with the run
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: dist
+          retention-days: 7
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: dist
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Publish to Cloudflare Pages
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PROJECT: ${{ vars.CF_PAGES_PROJECT || 'invest-with-ai' }}
+        run: |
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ] || [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Cloudflare secrets are not set yet (CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN). Nothing published."
+            exit 1
+          fi
+          # Creates the project on the first run; later runs find it there.
+          npx --yes "$WRANGLER" pages project create "$PROJECT" --production-branch main \
+            || echo "Project $PROJECT already exists (or could not be created; the deploy below says which)."
+          npx --yes "$WRANGLER" pages deploy dist --project-name "$PROJECT" --branch main \
+            --commit-hash "$GITHUB_SHA" --commit-message "Site build $GITHUB_RUN_ID" | tee deploy.log
+          url=$(grep -Eo 'https://[A-Za-z0-9.-]+\.pages\.dev' deploy.log | tail -1)
+          echo "Deployed to $url"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+        id: publish
+
+      - name: Check the published site answers
+        env:
+          URL: ${{ steps.publish.outputs.url }}
+        run: |
+          [ -n "$URL" ] || { echo "No deploy address found in the log."; exit 0; }
+          for i in 1 2 3 4 5 6; do
+            if curl -fsS "$URL/" | grep -q "Find a stock to understand" && \
+               curl -fsS "$URL/stock/AAPL/" | grep -q "Company vs. peers"; then
+              echo "Site is up at $URL"; exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::The published site did not answer as expected at $URL"; exit 1

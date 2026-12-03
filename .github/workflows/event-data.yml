@@ -47,7 +47,7 @@ jobs:
         run: python -m pip install --quiet xlrd==2.0.1 openpyxl==3.1.5
 
       - name: Restore EDGAR search cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: raw/event_cache
           key: event-cache-${{ github.run_id }}
@@ -64,7 +64,7 @@ jobs:
 
       - name: Save EDGAR search cache
         if: ${{ always() }}
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: raw/event_cache
           key: event-cache-${{ github.run_id }}

@@ -1,6 +1,6 @@
 # Upcoming dates check report
 
-Run: 2026-12-03. Written by scripts/upcoming_dates.py in 1,549s (5,290 SEC requests).
+Run: 2026-12-03. Written by scripts/upcoming_dates.py in 1,678s (5,290 SEC requests).
 
 ## Checks
 
@@ -18,7 +18,7 @@ Run: 2026-12-03. Written by scripts/upcoming_dates.py in 1,549s (5,290 SEC reque
 
 ## Stocks
 
-- **Stocks:** 1,000 (first 1,000 companies in SEC's ticker list, plus the six spot-check companies).
+- **Stocks:** 5,254 (scored stocks in company_scores_2026-12-03.csv, plus the six spot-check companies).
 - **SEC numbers from:** SEC ticker list.
 - **Results date basis:** same quarter last year 3,244, no results filings 945, same quarter last year, from 10-Q/10-K 372, usual gap (hidden: too rough) 338, usual gap, from 10-Q/10-K (hidden: too rough) 273, late (last year's date has passed) 65, no results filing in 200 days 10, late (last year's date has passed), from 10-Q/10-K 6, no SEC number 1.
 - **Per-stock file:** raw/upcoming/ on the runner (the stock list comes from the licensed company data).

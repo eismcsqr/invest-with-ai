@@ -30,6 +30,9 @@ jobs:
       - name: Scripts compile
         run: python -m py_compile scripts/*.py tests/*.py
 
+      - name: Company card text
+        run: python tests/card_text.py
+
       - name: Site builds on sample data
         run: |
           python tests/site_sample.py "$RUNNER_TEMP/sample"

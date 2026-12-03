@@ -84,15 +84,20 @@ LEFT_OUT = ["balance", "surprise", "owner"]
 MIN_FACTORS = 2                 # fewer scored factors: no overall reading
 MIN_PEERS = 10                  # fewer peers in the group: not compared
 STALE_FILING_DAYS = 120         # older newest filing: say newer results aren't in
+FILED_DAYS = 200                # company_measures.STALE_DAYS: older filings count as missing
+# Headline: the peer word's opening, then only the factors whose own rows
+# point the same way (the overall score weighs factors by industry, so an
+# "Above peers" company can be in line on growth or not scored on it).
 HEADLINES = {
-    "Well above peers": "Near the top of its {industry} peers on growth, profitability and cash use.",
-    "Above peers": "Ahead of most of its {industry} peers on growth, profitability and cash use.",
-    "In line with peers": "About average for its {industry} peers. Its strengths and "
-                          "weaknesses roughly balance.",
-    "Below peers": "Behind most of its {industry} peers on growth, profitability and cash use.",
-    "Well below peers": "Near the bottom of its {industry} peers on growth, profitability "
-                        "and cash use.",
+    "Well above peers": "Near the top of its {industry} peers on {factors}.",
+    "Above peers": "Ahead of most of its {industry} peers on {factors}.",
+    "Below peers": "Behind most of its {industry} peers on {factors}.",
+    "Well below peers": "Near the bottom of its {industry} peers on {factors}.",
 }
+IN_LINE_MIXED = ("About average for its {industry} peers. Its strengths and weaknesses "
+                 "roughly balance.")
+IN_LINE_PLAIN = "About average for its {industry} peers overall."
+HEADLINE_WORDS = {"growth": "growth", "profitability": "profitability", "capital": "cash use"}
 FACTOR_LINES = {   # factor -> (above, in line, below)
     "growth": ("Growing faster than most {industry} peers.",
                "Growing at about the pace of its {industry} peers.",
@@ -232,6 +237,25 @@ def factor_word(r: float) -> str:
     return FACTOR_WORDS.get(round(r * 2) / 2, "In line with peers")
 
 
+def and_list(words: list[str]) -> str:
+    return words[0] if len(words) == 1 else ", ".join(words[:-1]) + " and " + words[-1]
+
+
+def headline(lab: str, factors: list[dict], ind: str) -> str:
+    """The card's headline line, built from the factor readings the card
+    shows: it names only factors that point the same way as the peer word."""
+    ups = [f for f in factors if f["reading"] is not None and f["reading"] >= 0.5]
+    downs = [f for f in factors if f["reading"] is not None and f["reading"] <= -0.5]
+    if lab == "In line with peers":
+        return (IN_LINE_MIXED if ups and downs else IN_LINE_PLAIN).format(industry=ind)
+    named = {f["key"] for f in (ups if lab in ("Above peers", "Well above peers") else downs)}
+    order = [f for f in BASIC_FACTORS if f in named]
+    if not order:      # can't happen with readings in half steps; no factor to name
+        return f"{lab} overall, compared with its {ind} peers."
+    return HEADLINES[lab].format(industry=ind,
+                                 factors=and_list([HEADLINE_WORDS[f] for f in order]))
+
+
 def company_pillar(c: dict, group_name: str = "") -> dict:
     """The Company vs. peers card. Basic scores growth, profitability and
     capital use only; balance sheet, earnings surprise and owner signals are
@@ -240,6 +264,21 @@ def company_pillar(c: dict, group_name: str = "") -> dict:
     name = c.get("name") or c.get("ticker") or "This company"
     ind = industry_words(group_name)
     peers = num(c.get("peers_in_group"))
+    lf = c.get("latest_filing") or ""
+    asof = c.get("asof") or ""
+    age = None
+    if lf and asof:
+        try:
+            age = (dt.date.fromisoformat(asof) - dt.date.fromisoformat(lf)).days
+        except ValueError:
+            pass
+    # A factor can go unscored with a recent filing (a number the filings
+    # don't give, or too few peers that report it), so the "hasn't filed"
+    # line is only for companies whose newest filing really is that old.
+    unscored_line = (f"{name} hasn't filed the numbers this factor needs in the last "
+                     f"{FILED_DAYS} days." if age is None or age > FILED_DAYS else
+                     f"{name}'s recent filings don't give us enough to compare this "
+                     "factor with peers yet.")
     strengths, weaknesses, missing, factors = [], [], [], []
     for f in BASIC_FACTORS:
         r = num(c.get(f"{f}_reading"))
@@ -247,9 +286,7 @@ def company_pillar(c: dict, group_name: str = "") -> dict:
         if r is None:
             missing.append(title)
             factors.append({"key": f, "factor": title, "reading": None, "word": "Not scored yet",
-                            "line": f"{name} hasn't filed the numbers this factor needs in "
-                                    "the last 200 days.",
-                            "tip": FACTOR_TIPS[f], "confidence": ""})
+                            "line": unscored_line, "tip": FACTOR_TIPS[f], "confidence": ""})
             continue
         word = factor_word(r)
         above, inline, below = FACTOR_LINES[f]
@@ -281,15 +318,8 @@ def company_pillar(c: dict, group_name: str = "") -> dict:
             "disclaimer": f"For learning only. This compares {name} with its peers; it "
                           "isn't a forecast or a recommendation to buy or sell.",
             "latest_filing": c.get("latest_filing") or "", "stale": ""}
-    lf = c.get("latest_filing") or ""
-    asof = c.get("asof") or ""
-    if lf and asof:
-        try:
-            age = (dt.date.fromisoformat(asof) - dt.date.fromisoformat(lf)).days
-            if age > STALE_FILING_DAYS:
-                base["stale"] = f"Based on filings up to {lf}. Newer results aren't in yet."
-        except ValueError:
-            pass
+    if age is not None and age > STALE_FILING_DAYS:
+        base["stale"] = f"Based on filings up to {lf}. Newer results aren't in yet."
     empty = dict(base, score=None, low=None, high=None, confidence="")
     if lf and peers is not None and peers < MIN_PEERS:
         return dict(empty, label="Not scored", state="few_peers", headline="Not compared yet.",
@@ -310,7 +340,7 @@ def company_pillar(c: dict, group_name: str = "") -> dict:
     short, full = CONF_REASONS.get(conf, CONF_REASONS["Low"])
     return dict(base, score=score, low=num(c.get("score_low")), high=num(c.get("score_high")),
                 confidence=conf, confidence_short=short, confidence_full=full,
-                label=lab, state="scored", headline=HEADLINES[lab].format(industry=ind),
+                label=lab, state="scored", headline=headline(lab, factors, ind),
                 line="", range_line=RANGE_LINE,
                 first_look="Treat it as a first look." if conf == "Low" else "")
 

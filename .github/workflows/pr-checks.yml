@@ -37,7 +37,7 @@ jobs:
             --out "$RUNNER_TEMP/dist" --min-pages 4 --min-scored 3
           test -f "$RUNNER_TEMP/dist/_headers"
           test -f "$RUNNER_TEMP/dist/stock/AAPL/index.html"
-          grep -q "It doesn't predict the share price" "$RUNNER_TEMP/dist/stock/AAPL/index.html"
+          grep -q "predict the share price or future returns" "$RUNNER_TEMP/dist/stock/AAPL/index.html"
 
       - name: No raw or per-company files tracked
         run: |

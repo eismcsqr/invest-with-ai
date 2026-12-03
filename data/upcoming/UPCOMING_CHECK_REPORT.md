@@ -1,6 +1,6 @@
 # Upcoming dates check report
 
-Run: 2026-12-03. Written by scripts/upcoming_dates.py in 351s (1,038 SEC requests).
+Run: 2026-12-03. Written by scripts/upcoming_dates.py in 172s (1,038 SEC requests).
 
 ## Checks
 
@@ -42,11 +42,11 @@ Each 8-K item 2.02 filed in the past year, estimated 21 days before it from the 
 | Stock | Last results filing | Expected next | Basis | Same quarter last year |
 |---|---|---|---|---|
 | AAPL | 2026-11-02 | 2027-01-28 | same quarter last year | 2026-01-29 |
-| HD | 2026-11-17 | 2027-02-23 | same quarter last year | 2026-02-24 |
-| JNJ | 2026-10-13 | 2027-01-20 | same quarter last year | 2026-01-21 |
-| JPM | 2026-10-13 | 2027-01-12 | same quarter last year | 2026-01-13 |
 | WMT | 2026-11-19 | 2027-02-18 | same quarter last year | 2026-02-19 |
+| JPM | 2026-10-13 | 2027-01-12 | same quarter last year | 2026-01-13 |
 | XOM | 2026-10-30 |  | usual gap (hidden: too rough) |  |
+| JNJ | 2026-10-13 | 2027-01-20 | same quarter last year | 2026-01-21 |
+| HD | 2026-11-17 | 2027-02-23 | same quarter last year | 2026-02-24 |
 
 ## Next market dates
 

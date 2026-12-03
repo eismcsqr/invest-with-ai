@@ -8,7 +8,7 @@ TAGS = ef.TAGS["revenue"]
 CIKS = {"GOOGL": "0001652044", "AOS": "0000091142", "PEP": "0000077476", "XOM": "0000034088"}
 for t, cik in CIKS.items():
     out = [t]
-    facts = ss.get_json(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json")
+    facts = ss.get_json(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json")["facts"]
     fx = ef.Facts(facts)
     art, _, _ = ef.company_rows(facts, None)
     out.append("rows: " + " ".join(f"{D(c)}/{D(f)}/{'R' if v.get('revenue') else '-'}" for c, f, v in art[-9:]))

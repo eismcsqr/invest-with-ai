@@ -287,7 +287,8 @@ def load(today: int, start: int | None = None) -> Data:
                    "insurer" if group == "Insurance" else "standard")
         data.info[r[ix["ticker"]]] = {"group": group or "(none)", "broad": broad,
                                       "version": version, "category": cat,
-                                      "name": r[ix["name"]]}
+                                      "name": r[ix["name"]],
+                                      "exchange": r[ix["exchange"]].strip() if "exchange" in ix else ""}
     print(f"tickers: {len(data.info):,} common stocks in {time.time() - t0:,.0f}s")
 
     t0 = time.time()
@@ -1200,7 +1201,7 @@ def company_rows(res: dict) -> tuple[list, list]:
         header += [f"{f}_reading", f"{f}_pct", f"{f}_confidence", f"{f}_measures"]
     for m in MEASURES:
         header += [f"{m.key}_value", f"{m.key}_pct"]
-    header += ["earnings_yield", "price_to_tangible_book"]
+    header += ["earnings_yield", "price_to_tangible_book", "exchange"]
     rows = []
     for t, c in sorted(res["companies"].items()):
         u = c["info"]
@@ -1218,7 +1219,8 @@ def company_rows(res: dict) -> tuple[list, list]:
         ctx = u["ctx"]
         ni, mc = (ctx.v(0, "netinc") if ctx.cur else None), u["mcap"]
         tb = tbv(ctx, 0) if ctx.cur else None
-        row += [fmt(safe_div(ni, mc)), fmt(safe_div(mc, tb) if tb and tb > 0 else None, 2)]
+        row += [fmt(safe_div(ni, mc)), fmt(safe_div(mc, tb) if tb and tb > 0 else None, 2),
+                u.get("exchange", "")]
         rows.append(row)
     return header, rows
 

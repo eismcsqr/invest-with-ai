@@ -33,6 +33,10 @@ User-facing text calls the macro pillar "economy" (the wording doc).
 Events: the fourth pillar is the "Upcoming dates" task, not built yet. The
 view has an empty slot for it.
 
+Price: each view carries the stock's TradingView symbol ("NASDAQ:NVDA") for
+the Price card (scripts/price_chart.py). The company row's own exchange is
+used when it has one, then SEC's list in data/price/. No prices are stored.
+
 On the runner (company results stay off the public repo):
   python scripts/stock_view.py
     reads  raw/company_results/company_scores_<latest>.csv
@@ -54,6 +58,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from stock_mapping import BROAD_NAMES, Mapper  # noqa: E402
 from company_measures import OUT_OF_SCORE  # noqa: E402
+from price_chart import price_symbols, resolve  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 COMPANY_RESULTS = ROOT / "raw" / "company_results"
@@ -256,8 +261,9 @@ def answer(company: dict, macro: dict, industry: dict) -> dict:
 
 # ---------------------------------------------------------------------- view --
 
-def build_view(c: dict, link: dict) -> dict:
-    """One company's view: the answer line and the three cards. Pure."""
+def build_view(c: dict, link: dict, price_symbol: str | None = None) -> dict:
+    """One company's view: the answer line, the three cards and the Price
+    card's TradingView symbol (None: no chart). Pure."""
     company = company_pillar(c)
     macro = macro_pillar(link)
     industry = industry_pillar(link)
@@ -268,6 +274,7 @@ def build_view(c: dict, link: dict) -> dict:
         "answer": answer(company, macro, industry),
         "cards": {"macro": macro, "industry": industry, "company": company},
         "events": None,                     # "Upcoming dates" task fills this
+        "price": {"symbol": price_symbol, "source": "TradingView widget"},
     }
 
 
@@ -292,7 +299,8 @@ def flat(v: dict) -> dict:
     row = {"ticker": v["ticker"], "name": v["name"], "detailed_group": v["detailed_group"],
            "broad_group": v["broad_group"], "lean": v["answer"]["lean"],
            "answer_line": v["answer"]["line"],
-           "pillars_used": " ".join(v["answer"]["pillars_used"])}
+           "pillars_used": " ".join(v["answer"]["pillars_used"]),
+           "price_symbol": (v.get("price") or {}).get("symbol") or ""}
     for k in ("company", "macro", "industry"):
         p = cards[k]
         row.update({f"{k}_label": p["label"], f"{k}_score": fmt(p["score"]),
@@ -315,6 +323,8 @@ def write_check(views: list[dict], source: Path, out: Path) -> None:
         "used": Counter(" + ".join(v["answer"]["pillars_used"]) or "none" for v in views),
         "conf": Counter(f"{k}: {v['cards'][k]['confidence'] or 'not scored'}"
                         for v in views for k in ("company", "macro", "industry")),
+        "price": Counter("TradingView symbol" if (v.get("price") or {}).get("symbol")
+                         else "no symbol (no chart)" for v in views),
     }
     rows = [{"what": w, "value": k, "companies": c, "share": f"{100 * c / n:.1f}"}
             for w, cnt in counts.items() for k, c in cnt.most_common()]
@@ -339,6 +349,7 @@ def write_check(views: list[dict], source: Path, out: Path) -> None:
     lines += table("Lean", "lean") + table("Pillars that reach the answer line", "used")
     lines += table("Company card", "company") + table("Economy card", "macro")
     lines += table("Industry card", "industry") + table("Confidence by pillar", "conf")
+    lines += table("Price card", "price")
     lines += ["### Economy card by broad group", "", "| Group | Labels |", "|---|---|"]
     for g in BROAD_NAMES.values():
         labs = [(lab, c) for (gg, lab), c in by_group.items() if gg == g]
@@ -357,13 +368,15 @@ def main() -> None:
     a = ap.parse_args()
     src = a.company_results or latest(COMPANY_RESULTS)
     m = Mapper()
+    symbols = price_symbols()
     links: dict[tuple, dict] = {}
     views = []
     for c in company_rows(src):
         key = (c.get("detailed_group", ""), c.get("broad_group", ""))
         if key not in links:
             links[key] = m.link(*key)
-        views.append(build_view(c, links[key]))
+        views.append(build_view(c, links[key],
+                                resolve(c.get("ticker", ""), c.get("exchange"), symbols)))
     a.out.mkdir(parents=True, exist_ok=True)
     stem = src.stem.replace("company_scores", "stock_view")
     flats = [flat(v) for v in views]

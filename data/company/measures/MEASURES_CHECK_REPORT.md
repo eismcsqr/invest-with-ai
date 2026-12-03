@@ -10,13 +10,13 @@ Run: 2026-12-02 (every filing and price on or before this date). Source: Sharada
 | Same results with later data deleted (a year back) | pass | run for 2025-12-02: 0 of 5,469 companies differ between all data and data cut at that date; 0 dates after it used |
 | Companies that later left the market are kept | pass | 374 companies listed on 2025-12-02 aren't listed now and are still in that run |
 | Peer ranks spread evenly | pass | 19.9% of peer-set level ranks in the top fifth (expect about 20%) |
-| Most companies with fresh filings get a score | pass | 5,328 of the 5,328 with a filing in the last 200 days have a score |
+| Most companies with fresh filings get a score | pass | 5,254 of the 5,328 with a filing in the last 200 days have a score |
 
 ## Universe
 
 - **Listed common stocks on 2026-12-02:** 5,501 (a price in the week before), 5,328 with a filing in the last 200 days.
 - **Peer sets:** 4,187 companies above the size floor (smallest fifth by market value left out; floor $50 million). Smaller companies are still ranked against their group's peer set, with low confidence.
-- **Companies with a score:** 5,499. 98 have no French group in Sharadar and get no peer set.
+- **Companies with a score:** 5,257. 98 have no French group in Sharadar and get no peer set.
 - **Groups:** 48 detailed groups (Sharadar's French industry field uses his 48-group scheme), 12 broad groups from SIC codes.
 
 ## Factor coverage (all companies)
@@ -26,9 +26,9 @@ Run: 2026-12-02 (every filing and price on or before this date). Source: Sharada
 | Growth | 77% (4,235) | 350 | 1016 | 1365 | 1016 | 488 | 0 | 3,215 | 1,020 |
 | Profitability | 85% (4,687) | 142 | 1230 | 1382 | 1193 | 740 | 0 | 3,363 | 1,324 |
 | Balance sheet | 87% (4,765) | 264 | 949 | 1745 | 1168 | 639 | 3,229 | 545 | 991 |
-| Capital use | 92% (5,053) | 318 | 1084 | 1510 | 1271 | 870 | 3,788 | 213 | 1,052 |
+| Capital use | 92% (5,053) | 305 | 1087 | 1548 | 1265 | 848 | 3,772 | 229 | 1,052 |
 | Earnings surprise | 92% (5,048) | 880 | 972 | 1165 | 1074 | 957 | 0 | 3,939 | 1,109 |
-| Owner signals | 100% (5,499) | 0 | 946 | 2371 | 1802 | 380 | 0 | 3,980 | 1,519 |
+| Owner signals | 100% (5,499) | 0 | 945 | 2375 | 1799 | 380 | 0 | 3,980 | 1,519 |
 
 Peer-set companies only (above the size floor), share in each band:
 
@@ -76,9 +76,7 @@ Company confidence: High 715, Medium 3,077, Low 1,465 (the measured check of 202
 | Capex ÷ depreciation | Capital use | yes | 393 | 10% | 0 |
 | Capex ÷ revenue | Capital use | yes | 91 | 16% | 0 |
 | R&D ÷ revenue | Profitability | no | 1,784 | 21% | 0 |
-| Capex ÷ depreciation | Capital use | no | 393 | 10% | 0 |
 | Reinvestment rate (capex ÷ operating cash) | Capital use | no | 146 | 20% | 0 |
-| Capex ÷ revenue | Capital use | no | 91 | 16% | 0 |
 | Dividend payout ratio | Capital use | no | 130 | 32% | 0 |
 | Results-day move beyond peers | Earnings surprise | yes | 5,501 | 8% | 56 |
 | Net insider buying, 6 months | Owner signals | yes | 5,501 | 0% | 167 |
@@ -119,5 +117,5 @@ Readings on the −1 to +1 scale and the company score (−3 to +3). No Sharadar
 ## Notes
 
 - Insider trades: 11,629,291 rows filed 2008-01-02 to 2026-12-01 (codes:  3,420,702, A 2,179,369, S 1,874,431, M 1,726,685, F 798,902, P 687,287); 266,663 open-market buys and sales kept.
-- Institutional holdings: 83,886,055 rows (by quarter: 2025-06-30 2,214,008, 2025-09-30 2,250,817, 2025-12-31 2,371,060, 2026-03-31 2,420,761, 2026-06-30 2,525,343, 2026-09-30 2,549,732); 81,944 company-quarters kept.
+- Institutional holdings: 83,886,631 rows (by quarter: 2025-06-30 2,214,008, 2025-09-30 2,250,817, 2025-12-31 2,371,110, 2026-03-31 2,420,812, 2026-06-30 2,525,397, 2026-09-30 2,550,153); 81,954 company-quarters kept.
 - Full per-company results stay on the runner (raw/company_results/): the repository is public and the Sharadar licence doesn't allow redistributing its data.

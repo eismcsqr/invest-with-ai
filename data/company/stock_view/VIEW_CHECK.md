@@ -8,35 +8,35 @@ Answer line rule: pillars at Medium confidence or better reach it; Low ones stay
 
 | | Companies | Share |
 |---|---|---|
-| Neutral readings | 2,423 | 44% |
-| The readings lean unfavorable | 1,277 | 23% |
-| The readings lean favorable | 1,012 | 18% |
-| Not enough to call | 433 | 8% |
-| Mixed readings | 356 | 6% |
+| Neutral readings | 2,208 | 40% |
+| The readings lean unfavorable | 1,268 | 23% |
+| The readings lean favorable | 1,226 | 22% |
+| Not enough to call | 429 | 8% |
+| Mixed readings | 370 | 7% |
 
 ### Pillars that reach the answer line
 
 | | Companies | Share |
 |---|---|---|
-| company + industry | 1,960 | 36% |
-| company + macro | 870 | 16% |
-| macro | 677 | 12% |
-| company | 639 | 12% |
-| industry | 562 | 10% |
-| none | 433 | 8% |
-| company + industry + macro | 288 | 5% |
-| industry + macro | 72 | 1% |
+| company + industry | 1,984 | 36% |
+| company + macro | 876 | 16% |
+| macro | 671 | 12% |
+| company | 643 | 12% |
+| industry | 538 | 10% |
+| none | 429 | 8% |
+| company + industry + macro | 289 | 5% |
+| industry + macro | 71 | 1% |
 
 ### Company card
 
 | | Companies | Share |
 |---|---|---|
-| In line with peers | 2,373 | 43% |
-| Below peers | 1,547 | 28% |
-| Above peers | 997 | 18% |
-| Well below peers | 451 | 8% |
-| Well above peers | 131 | 2% |
-| Not scored | 2 | 0% |
+| In line with peers | 1,811 | 33% |
+| Below peers | 1,435 | 26% |
+| Above peers | 1,071 | 19% |
+| Well below peers | 634 | 12% |
+| Well above peers | 306 | 6% |
+| Not scored | 244 | 4% |
 
 ### Economy card
 
@@ -60,12 +60,21 @@ Answer line rule: pillars at Medium confidence or better reach it; Low ones stay
 | | Companies | Share |
 |---|---|---|
 | macro: Low | 3,594 | 65% |
-| company: Medium | 3,047 | 55% |
+| company: Medium | 3,077 | 56% |
 | industry: Medium | 2,882 | 52% |
 | industry: Low | 2,619 | 48% |
 | macro: Medium | 1,683 | 31% |
-| company: High | 710 | 13% |
+| company: Low | 1,465 | 27% |
+| company: High | 715 | 13% |
+| company: not scored | 244 | 4% |
 | macro: High | 224 | 4% |
+
+### Price card
+
+| | Companies | Share |
+|---|---|---|
+| TradingView symbol | 5,488 | 100% |
+| no symbol (no chart) | 13 | 0% |
 
 ### Economy card by broad group
 

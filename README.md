@@ -54,6 +54,10 @@ Each source has its own repository secret. A source whose secret is missing is s
 
 `scripts/stock_view.py` runs in the company data pull after the company measures and builds each company's answer line and macro, industry and company cards. Per-company views stay on the runner (`raw/stock_view/`); only counts are committed (`data/company/stock_view/`). Write-up: `docs/stock-view.md`.
 
+## Price chart
+
+Each stock page shows TradingView's free Symbol Overview widget in a Price card (decided Dec 2; a paid price feed is a future release). No prices are downloaded or stored: the widget runs in the visitor's browser. `scripts/price_chart.py --symbols` runs in the company data workflow before the stock view and writes `data/price/price_symbols.csv` (each ticker's TradingView symbol, from SEC's public ticker and exchange list); the stock view puts the symbol on each stock. The card is `site/assets/price-chart.js` and `price-chart.css`; `site/preview/price-chart.html` shows it for NVIDIA, Alphabet and Apple. Write-up: `docs/price-chart.md`.
+
 ## Upcoming dates
 
 `scripts/upcoming_dates.py` builds the Coming up section: each scored stock's next three dates from its next results date and the next Fed decision, CPI release and jobs report. It runs every Saturday as the last step of the company data workflow, and on its own from `.github/workflows/upcoming-dates.yml`. Write-up, sources and licence terms: `docs/upcoming-dates.md`.

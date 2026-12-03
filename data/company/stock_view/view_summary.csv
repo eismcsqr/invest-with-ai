@@ -1,15 +1,15 @@
 what,value,companies,share
-lean,Neutral readings,2209,40.2
-lean,The readings lean unfavorable,1263,23.0
-lean,The readings lean favorable,1228,22.3
-lean,Not enough to call,426,7.7
-lean,Mixed readings,372,6.8
-company,In line with peers,1813,33.0
-company,Below peers,1431,26.0
-company,Above peers,1070,19.5
-company,Well below peers,630,11.5
-company,Well above peers,310,5.6
-company,Not scored,244,4.4
+lean,Neutral readings,2490,45.3
+lean,The readings lean favorable,1098,20.0
+lean,The readings lean unfavorable,1087,19.8
+lean,Not enough to call,453,8.2
+lean,Mixed readings,370,6.7
+company,In line with peers,2404,43.7
+company,Below peers,1272,23.1
+company,Above peers,874,15.9
+company,Not scored,783,14.2
+company,Well below peers,150,2.7
+company,Well above peers,15,0.3
 macro,Neutral,4089,74.4
 macro,Headwind,1269,23.1
 macro,Strong headwind,128,2.3
@@ -17,22 +17,22 @@ macro,Strong tailwind,12,0.2
 industry,Neutral,3260,59.3
 industry,Headwind,1356,24.7
 industry,Tailwind,882,16.0
-used,company + industry,1980,36.0
-used,company + macro,876,15.9
-used,macro,671,12.2
-used,company,644,11.7
-used,industry,541,9.8
-used,none,426,7.7
-used,company + industry + macro,289,5.3
-used,industry + macro,71,1.3
+used,company + industry,1673,30.4
+used,industry,848,15.4
+used,company + macro,791,14.4
+used,macro,756,13.8
+used,company,617,11.2
+used,none,453,8.2
+used,company + industry + macro,282,5.1
+used,industry + macro,78,1.4
 conf,macro: Low,3591,65.3
-conf,company: Medium,3078,56.0
 conf,industry: Medium,2881,52.4
+conf,company: Medium,2671,48.6
 conf,industry: Low,2617,47.6
 conf,macro: Medium,1683,30.6
-conf,company: Low,1465,26.6
-conf,company: High,711,12.9
-conf,company: not scored,244,4.4
+conf,company: Low,1352,24.6
+conf,company: not scored,783,14.2
+conf,company: High,692,12.6
 conf,macro: High,224,4.1
 price,TradingView symbol,5485,99.8
 price,no symbol (no chart),13,0.2

@@ -23,7 +23,10 @@ GROUPS = [("Computers", "3571"), ("Retail", "5331"), ("Banking", "6021"),
           ("Pharmaceutical Products", "2834")]
 SAMPLE = {"AAPL": ("Apple Inc.", "Nasdaq", "3571"), "WMT": ("Walmart", "NYSE", "5331"),
           "JPM": ("JPMorgan Chase", "NYSE", "6021"), "JNJ": ("Johnson & Johnson", "NYSE", "2834"),
-          "TINY": ("Tiny Example Co", "NYSE", "9999")}
+          "TINY": ("Tiny Example Co", "NYSE", "9999"),
+          # Unscored states the real run hits: too few peers, and no filings at all.
+          "XOM": ("Exxon Mobil", "NYSE", "9999"), "KO": ("Coca-Cola", "NYSE", "2080")}
+NO_FILINGS = {"KO"}
 
 
 def quarter_ends(asof: dt.date, n: int) -> list[dt.date]:
@@ -77,7 +80,8 @@ def build(out: Path, asof: dt.date = dt.date(2026, 11, 28)) -> Path:
             data.art[key], data.arq[key] = fake_rows(rng, asof)
     for t, (name, ex, sic) in SAMPLE.items():
         data.info[t] = ss.info_for(name, ex, sic, ranges)
-        data.art[t], data.arq[t] = fake_rows(rng, asof)
+        if t not in NO_FILINGS:
+            data.art[t], data.arq[t] = fake_rows(rng, asof)
     res = ss.score(data, asof.toordinal())
     wanted = {t: (t, f"{i:010d}") for i, t in enumerate(SAMPLE, 1)}
     header, rows = ss.output_rows(res, asof.toordinal(), wanted)

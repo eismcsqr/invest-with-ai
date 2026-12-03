@@ -272,11 +272,12 @@ def company_card(c: dict, name: str, group: str, updated: str) -> str:
     if c.get("confidence"):
         sure = (f"<p><strong>How sure are we:</strong> {E(c['confidence'])}. {E(c['confidence_full'])} "
                 f"It compares {E(name)} with its peers; it isn't a price forecast.</p>")
+    range_p = f'<p>{E(c["range_line"])}</p>' if c.get("range_line") else ""
     more = f"""<details><summary>More on the company score</summary><div class="more">
 <p><strong>What this is:</strong> how {E(name)} compares with other {E(ind)} companies on growth, profitability and what it does with spare cash, from its SEC filings.</p>
 <p><strong>What it isn't:</strong> a forecast of the share price or of returns, a rating, or a suggestion to buy or sell.</p>
 <div><p><strong>What stands out</strong></p>{stands}</div>
-{sure}<p>{E(c["range_line"])}</p>
+{sure}{range_p}
 <p class="tiny">{E(c["left_out_tip"])}</p></div></details>"""
     return f"""<section class="card" aria-labelledby="h-co">
 <div class="card-h"><h3 id="h-co">{E(c["title"])}</h3>{src("Filed data", FILED_ICON, tip)}</div>

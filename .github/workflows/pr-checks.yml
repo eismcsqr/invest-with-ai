@@ -38,6 +38,8 @@ jobs:
           test -f "$RUNNER_TEMP/dist/_headers"
           test -f "$RUNNER_TEMP/dist/stock/AAPL/index.html"
           grep -q "predict the share price or future returns" "$RUNNER_TEMP/dist/stock/AAPL/index.html"
+          grep -q "Not compared yet" "$RUNNER_TEMP/dist/stock/XOM/index.html"
+          grep -q "No company reading for" "$RUNNER_TEMP/dist/stock/KO/index.html"
 
       - name: No raw or per-company files tracked
         run: |

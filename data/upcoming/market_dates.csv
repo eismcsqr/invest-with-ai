@@ -1,7 +1,7 @@
 date,event,label,time,detail,source
-2026-12-04,jobs,Jobs report,8:30 AM ET,Jobs report,FRED release calendar (BLS dates)
+2026-12-04,jobs,Jobs report,8:30 AM ET,Jobs report,BLS release calendar
 2026-12-09,fed,Fed decision,2:00 PM ET,December 8-9* 2026,federalreserve.gov FOMC calendar
-2026-12-10,cpi,CPI release,8:30 AM ET,CPI release,FRED release calendar (BLS dates)
+2026-12-10,cpi,CPI release,8:30 AM ET,CPI release,BLS release calendar
 2027-01-27,fed,Fed decision,2:00 PM ET,January 26-27 2027,federalreserve.gov FOMC calendar
 2027-03-17,fed,Fed decision,2:00 PM ET,March 16-17 2027,federalreserve.gov FOMC calendar
 2027-04-28,fed,Fed decision,2:00 PM ET,April 27-28 2027,federalreserve.gov FOMC calendar

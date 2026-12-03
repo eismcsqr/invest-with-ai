@@ -648,10 +648,15 @@ def main() -> int:
                "first_quarter"],
               [[g, v["companies"], v["delisted"], v["domestic_common"],
                 v["first_quarter"]] for g, v in sorted(tick["groups"].items())])
-    write_csv(OUT / "edgar_check.csv",
-              ["ticker", "cik", "period_end", "measure", "sharadar", "edgar",
-               "diff_pct", "within_1pct", "sharadar_filed", "edgar_filed", "note"],
-              edgar_rows)
+    # The full comparison holds Sharadar's own numbers, which the licence
+    # doesn't let us publish, so it stays on the runner. The committed copy
+    # keeps the public EDGAR side and whether the two agreed.
+    edgar_header = ["ticker", "cik", "period_end", "measure", "sharadar", "edgar",
+                    "diff_pct", "within_1pct", "sharadar_filed", "edgar_filed", "note"]
+    write_csv(RAW / "edgar_check_full.csv", edgar_header, edgar_rows)
+    public = [0, 1, 2, 3, 5, 7, 9, 10]
+    write_csv(OUT / "edgar_check.csv", [edgar_header[i] for i in public],
+              [[r[i] for i in public] for r in edgar_rows])
 
     # ---- checks
     checks = []

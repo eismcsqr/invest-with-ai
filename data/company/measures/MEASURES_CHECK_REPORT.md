@@ -23,12 +23,12 @@ Run: 2026-12-03 (every filing and price on or before this date). Source: Sharada
 
 | Factor | With a reading | +1 | +0.5 | 0 | −0.5 | −1 | High | Medium | Low |
 |---|---|---|---|---|---|---|---|---|---|
-| Growth | 77% (4,232) | 349 | 1016 | 1366 | 1012 | 489 | 0 | 3,211 | 1,021 |
-| Profitability | 85% (4,685) | 142 | 1231 | 1378 | 1195 | 739 | 0 | 3,359 | 1,326 |
-| Balance sheet | 87% (4,762) | 265 | 950 | 1746 | 1165 | 636 | 3,225 | 546 | 991 |
-| Capital use | 92% (5,050) | 308 | 1079 | 1556 | 1263 | 844 | 3,770 | 229 | 1,051 |
-| Earnings surprise | 92% (5,050) | 884 | 974 | 1159 | 1076 | 957 | 0 | 3,943 | 1,107 |
-| Owner signals | 100% (5,496) | 0 | 941 | 2373 | 1797 | 385 | 0 | 3,978 | 1,518 |
+| Growth | 77% (4,231) | 349 | 1015 | 1367 | 1011 | 489 | 0 | 3,212 | 1,019 |
+| Profitability | 85% (4,685) | 142 | 1231 | 1379 | 1197 | 736 | 0 | 3,359 | 1,326 |
+| Balance sheet | 87% (4,762) | 264 | 951 | 1746 | 1166 | 635 | 3,226 | 545 | 991 |
+| Capital use | 92% (5,050) | 308 | 1081 | 1552 | 1264 | 845 | 3,770 | 229 | 1,051 |
+| Earnings surprise | 92% (5,050) | 885 | 972 | 1160 | 1073 | 960 | 0 | 3,943 | 1,107 |
+| Owner signals | 100% (5,496) | 0 | 940 | 2370 | 1802 | 384 | 0 | 3,978 | 1,518 |
 
 Peer-set companies only (above the size floor), share in each band:
 
@@ -37,11 +37,11 @@ Peer-set companies only (above the size floor), share in each band:
 | Growth | 8% | 25% | 35% | 24% | 8% |
 | Profitability | 4% | 31% | 33% | 23% | 9% |
 | Balance sheet | 5% | 23% | 42% | 22% | 8% |
-| Capital use | 7% | 25% | 35% | 24% | 8% |
+| Capital use | 7% | 25% | 34% | 24% | 8% |
 | Earnings surprise | 20% | 20% | 20% | 20% | 20% |
 | Owner signals | 0% | 17% | 41% | 35% | 7% |
 
-Company confidence: High 711, Medium 3,078, Low 1,465 (the measured check of 2026-12-02 sets check 3).
+Company confidence: High 711, Medium 3,079, Low 1,464 (the measured check of 2026-12-02 sets check 3).
 
 ## Measures: missing rates among companies they apply to
 
@@ -117,5 +117,5 @@ Readings on the −1 to +1 scale and the company score (−3 to +3). No Sharadar
 ## Notes
 
 - Insider trades: 11,634,465 rows filed 2008-01-02 to 2026-12-02 (codes:  3,421,427, A 2,180,098, S 1,875,056, M 1,728,350, F 799,783, P 687,433); 266,882 open-market buys and sales kept.
-- Institutional holdings: 83,886,631 rows (by quarter: 2025-06-30 2,214,008, 2025-09-30 2,250,817, 2025-12-31 2,371,110, 2026-03-31 2,420,812, 2026-06-30 2,525,397, 2026-09-30 2,550,153); 81,954 company-quarters kept.
+- Institutional holdings: 83,888,128 rows (by quarter: 2025-06-30 2,214,008, 2025-09-30 2,250,839, 2025-12-31 2,371,122, 2026-03-31 2,420,887, 2026-06-30 2,525,457, 2026-09-30 2,551,437); 81,956 company-quarters kept.
 - Full per-company results stay on the runner (raw/company_results/): the repository is public and the Sharadar licence doesn't allow redistributing its data.

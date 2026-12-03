@@ -14,7 +14,11 @@ How a trailing twelve months is built from a 10-Q: year to date this year,
 plus last fiscal year, minus the same year-to-date stretch last year (all
 three filed on or before the 10-Q). From a 10-K it is the year itself.
 Without the year-to-date pieces, the four latest single quarters are added
-up (a fourth quarter is the year minus the first nine months).
+up (a fourth quarter is the year minus the first nine months). The
+year-to-date stretch is the longest one the 10-Q gives (3 to 9 months, or
+12 to 40 weeks for 52-53 week years). When a company moves a line to a new
+tag, last fiscal year can come from the old tag if both agree on last
+year's year-to-date figure.
 
 Each field takes the first US GAAP tag in its list that has a value for the
 period (revenue takes the largest of its tags, since companies report total
@@ -53,6 +57,9 @@ USER_AGENT = "invest-with-ai-data-pull"
 ANNUAL_FORMS = {"10-K", "10-K405", "10-KT", "10-KSB", "20-F", "40-F"}
 QUARTER_FORMS = {"10-Q", "10-QT", "10-QSB"}
 PERIODIC = ANNUAL_FORMS | QUARTER_FORMS
+# Year-to-date stretches in a 10-Q: 3 to 9 months, including 12, 16, 24, 28,
+# 36 and 40 week quarters (52-53 week years such as PepsiCo's and Kroger's).
+YTD_DAYS = (80, 290)
 
 # Field -> US GAAP tags, in order of preference. A list inside the list is
 # added up (each part optional, at least one needed).
@@ -319,23 +326,43 @@ class Facts:
                 return ytd[1] - short[1]
         return None
 
-    def ttm(self, tag, end, asof, annual):
-        """Trailing twelve months ending `end`, as known on `asof`."""
+    def ytd(self, tag, end, asof):
+        """The longest stretch from the fiscal year's start to `end`: 9, 6 or
+        3 months, or 36, 24 or 12 weeks (or 40 and 28) for 52-53 week years."""
+        rows = self._at(tag, end, asof, YTD_DAYS[0], YTD_DAYS[1])
+        if not rows:
+            return None
+        return min(rows, key=lambda r: (abs(r[3] - end), -(r[3] - r[0]), r[2]))
+
+    def ttm(self, tag, end, asof, annual, alts=()):
+        """Trailing twelve months ending `end`, as known on `asof`.
+
+        `alts` are other tags for the same field. When a company moves a line
+        to a new tag (Alphabet's revenue in 2025), the new tag's year-to-date
+        figures come restated a year back, but last year's full-year figure
+        stays under the old tag until the next 10-K. The old tag's full year
+        is used then, but only when both tags give the same figure (within
+        0.5%) for last year's year-to-date stretch."""
         fy = self.duration(tag, end, asof, 330, 380)
         if fy:
             return fy[1]
         if annual:
             return None
-        ytd = None
-        for lo, hi in ((260, 285), (170, 190), (80, 100)):
-            ytd = self.duration(tag, end, asof, lo, hi)
-            if ytd:
-                break
+        ytd = self.ytd(tag, end, asof)
         if ytd:
             start, val = ytd[0], ytd[1]
             dur = ytd[3] - start
             last_fy = self.duration(tag, start - 1, asof, 330, 380, tol=5)
             prior = self.duration(tag, end - 365, asof, dur - 12, dur + 12, tol=8)
+            if prior and not last_fy:
+                for alt in alts:
+                    a_fy = self.duration(alt, start - 1, asof, 330, 380, tol=5)
+                    a_prior = self.duration(alt, prior[3], asof, dur - 12, dur + 12,
+                                            start=prior[0], tol=0)
+                    if a_fy and a_prior and prior[1] and \
+                            abs(a_prior[1] / prior[1] - 1) <= 0.005:
+                        last_fy = a_fy
+                        break
             if last_fy and prior:
                 return val + last_fy[1] - prior[1]
         # Fallback: add up four single quarters.
@@ -357,7 +384,9 @@ def pick(fx: Facts, field: str, end: int, asof: int, annual: bool, mode: str):
         got = []
         for tag in parts:
             if mode == "flow":
-                v = fx.ttm(tag, end, asof, annual)
+                alts = [o for o in TAGS[field] if isinstance(o, str) and o != tag] \
+                    if isinstance(opt, str) else []
+                v = fx.ttm(tag, end, asof, annual, alts)
             elif mode == "quarter":
                 v = fx.quarter(tag, end, asof)
             else:

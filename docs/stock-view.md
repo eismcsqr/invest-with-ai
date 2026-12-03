@@ -19,7 +19,7 @@ Each company gets one answer line and three cards. User-facing text follows the 
 **Company card ("Company vs. peers"):** a comparison with the company's industry peers, with no claim that it predicts the share price or returns (Kshitij's call Dec 3, "Yes, peer comparison"; wording from ux's company card handoff of Dec 3).
 
 - **Scored in Basic:** growth, profitability and capital use, from SEC filings. Balance sheet, earnings surprise and owner signals sit in one muted row, "Not in the Basic score yet", with a tooltip saying why. There is no "Already priced in?" at launch.
-- **Peer word:** Well above (+2.25 and up), Above (+0.75), In line with (−0.75 to +0.75), Below, Well below peers, then a headline line for that word, the score and its range, the peer count ("Compared with {n} {industry} companies, sized by revenue"), confidence as bars plus a short reason, and the always-on line: "This compares {company} with its {industry} peers. It doesn't predict the share price or future returns."
+- **Peer word:** Well above (+2.25 and up), Above (+0.75), In line with (−0.75 to +0.75), Below, Well below peers, then a headline line for that word that names only the factors whose own rows point the same way (the score weighs factors by industry, so "Above peers" can come with growth in line or not scored; "In line" says strengths and weaknesses balance only when there are both), the score and its range, the peer count ("Compared with {n} {industry} companies, sized by revenue"), confidence as bars plus a short reason, and the always-on line: "This compares {company} with its {industry} peers. It doesn't predict the share price or future returns."
 - **Factor rows:** each scored factor with its own peer word and one line, strongest first; a factor with no recent filing reads "Not scored yet". What stands out leaves out Low-confidence factors.
 - **Empty states:** fewer than two of the three factors scored: "Not enough to compare yet." Fewer than 10 peers: "Not compared yet." No filings: "No company reading for {company}." Newest filing over 120 days old: "Based on filings up to {date}. Newer results aren't in yet."
 - **Disclaimer under the card:** "For learning only. This compares {company} with its peers; it isn't a forecast or a recommendation to buy or sell."
@@ -61,3 +61,5 @@ The company calls (decided Dec 2: the capex measures on, owner signals out of th
 - **Not tested against returns.** Nothing yet checks that "leans unfavorable" goes with weaker returns.
 - **Industry is read for the 12 broad groups,** so Retail and Wholesale share one industry card.
 - **No events pillar yet.**
+
+- **Unscored factor:** "{Company} hasn't filed the numbers this factor needs in the last 200 days" only when its newest filing is older than that; with a recent filing the row says its recent filings don't give enough to compare that factor with peers yet.

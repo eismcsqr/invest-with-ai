@@ -1,0 +1,42 @@
+name: Site check
+
+# Uptime and freshness check for the published site, four times a day.
+# A failed run makes GitHub email the repository's watchers (Settings,
+# Notifications, Actions), which is the alert. It checks that the home page
+# and one stock page answer, and that the data is no older than 9 days (the
+# Saturday build is late or failing).
+#
+# Set the repository variable SITE_URL to the site's address after the first
+# deploy (for example https://invest-with-ai.pages.dev); until then the run
+# just says so and passes.
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the site answers and is fresh
+        env:
+          URL: ${{ vars.SITE_URL }}
+        run: |
+          if [ -z "$URL" ]; then echo "SITE_URL is not set yet; nothing to check."; exit 0; fi
+          URL="${URL%/}"
+          fail=0
+          home=$(curl -fsS --max-time 20 --retry 3 --retry-delay 10 "$URL/") || { echo "::error::Home page did not answer"; exit 1; }
+          echo "$home" | grep -q "Find a stock to understand" || { echo "::error::Home page answered without its heading"; fail=1; }
+          page=$(curl -fsS --max-time 20 --retry 3 --retry-delay 10 "$URL/stock/AAPL/") || { echo "::error::Stock page did not answer"; exit 1; }
+          echo "$page" | grep -q "Company vs. peers" || { echo "::error::Stock page answered without the company card"; fail=1; }
+          updated=$(echo "$page" | grep -Eo 'data-updated="[0-9-]{10}"' | head -1 | cut -d'"' -f2)
+          if [ -n "$updated" ]; then
+            age=$(( ( $(date -u +%s) - $(date -u -d "$updated" +%s) ) / 86400 ))
+            echo "Data dated $updated ($age days old)"
+            [ "$age" -le 9 ] || { echo "::error::Site data is $age days old; the Saturday build is late or failing"; fail=1; }
+          fi
+          exit $fail

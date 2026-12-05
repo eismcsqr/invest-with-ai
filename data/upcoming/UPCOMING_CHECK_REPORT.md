@@ -1,6 +1,6 @@
 # Upcoming dates check report
 
-Run: 2026-12-03. Written by scripts/upcoming_dates.py in 829s (5,290 SEC requests).
+Run: 2026-12-05. Written by scripts/upcoming_dates.py in 754s (5,295 SEC requests).
 
 ## Checks
 
@@ -8,19 +8,18 @@ Run: 2026-12-03. Written by scripts/upcoming_dates.py in 829s (5,290 SEC request
 |---|---|---|
 | Fed decision: at least one date ahead | pass | next 2026-12-09, 9 in the next 400 days |
 | CPI release: at least one date ahead | pass | next 2026-12-10, 13 in the next 400 days |
-| Jobs report: at least one date ahead | pass | next 2026-12-04, 13 in the next 400 days |
+| Jobs report: at least one date ahead | pass | next 2027-01-08, 12 in the next 400 days |
 | CPI release: BLS and FRED agree | pass | 1 dates match; only BLS: none; only FRED: none |
-| Jobs report: BLS and FRED agree | pass | 1 dates match; only BLS: none; only FRED: none |
-| Most stocks matched to an SEC number | pass | 5,253 of 5,254 |
-| Most stocks that file results with SEC get a date | pass | 3,630 of 4,308 with a date, plus 610 hidden as too rough; 945 more file no results with SEC |
-| Estimates within a week for most past releases | pass | 12,792 of 16,472 releases in the past year |
+| Most stocks matched to an SEC number | pass | 5,258 of 5,259 |
+| Most stocks that file results with SEC get a date | pass | 3,633 of 4,308 with a date, plus 610 hidden as too rough; 950 more file no results with SEC |
+| Estimates within a week for most past releases | pass | 12,755 of 16,429 releases in the past year |
 | No results date before the run date | pass | 0 found |
 
 ## Stocks
 
-- **Stocks:** 5,254 (scored stocks in company_scores_2026-12-03.csv, plus the six spot-check companies).
+- **Stocks:** 5,259 (scored stocks in company_scores_2026-12-05.csv, plus the six spot-check companies).
 - **SEC numbers from:** SEC ticker list.
-- **Results date basis:** same quarter last year 3,258, no results filings 945, same quarter last year, from 10-Q/10-K 372, usual gap (hidden: too rough) 337, usual gap, from 10-Q/10-K (hidden: too rough) 273, late (last year's date has passed) 52, no results filing in 200 days 10, late (last year's date has passed), from 10-Q/10-K 6, no SEC number 1.
+- **Results date basis:** same quarter last year 3,260, no results filings 950, same quarter last year, from 10-Q/10-K 373, usual gap (hidden: too rough) 336, usual gap, from 10-Q/10-K (hidden: too rough) 274, late (last year's date has passed) 50, no results filing in 200 days 10, late (last year's date has passed), from 10-Q/10-K 5, no SEC number 1.
 - **Per-stock file:** raw/upcoming/ on the runner (the stock list comes from the licensed company data).
 
 ## Measured check of the results date estimate
@@ -29,13 +28,13 @@ Each 8-K item 2.02 filed in the past year, estimated 21 days before it from the 
 
 | Basis | Releases | Exact | Within 1 day | Within 3 days | Within 7 days | Off by over 14 days | Median days off |
 |---|---|---|---|---|---|---|---|
-| all | 16472 | 36% | 51% | 59% | 78% | 16% | 1 |
-| same quarter last year | 13076 | 43% | 58% | 66% | 86% | 9% | 1 |
-| same quarter last year, from 10-Q/10-K | 1245 | 18% | 37% | 54% | 74% | 17% | 3 |
-| usual gap | 1263 | 8% | 14% | 20% | 30% | 60% | 24 |
-| usual gap, from 10-Q/10-K | 888 | 6% | 13% | 20% | 29% | 64% | 32 |
+| all | 16429 | 36% | 51% | 59% | 78% | 16% | 1 |
+| same quarter last year | 13034 | 43% | 58% | 66% | 86% | 9% | 1 |
+| same quarter last year, from 10-Q/10-K | 1244 | 18% | 37% | 54% | 74% | 17% | 3 |
+| usual gap | 1264 | 8% | 14% | 20% | 30% | 60% | 24 |
+| usual gap, from 10-Q/10-K | 887 | 6% | 13% | 20% | 29% | 64% | 32 |
 
-5,121 estimates were early and 5,376 late.
+5,114 estimates were early and 5,362 late.
 
 ## Spot check
 
@@ -52,7 +51,6 @@ Each 8-K item 2.02 filed in the past year, estimated 21 days before it from the 
 
 | Date | Event | Time | Source |
 |---|---|---|---|
-| 2026-12-04 | Jobs report | 8:30 AM ET | BLS release calendar |
 | 2026-12-09 | Fed decision | 2:00 PM ET | federalreserve.gov FOMC calendar |
 | 2026-12-10 | CPI release | 8:30 AM ET | BLS release calendar |
 | 2027-01-08 | Jobs report | 8:30 AM ET | BLS release calendar |
@@ -63,4 +61,5 @@ Each 8-K item 2.02 filed in the past year, estimated 21 days before it from the 
 | 2027-03-05 | Jobs report | 8:30 AM ET | BLS release calendar |
 | 2027-03-10 | CPI release | 8:30 AM ET | BLS release calendar |
 | 2027-03-17 | Fed decision | 2:00 PM ET | federalreserve.gov FOMC calendar |
+| 2027-04-02 | Jobs report | 8:30 AM ET | BLS release calendar |
 | 2027-04-28 | Fed decision | 2:00 PM ET | federalreserve.gov FOMC calendar |

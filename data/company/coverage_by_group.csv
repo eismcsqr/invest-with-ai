@@ -1,5 +1,5 @@
 famaindustry,companies,delisted,domestic_common,first_quarter
-(none),141,43,105,1992-12-31
+(none),142,43,106,1992-12-31
 Agriculture,55,33,45,1992-12-31
 Aircraft,67,29,59,1992-12-31
 Almost Nothing,75,60,66,1993-03-31
@@ -19,11 +19,11 @@ Construction Materials,180,120,156,1992-12-31
 Consumer Goods,195,136,167,1992-12-31
 Defense,25,9,24,1992-12-31
 Electrical Equipment,177,102,150,1992-12-31
-Electronic Equipment,798,600,694,1990-12-31
+Electronic Equipment,798,599,694,1990-12-31
 Entertainment,239,170,209,1992-09-30
 Fabricated Products,44,35,44,1994-12-31
 Food Products,191,133,168,1992-06-30
-Healthcare,346,262,319,1992-12-31
+Healthcare,346,263,319,1992-12-31
 Insurance,426,292,401,1992-12-31
 Machinery,355,230,321,1991-12-31
 Measuring and Control Equipment,253,180,238,1992-09-30
@@ -31,13 +31,13 @@ Medical Equipment,596,408,550,1992-09-30
 Non-Metallic and Industrial Metal Mining,150,74,68,1991-12-31
 Personal Services,214,139,158,1992-12-31
 Petroleum and Natural Gas,589,455,514,1992-12-31
-Pharmaceutical Products,1625,942,1401,1991-12-31
+Pharmaceutical Products,1625,943,1401,1991-12-31
 Precious Metals,142,70,45,1992-12-31
 Printing and Publishing,83,66,73,1992-12-31
 Real Estate,187,126,155,1992-12-31
 Recreation,99,70,89,1992-12-31
 Restaraunts Hotels Motels,305,222,278,1992-12-31
-Retail,648,475,579,1991-12-31
+Retail,648,476,579,1991-12-31
 Rubber and Plastic Products,96,80,89,1992-12-31
 Shipbuilding Railroad Equipment,26,14,22,1992-12-31
 Shipping Containers,36,23,30,1992-12-31
@@ -47,4 +47,4 @@ Tobacco Products,23,15,18,1992-12-31
 Trading,1697,1078,1649,1992-12-31
 Transportation,433,271,299,1991-12-31
 Utilities,352,227,308,1991-12-31
-Wholesale,431,326,393,1991-12-31
+Wholesale,431,327,393,1991-12-31

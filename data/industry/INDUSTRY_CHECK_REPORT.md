@@ -1,6 +1,6 @@
 # Industry data check report
 
-Run date: 2026-11-28
+Run date: 2026-12-05
 
 **9 datasets pulled. 0 failed, stale or empty. 0 skipped for a missing key.**
 
@@ -12,7 +12,7 @@ Series counts columns (industries, categories or indexes). Missing counts blank 
 | gross_output_price_index | BEA | 99 | 2005-01 | 2026-04 | 86 | 0 | ok |
 | gross_output_quantity_index | BEA | 99 | 2005-01 | 2026-04 | 86 | 0 | ok |
 | gross_output_real | BEA | 100 | 2005-01 | 2026-04 | 86 | 0 | ok |
-| m3 | Census | 378 | 1992-01 | 2026-09 | 417 | 0 | ok |
+| m3 | Census | 378 | 1992-01 | 2026-10 | 418 | 0 | ok |
 | concentration_2017 | Census | 1935 | 2017 | 2017 | 9974 | 115 | ok |
 | concentration_2022 | Census | 1866 | 2022 | 2022 | 9625 | 40 | ok |
 | ppi_industry | BLS | 916 | 1985-01 | 2026-10 | 502 | 0 | ok |

@@ -183,7 +183,7 @@ PREVIEW = """<!doctype html>
 <div class="seg" role="group" aria-label="Theme">
 <button type="button" data-t="system" aria-pressed="true">System</button><button type="button" data-t="light" aria-pressed="false">Light</button><button type="button" data-t="dark" aria-pressed="false">Dark</button>
 </div></header>
-<p class="small">The Price card as it sits on each stock page, under the economy, industry and company cards. Built from <code>scripts/price_chart.py --preview</code>.</p>
+<p class="small">The Price card as it sits on each stock page, beside the company name, at the top of each stock page. Built from <code>scripts/price_chart.py --preview</code>.</p>
 {cards}
 </main>
 <script src="../assets/price-chart.js"></script>

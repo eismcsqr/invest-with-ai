@@ -24,6 +24,7 @@ import argparse
 import csv
 import datetime as dt
 import html
+import json
 import shutil
 import sys
 from pathlib import Path
@@ -39,7 +40,8 @@ UPCOMING_RAW = ROOT / "raw" / "upcoming"
 MARKET_DATES = ROOT / "data" / "upcoming" / "market_dates.csv"
 SP500 = ROOT / "config" / "sp500.csv"
 ASSETS = ROOT / "site" / "assets"
-LAUNCH = dt.date(2026, 12, 4)       # "Last updated" on Terms and Privacy
+LAUNCH = dt.date(2026, 12, 4)       # "Last updated" on Terms
+PRIVACY_UPDATED = dt.date(2026, 12, 8)   # My list added
 LATE_DAYS = 9                       # the page says the update is late after this
 
 E = html.escape
@@ -148,9 +150,18 @@ def nice_date(iso: str) -> str:
     return f"{d:%b} {d.day}, {d.year}"
 
 
-def page(title: str, body: str, depth: int, desc: str = "") -> str:
-    up = "../" * depth
+def page(title: str, body: str, depth: int, desc: str = "", root: str | None = None,
+         search: bool = True) -> str:
+    """One page. depth: how many folders below the site root (relative links);
+    root: an absolute base instead ("/" for the 404 page). search: the header
+    search box (the home page has its own, larger one)."""
+    up = root if root is not None else "../" * depth
     d = E(desc or POSITIONING)
+    hsearch = (f'<form class="hsearch" role="search" action="{up}all/" method="get" data-search>'
+               '<label class="vh" for="hq">Search a company or ticker</label>'
+               '<input id="hq" name="q" type="search" autocomplete="off" spellcheck="false" '
+               'placeholder="Search a company or ticker" aria-controls="hq-list" aria-expanded="false">'
+               '<ul class="suggest" id="hq-list" role="listbox" hidden></ul></form>') if search else ""
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -165,11 +176,12 @@ def page(title: str, body: str, depth: int, desc: str = "") -> str:
 <link rel="stylesheet" href="{up}assets/site.css">
 <link rel="stylesheet" href="{up}assets/price-chart.css">
 </head>
-<body>
+<body data-root="{up}">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-h"><div class="wrap">
 <a class="brand" href="{up or './'}">{LOGO}Invest with AI</a>
-<nav aria-label="Site"><a href="{up}how-it-works/">How it works</a><a href="{up}sources/">Data sources</a></nav>
+{hsearch}
+<nav aria-label="Site"><a class="mylist-link" href="{up}my-list/">My list<span class="count" data-list-count hidden></span></a><a class="wide-only" href="{up}how-it-works/">How it works</a><a class="wide-only" href="{up}sources/">Data sources</a></nav>
 </div></header>
 <main id="main" class="wrap">
 {body}
@@ -196,24 +208,89 @@ def slug(ticker: str) -> str:
 
 
 # -------------------------------------------------------------------- cards --
+# The stock page opens with "What can move this stock" (Site Flow Map, built
+# Dec 8 on Kshitij's "Build it"): the few economy, industry and company
+# drivers most tied to the stock, each with which way it leans now and how
+# sure we are. Each part opens in place to the full reading that used to be
+# its own card, so nothing from the three cards is lost.
 
-def economy_card(m: dict, group: str) -> str:
+def wind(x) -> str:
+    """A factor's pull now as a wind word (sign only)."""
+    if x is None:
+        return ""
+    return "Tailwind" if x > 0 else "Headwind" if x < 0 else "Neutral"
+
+
+def drv(name: str, label: str, text: str, confidence: str = "") -> str:
+    p = pill(label) if label else ""
+    return (f'<li class="drv"><div class="top"><span class="name">{E(name)}</span>{p}</div>'
+            f'<p>{E(text)}</p>{conf(confidence)}</li>')
+
+
+def full(kind: str, body: str) -> str:
+    """The full reading behind one part, opened in place."""
+    return (f'<details class="full"><summary><span class="see">See the full {kind} reading</span>'
+            f'<span class="hide">Hide the full {kind} reading</span></summary>'
+            f'<div class="full-body">{body}</div></details>')
+
+
+def part(kind: str, title: str, source: str, lines: str, body: str) -> str:
+    return (f'<section class="part" aria-labelledby="h-{kind}"><div class="part-h">'
+            f'<h3 id="h-{kind}">{E(title)}</h3>{source}</div>'
+            f'<ul class="drvs">{lines}</ul>{full(kind, body)}</section>')
+
+
+def economy_detail(m: dict, group: str) -> str:
     g = sv.industry_words(group)
     lab = m["label"]
     line = (f"{group} stocks haven't reacted clearly to rates, inflation, spending or the dollar."
             if m.get("note") else ECON_LINES.get(lab, "").format(g=g))
     rows = "".join(f"<li><p>{E(r['text'])}.</p></li>" for r in m.get("reactions", []))
-    return f"""<section class="card" aria-labelledby="h-econ">
-<div class="card-h"><h3 id="h-econ">Economy</h3>{src("Official data", OFFICIAL_ICON, "FRED and the Kenneth R. French Data Library")}</div>
-<div class="reading">{pill(lab)}<p class="line">{E(line)}</p>
+    return f"""<div class="reading">{pill(lab)}<p class="line">{E(line)}</p>
 <p class="num">{signed(m["score"])} · range {signed(m["low"])} to {signed(m["high"])}</p>{ruler(m["score"], m["low"], m["high"])}
 {conf(m["confidence"])}</div>
 <ul class="rows">{rows}</ul>
-<p class="tiny">Based on moves over the last 6 months. A recent tilt, not a forecast.</p>
-</section>"""
+<p class="tiny">Based on moves over the last 6 months. A recent tilt, not a forecast.</p>"""
 
 
-def industry_card(i: dict) -> str:
+SUBJECT = {"rates": "Interest rates are", "inflation": "Inflation is",
+           "spending": "Consumer spending is", "dollar": "The dollar is"}
+
+
+def group_stocks(group: str) -> str:
+    """How a broad group reads inside a sentence: "business equipment and tech stocks"."""
+    return "stocks in this group" if group in ("", "Other") else f"{sv.industry_words(group)} stocks"
+
+
+def cap(s: str) -> str:
+    return s[:1].upper() + s[1:]
+
+
+def economy_part(m: dict, group: str, macro: dict) -> str:
+    """The two economy drivers the stock's group has tended to react to most,
+    with which way each pulls now."""
+    gs = group_stocks(group)
+    items = sorted((x for x in macro.values() if x["exposure"]),
+                   key=lambda x: (-abs(x["effect"]), -abs(x["exposure"])))[:2]
+    lines = []
+    for x in items:
+        now = f"{SUBJECT[x['factor']]} {x['move']}"
+        if x["effect"] > 0:
+            text = f"{now}, which has tended to help {gs}."
+        elif x["effect"] < 0:
+            text = f"{now}, which has tended to weigh on {gs}."
+        else:
+            text = (f"{now}. {cap(gs)} have tended to {'gain' if x['exposure'] > 0 else 'lag'} "
+                    f"when {UP[x['factor']]}.")
+        lines.append(drv(x["name"], wind(x["effect"]), text, x["confidence"]))
+    if not lines:
+        lines.append(f'<li class="drv"><p>{E(cap(gs))} haven\'t reacted clearly to rates, '
+                     'inflation, spending or the dollar.</p></li>')
+    source = src("Official data", OFFICIAL_ICON, "FRED and the Kenneth R. French Data Library")
+    return part("economy", "Economy", source, "".join(lines), economy_detail(m, group))
+
+
+def industry_detail(i: dict) -> str:
     g = i["group"]
     lab = i["label"]
     rows = []
@@ -228,18 +305,28 @@ def industry_card(i: dict) -> str:
     foot = f"{n} of {total} factors scored so far." + (f" Not scored yet: {missing}." if missing else "")
     num = (f'<p class="num">{signed(i["score"])} · range {signed(i["low"])} to {signed(i["high"])}</p>'
            + ruler(i["score"], i["low"], i["high"])) if i["score"] is not None else ""
-    return f"""<section class="card" aria-labelledby="h-ind">
-<div class="card-h"><h3 id="h-ind">Industry</h3>{src("Official data", OFFICIAL_ICON, "BEA, Census Bureau, BLS and Federal Reserve")}</div>
-<div class="reading">{pill(lab)}<p class="line">{E(IND_LINES.get(lab, "").format(g=g))}</p>
+    return f"""<div class="reading">{pill(lab)}<p class="line">{E(IND_LINES.get(lab, "").format(g=g))}</p>
 {num}{conf(i["confidence"])}<p class="tiny">Read for {E(g)}.</p></div>
 <ul class="rows">{"".join(rows)}</ul>
-<p class="tiny">{E(foot)}</p>
-</section>"""
+<p class="tiny">{E(foot)}</p>"""
 
 
-def company_card(c: dict, name: str, group: str, updated: str) -> str:
+def industry_part(i: dict) -> str:
+    """Only the industry factors we score are shown as drivers."""
+    lines = []
+    for f in i.get("factors", []):
+        texts = IND_FACTOR_LINES.get(f["factor"])
+        s = f["score"]
+        text = (texts[0] if s > 0 else texts[2] if s < 0 else texts[1]) if texts else ""
+        lines.append(drv(f["factor"], wind(s), text, f["confidence"]))
+    if not lines:
+        lines.append(f'<li class="drv"><p>{E(IND_LINES["Not scored"].format(g=i["group"]))}</p></li>')
+    source = src("Official data", OFFICIAL_ICON, "BEA, Census Bureau, BLS and Federal Reserve")
+    return part("industry", "Industry", source, "".join(lines), industry_detail(i))
+
+
+def company_detail(c: dict, name: str, group: str, updated: str) -> str:
     ind = sv.industry_words(group)
-    tip = f"SEC filings · {nice_date(c['latest_filing'])}" if c.get("latest_filing") else "SEC filings"
     if c["state"] == "scored":
         head = (f'{pill(c["label"])}<p class="line">{E(c["headline"])}</p>'
                 f'<p class="num">{signed(c["score"])} · range {signed(c["low"])} to {signed(c["high"])}</p>'
@@ -254,9 +341,8 @@ def company_card(c: dict, name: str, group: str, updated: str) -> str:
     stale = f'<p class="tiny">{E(c["stale"])}</p>' if c.get("stale") else ""
     rows = []
     for f in c["factors"]:
-        word = f["word"]
         rows.append(f'<li title="{E(f["tip"])}"><div class="top"><span class="name">{E(f["factor"])}</span>'
-                    f'{pill(word)}</div><p>{E(f["line"])}</p></li>')
+                    f'{pill(f["word"])}</div><p>{E(f["line"])}</p></li>')
     rows.append(f'<li class="muted" title="{E(c["left_out_tip"])}"><p>{E(c["left_out"])}</p></li>')
     stand = [("+", f) for f in c.get("strengths", [])][:2] + [("−", f) for f in c.get("weaknesses", [])][:1]
     if len(stand) < 3:
@@ -273,23 +359,92 @@ def company_card(c: dict, name: str, group: str, updated: str) -> str:
         sure = (f"<p><strong>How sure are we:</strong> {E(c['confidence'])}. {E(c['confidence_full'])} "
                 f"It compares {E(name)} with its peers; it isn't a price forecast.</p>")
     range_p = f'<p>{E(c["range_line"])}</p>' if c.get("range_line") else ""
-    more = f"""<details><summary>More on the company score</summary><div class="more">
+    more = f"""<details class="more-d"><summary>More on the company score</summary><div class="more">
 <p><strong>What this is:</strong> how {E(name)} compares with other {E(ind)} companies on growth, profitability and what it does with spare cash, from its SEC filings.</p>
 <p><strong>What it isn't:</strong> a forecast of the share price or of returns, a rating, or a suggestion to buy or sell.</p>
 <div><p><strong>What stands out</strong></p>{stands}</div>
 {sure}{range_p}
 <p class="tiny">{E(c["left_out_tip"])}</p></div></details>"""
-    return f"""<section class="card" aria-labelledby="h-co">
-<div class="card-h"><h3 id="h-co">{E(c["title"])}</h3>{src("Filed data", FILED_ICON, tip)}</div>
+    return f"""<p class="kicker">{E(c["title"])}</p>
 <div class="reading">{head}</div>
 {peers}{stale}<p class="small">{E(c["always"])}</p>
 <ul class="rows">{"".join(rows)}</ul>
 {more}
-<p class="disclaimer">{E(c["disclaimer"])}</p>
+<p class="disclaimer">{E(c["disclaimer"])}</p>"""
+
+
+def company_part(c: dict, name: str, group: str, updated: str) -> str:
+    if c["state"] == "scored":
+        line = drv("Results vs. peers", c["label"], c["headline"], c["confidence"])
+    else:
+        line = (f'<li class="drv"><div class="top"><span class="name">{E(c["headline"])}</span></div>'
+                f'<p>{E(c["line"])}</p></li>')
+    tip = f"SEC filings · {nice_date(c['latest_filing'])}" if c.get("latest_filing") else "SEC filings"
+    source = src("Filed data", FILED_ICON, tip)
+    return part("company", "Company", source, line, company_detail(c, name, group, updated))
+
+
+def drivers_card(v: dict, name: str, group: str, updated: str, macro: dict) -> str:
+    i = v["cards"]["industry"]
+    n, total = len(i.get("factors", [])), len(i.get("factors", [])) + len(i.get("not_scored", []))
+    return f"""<section class="card drivers" aria-labelledby="h-drivers">
+<div class="card-h"><h2 id="h-drivers">What can move this stock</h2></div>
+<p class="small">The few things most tied to {E(name)}, which way each leans now, and how sure we are.</p>
+{economy_part(v["cards"]["macro"], v["broad_group"], macro)}
+{industry_part(i)}
+{company_part(v["cards"]["company"], name, group, updated)}
+<p class="tiny">Only drivers we've tested are shown. Industry has {n} of {total} factors scored. None of this is a price forecast.</p>
 </section>"""
 
 
-def coming_up_card(row: dict | None, market: list[dict], today: dt.date) -> str:
+# Which economy driver each market date tests, and why it matters.
+EVENT_TESTS = {"Fed decision": ["rates"], "CPI release": ["inflation"],
+               "Jobs report": ["spending", "rates"]}
+EVENT_WHY = {
+    "Fed decision": "The Fed sets short-term interest rates, so a surprise here can move rates.",
+    "CPI release": "The CPI report measures inflation, which feeds where rates head next.",
+    "Jobs report": "The jobs report shows hiring and pay, which feed consumer spending and where rates head next.",
+}
+UP = {"rates": "rates rise", "inflation": "inflation runs hot", "spending": "spending runs strong",
+      "dollar": "the dollar strengthens"}
+
+
+def lean_now(item: dict | None) -> str:
+    if not item or not item["exposure"]:
+        return ""
+    e = item["effect"]
+    return "helping now" if e > 0 else "weighing now" if e < 0 else "no clear pull now"
+
+
+def event_lines(ev: str, name: str, group: str, macro: dict, company: dict) -> tuple[str, str]:
+    """(what it tests, why it matters) for one date on one stock's page."""
+    if ev.startswith("Results"):
+        lab = company["label"] if company["state"] == "scored" else ""
+        tests = f"Tests results vs. peers{' · ' + lab[0].lower() + lab[1:] if lab else ''}"
+        why = (f"{name}'s results update the growth, profitability and cash numbers we compare "
+               "with peers. The date is our estimate from past filing dates, not one "
+               f"{name} has announced.")
+        return tests, why
+    parts, notes = [], []
+    for f in EVENT_TESTS.get(ev, []):
+        item = macro.get(f)
+        if not item:
+            continue
+        now = lean_now(item)
+        parts.append(item["name"].lower() + (f" ({now})" if now else ""))
+        if item["exposure"]:
+            notes.append(f"{cap(group_stocks(group))} have tended to "
+                         f"{'gain' if item['exposure'] > 0 else 'lag'} when {UP[f]}.")
+        else:
+            notes.append(f"{cap(group_stocks(group))} haven't reacted clearly to "
+                         f"{item['name'].lower()} in the past.")
+    tests = "Tests " + " and ".join(parts) if parts else ""
+    why = " ".join([EVENT_WHY.get(ev, "")] + notes).strip()
+    return tests, why
+
+
+def coming_up_card(row: dict | None, market: list[dict], today: dt.date, name: str = "",
+                   group: str = "", macro: dict | None = None, company: dict | None = None) -> str:
     items = []
     if row:
         for k in (1, 2, 3):
@@ -300,64 +455,117 @@ def coming_up_card(row: dict | None, market: list[dict], today: dt.date) -> str:
         items = [(m["date"], m["label"]) for m in market if m["date"] >= today.isoformat()][:3]
     if not items:
         return ""
-    lis = "".join(f"<li><span>{E(nice_date(d))}</span><span>{E(ev)}</span></li>" for d, ev in items)
+    macro = macro or {}
+    company = company or {"state": "", "label": ""}
+    lis = []
+    for d, ev in items:
+        tests, why = event_lines(ev, name, group, macro, company)
+        shown = "Results expected" if ev.startswith("Results") else ev
+        t = f'<span class="ev-tests">{E(tests)}</span>' if tests else ""
+        lis.append(f'<li><details class="ev"><summary><span class="ev-top"><span class="ev-name">'
+                   f'{E(shown)}</span><span class="ev-date">{E(nice_date(d))}</span></span>{t}'
+                   f'</summary><p class="small">{E(why)}</p></details></li>')
     note = ('<p class="tiny">An expected results date is our estimate from past filing dates, '
             'not a date the company has announced.</p>'
             if any(ev.startswith("Results") for _, ev in items) else "")
-    return f"""<section class="card" aria-labelledby="h-up">
-<div class="card-h"><h3 id="h-up">Coming up</h3>{src("Official data", OFFICIAL_ICON, "SEC filings, Federal Reserve and BLS calendars")}</div>
-<ul class="events">{lis}</ul>{note}
+    return f"""<section class="card coming" aria-labelledby="h-up">
+<div class="card-h"><h2 id="h-up">Coming up</h2>{src("Official data", OFFICIAL_ICON, "SEC filings, Federal Reserve and BLS calendars")}</div>
+<p class="small">Each date tests one of the drivers. Tap one for why it matters.</p>
+<ul class="events">{"".join(lis)}</ul>{note}
 </section>"""
 
 
-def stock_page(v: dict, sp_name: str, updated: str, coming: str) -> str:
-    company = v["cards"]["company"]
+def stock_page(v: dict, sp_name: str, updated: str, coming: str, macro: dict) -> str:
     group = v["detailed_group"] if v["detailed_group"] != "(none)" else ""
-    title = f"{sp_name} ({v['ticker']}): economy, industry and peers · Invest with AI"
+    t = v["ticker"]
+    title = f"{sp_name} ({t}): what can move it · Invest with AI"
     price = card_html(dict(v, name=sp_name))
-    body = f"""<p class="crumbs"><a href="../../">Find a stock</a> / {E(v["ticker"])}</p>
-<div class="who"><h1>{E(sp_name)}<small>{E(v["ticker"])}</small></h1>
-<p class="small">{E(group or "Industry not classified")} · S&amp;P 500</p></div>
-<section class="answer" aria-label="Summary"><p class="lead">{E(v["answer"]["line"])}</p>
-<p class="small">Three separate readings below. None of them is a price forecast.</p>
-<p class="late" data-updated="{E(updated)}" hidden>Last updated {E(nice_date(updated))}. This week's update is late.</p></section>
+    top = f"""<div class="who"><h1>{E(sp_name)}<small>{E(t)}</small></h1>
+<p class="small">{E(group or "Industry not classified")} · S&amp;P 500</p>
+<p class="lead">{E(v["answer"]["line"])}</p>
+<p class="late" data-updated="{E(updated)}" hidden>Last updated {E(nice_date(updated))}. This week's update is late.</p>
+<button class="btn" type="button" data-add="{E(t)}" data-name="{E(sp_name)}" hidden>Add to my list</button></div>"""
+    body = f"""<p class="crumbs"><a href="../../">Home</a> / {E(t)}</p>
+<div class="stock-top{' no-price' if not price else ''}">{top}{price}</div>
 <!-- Reserved for a possible overall stock score (future release). Build nothing here. -->
 <div class="slot-overall" data-slot="overall-score" aria-hidden="true"></div>
-<div class="cards">
-{economy_card(v["cards"]["macro"], v["broad_group"])}
-{industry_card(v["cards"]["industry"])}
-{company_card(company, sp_name, group, updated)}
-</div>
-<div class="grid-2">{price}{coming}</div>"""
-    return page(title, body, 2, f"How {sp_name} compares with its industry peers, and how the "
-                                "economy and its industry have been treating its group. For learning only.")
+<div class="stock-body">{drivers_card(v, sp_name, group, updated, macro)}{coming}</div>"""
+    return page(title, body, 2, f"What can move {sp_name}: the economy, its industry and how it "
+                                "compares with its peers, with the dates that test each. For learning only.")
 
 
 # ------------------------------------------------------------- other pages --
 
-def home_page(stocks: list[tuple[str, str, str]]) -> str:
+# Well-known companies on the home page, shown A to Z, never ranked
+# (Simpler Site Wireframes, Dec 3 to 4).
+POPULAR = ["GOOGL", "AMZN", "AAPL", "JPM", "META", "MSFT", "NVDA", "TSLA"]
+
+
+def tile(t: str, name: str, symbol: str | None, label: str) -> str:
+    chart = (f'<div class="tradingview-widget-container mini-chart" data-symbol="{E(symbol)}" '
+             'aria-hidden="true"><div class="tradingview-widget-container__widget"></div></div>'
+             if symbol else "")
+    p = pill(label) if label in MARK else ""
+    return (f'<li class="tile"><a href="stock/{slug(t)}/"><span class="t-name">{E(name)}</span>'
+            f'<span class="t-tk">{E(t)}</span></a>{chart}{p}</li>')
+
+
+def home_page(stocks: list[tuple[str, str, str]], tiles: list[tuple]) -> str:
+    n = len(stocks)
+    grid = "\n".join(tile(*x) for x in tiles)
+    popular = f"""<section class="popular" aria-labelledby="h-pop">
+<div class="row"><h2 id="h-pop">Popular</h2><span class="tiny">A to Z, never ranked</span></div>
+<ul class="tiles">
+{grid}
+</ul>
+<p class="tiny">Prices by TradingView, delayed.</p>
+</section>""" if tiles else ""
+    body = f"""<section class="hero"><h1>Understand any S&amp;P 500 stock</h1>
+<form class="search big" role="search" action="all/" method="get" data-search>
+<label class="vh" for="q">Search a company or ticker</label>
+<input id="q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search a company or ticker: Apple or AAPL" aria-controls="q-list" aria-expanded="false">
+<ul class="suggest" id="q-list" role="listbox" hidden></ul></form></section>
+{popular}
+<p><a class="more-link" href="all/">Browse all {n} companies ›</a></p>
+<section class="card share" aria-labelledby="h-share"><h2 id="h-share">Check what your stocks share</h2>
+<p class="small">Add the stocks you own or follow. See which things move several at once, and the dates that test them.</p>
+<a class="btn" href="my-list/">Open My list</a></section>"""
+    return page("Invest with AI: understand any S&P 500 stock", body, 0, search=False)
+
+
+def all_page(stocks: list[tuple[str, str, str]]) -> str:
     lis = "\n".join(
-        f'<li data-k="{E(sv_norm(t + " " + n))}"><a href="stock/{slug(t)}/"><span>{E(n)}</span>'
+        f'<li data-k="{E(sv_norm(t + " " + n))}"><a href="../stock/{slug(t)}/"><span>{E(n)}</span>'
         f'<span>{E(t)}</span></a></li>' for t, n, _ in stocks)
-    body = f"""<section class="hero"><h1>Find a stock to understand</h1>
-<p>{E(POSITIONING)}</p></section>
-<div class="search" role="search"><label for="q">Search S&amp;P 500 companies by name or ticker</label>
-<input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Apple, JPM, Walmart">
+    body = f"""<p class="crumbs"><a href="../">Home</a> / All companies</p>
+<h1>All {len(stocks)} companies, A to Z</h1>
+<div class="search"><label class="vh" for="q">Filter by name or ticker</label>
+<input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Filter by name or ticker">
 <p id="q-count" class="tiny" aria-live="polite"></p></div>
-<div class="grid-2">
-<section class="card"><div class="card-h"><h3>How to read a score</h3></div>
-<p class="small">A score says how a company compares with others in its industry, from Well below peers to Well above peers. Confidence says how much to lean on it. It isn't a price forecast.</p>
-<p class="small"><a href="how-it-works/">How it works</a></p></section>
-<section class="card"><div class="card-h"><h3>What's here</h3></div>
-<p class="small">Every company in the S&amp;P 500, listed by name. Each page reads the economy, the industry and the company separately, and says how sure we are about each.</p></section>
-</div>
-<p class="disclaimer">For learning only. Nothing here is a forecast or a recommendation to buy or sell.</p>
-<section aria-labelledby="h-all"><h2 id="h-all">All companies, A to Z</h2>
 <p class="tiny">Listed by name, never by score.</p>
 <ul class="stock-list">
 {lis}
-</ul></section>"""
-    return page("Invest with AI: understand a stock", body, 0)
+</ul>"""
+    return page("All companies · Invest with AI", body, 1)
+
+
+def my_list_page() -> str:
+    """Built in the browser from assets/stocks.json. The list lives in the
+    page address (after #) and in this browser; nothing is sent to us."""
+    body = """<p class="crumbs"><a href="../">Home</a> / My list</p>
+<div class="who"><h1>My list</h1><p class="small">Up to 10 stocks. See the drivers they share.</p></div>
+<div class="list-bar"><ul class="chips" data-chips></ul>
+<button class="chip add" type="button" data-open-add>+ Add a stock</button></div>
+<div data-list-view><p class="small">Loading…</p></div>
+<p class="tiny">No sign-in. The list lives in this page's address and in your browser, so the link is the list. It counts shared drivers only; it doesn't weigh, rank or suggest anything to buy or sell.</p>
+<noscript><p class="small">My list needs JavaScript to work.</p></noscript>
+<dialog class="sheet" data-add-sheet aria-labelledby="h-add"><form method="dialog" class="sheet-in">
+<h2 id="h-add">Add a stock</h2>
+<label class="vh" for="aq">Search a company or ticker</label>
+<input id="aq" type="search" autocomplete="off" spellcheck="false" placeholder="Search a company or ticker">
+<ul class="pick" data-pick></ul>
+<button class="btn ghost" value="close">Close</button></form></dialog>"""
+    return page("My list · Invest with AI", body, 1)
 
 
 def sv_norm(s: str) -> str:
@@ -367,8 +575,8 @@ def sv_norm(s: str) -> str:
 def how_page() -> str:
     body = f"""<div class="prose"><h1>How it works</h1>
 <p>{E(POSITIONING)}</p>
-<h2>Three separate readings</h2>
-<p>Each stock page reads the economy, the industry and the company on their own cards, with their own confidence. They're never added into one number. The line at the top sums them up in words, using only readings we're at least fairly sure of (Medium confidence or better).</p>
+<h2>What can move a stock</h2>
+<p>Each stock page opens with the few things most tied to the stock: from the economy, its industry and the company's own results compared with its peers. Each says which way it leans now and how sure we are, and opens to its full reading. They're never added into one number. The line at the top sums them up in words, using only readings we're at least fairly sure of (Medium confidence or better).</p>
 <h2>Company vs. peers</h2>
 <ul>
 <li><strong>What it is:</strong> how a company compares with others in its detailed industry group on three factors: growth, profitability and capital use (what it does with spare cash). The score runs from −3 to +3, and the peer word says where it sits, from Well below peers to Well above peers.</li>
@@ -383,7 +591,9 @@ def how_page() -> str:
 <h2>Industry</h2>
 <p>Conditions for the company's broad industry group (one of 12) compared with that group's own history: demand, capacity use and how well it passes on higher costs. Competition, regulation and technology aren't scored yet.</p>
 <h2>Price and dates</h2>
-<p>The price chart is TradingView's, with delayed quotes, and sits beside the readings, not inside them. Coming up lists the next results date we expect from past filing dates, and the next Fed decision, inflation report and jobs report.</p>
+<p>The price chart is TradingView's, with delayed quotes, and sits beside the readings, not inside them. Coming up lists the next results date we expect from past filing dates, and the next Fed decision, inflation report and jobs report, and says which driver each one tests.</p>
+<h2>My list</h2>
+<p>Add up to 10 stocks to see which economy drivers they share and which dates test several of them at once. It counts shared drivers only. It doesn't weigh, rank or suggest anything. The list is kept in your browser and in the page address, and isn't sent to us.</p>
 <h2>How often</h2>
 <p>Updated every Saturday from SEC filings and official economic data. No screen states a past return figure.</p>
 </div>"""
@@ -410,12 +620,13 @@ def terms_page() -> str:
 
 
 def privacy_page() -> str:
-    d = nice_date(LAUNCH.isoformat())
+    d = nice_date(PRIVACY_UPDATED.isoformat())
     items = [
         ("The short version", "Basic has no accounts and no sign-in. We don't ask for your name or email, we don't use analytics or advertising trackers, and we don't sell personal information."),
         ("Hosting", "The site is hosted on Cloudflare Pages. Cloudflare keeps short-lived server logs, including IP addresses, to run and protect the site, under its own privacy policy."),
-        ("Price chart and fonts", "Each stock page loads a price chart from TradingView, and every page loads fonts from Google Fonts. Your browser contacts those companies directly, so they receive your IP address and may set cookies, under their own privacy policies."),
+        ("Price charts and fonts", "The home page and each stock page load prices and charts from TradingView, and every page loads fonts from Google Fonts. Your browser contacts those companies directly, so they receive your IP address and may set cookies, under their own privacy policies."),
         ("Searches", "Searching for a stock happens in your browser. Nothing you type is sent to us."),
+        ("My list", "The stocks you add to My list are kept in your browser's local storage and in the page address after the # sign, which browsers don't send to websites. They aren't sent to us. Removing them, or clearing this site's data in your browser, deletes them."),
         ("What we don't do", "No advertising trackers, no selling or sharing personal information for advertising, no profiles of individual visitors."),
         ("Children", "The site isn't meant for children under 13, and we don't knowingly collect their information."),
         ("Your choices", "We hold no personal information tied to you, so there is nothing to look up, download or delete."),
@@ -451,10 +662,7 @@ def sources_page() -> str:
 def not_found_page() -> str:
     body = ('<div class="prose"><h1>Page not found</h1><p>That page isn\'t here. '
             '<a href="/">Find a stock</a> from the home page.</p></div>')
-    return page("Page not found · Invest with AI", body, 0).replace('href="./"', 'href="/"') \
-        .replace('href="assets/', 'href="/assets/').replace('src="assets/', 'src="/assets/') \
-        .replace('href="how-it-works/', 'href="/how-it-works/').replace('href="sources/', 'href="/sources/') \
-        .replace('href="terms/', 'href="/terms/').replace('href="privacy/', 'href="/privacy/')
+    return page("Page not found · Invest with AI", body, 0, root="/")
 
 
 CSP = ("default-src 'self'; script-src 'self' https://s3.tradingview.com; "
@@ -477,6 +685,24 @@ HEADERS = f"""/*
 
 
 # --------------------------------------------------------------------- build --
+
+def sgn(x) -> int:
+    return 1 if x and x > 0 else -1 if x and x < 0 else 0
+
+
+def stocks_json(index: dict, market: list[dict], today: dt.date) -> str:
+    """What search and My list read in the browser: name, broad group,
+    company peer word and, per economy driver, [has the group tended to
+    react (sign), which way it pulls now (sign)]. Plus the next market dates
+    and which drivers each tests."""
+    ahead = [m for m in market if m["date"] >= today.isoformat()][:6]
+    dates = [[m["date"], m["label"], EVENT_TESTS.get(m["label"], [])] for m in ahead]
+    names = {"rates": "Interest rates", "inflation": "Inflation",
+             "spending": "Consumer spending", "dollar": "The US dollar"}
+    return json.dumps({"drivers": names, "dates": dates,
+                       "stocks": dict(sorted(index.items(), key=lambda kv: kv[1]["n"].lower()))},
+                      separators=(",", ":"))
+
 
 def latest(folder: Path, pattern: str) -> Path | None:
     files = sorted(folder.glob(pattern))
@@ -521,7 +747,7 @@ def main() -> int:
         LOGO.replace('aria-hidden="true"', 'xmlns="http://www.w3.org/2000/svg"')
             .replace("var(--accent)", "#C99A2E"), encoding="utf-8")
 
-    pages, scored, listed = 0, 0, []
+    pages, scored, listed, index, tiles = 0, 0, [], {}, []
     for c in rows:
         t = c["ticker"]
         if t not in sp:
@@ -532,13 +758,24 @@ def main() -> int:
         v = sv.build_view(c, links[key], resolve(t, c.get("exchange"), symbols))
         name = sp[t]["name"]
         updated = c.get("asof") or scores.stem.rsplit("_", 1)[-1]
-        write(out, f"stock/{slug(t)}/index.html",
-              stock_page(v, name, updated, coming_up_card(coming.get(t), market, today)))
+        macro = {x["factor"]: x for x in links[key]["macro"]}
+        co = v["cards"]["company"]
+        card = coming_up_card(coming.get(t), market, today, name, v["broad_group"], macro, co)
+        write(out, f"stock/{slug(t)}/index.html", stock_page(v, name, updated, card, macro))
         listed.append((t, name, v["detailed_group"]))
+        index[t] = {"n": name, "g": v["broad_group"],
+                    "w": co["label"] if co["state"] == "scored" else "",
+                    "e": {f: [sgn(x["exposure"]), sgn(x["effect"])] for f, x in macro.items()}}
+        if t in POPULAR:
+            tiles.append((t, name, v["price"]["symbol"], index[t]["w"]))
         pages += 1
         scored += v["cards"]["company"]["state"] == "scored"
     listed.sort(key=lambda x: x[1].lower())
-    write(out, "index.html", home_page(listed))
+    tiles.sort(key=lambda x: x[1].lower())
+    write(out, "index.html", home_page(listed, tiles))
+    write(out, "all/index.html", all_page(listed))
+    write(out, "my-list/index.html", my_list_page())
+    write(out, "assets/stocks.json", stocks_json(index, market, today))
     write(out, "how-it-works/index.html", how_page())
     write(out, "terms/index.html", terms_page())
     write(out, "privacy/index.html", privacy_page())

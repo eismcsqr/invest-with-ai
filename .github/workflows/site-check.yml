@@ -30,7 +30,7 @@ jobs:
           URL="${URL%/}"
           fail=0
           home=$(curl -fsS --max-time 20 --retry 3 --retry-delay 10 "$URL/") || { echo "::error::Home page did not answer"; exit 1; }
-          echo "$home" | grep -q "Find a stock to understand" || { echo "::error::Home page answered without its heading"; fail=1; }
+          echo "$home" | grep -q "Understand any S&amp;P 500 stock" || { echo "::error::Home page answered without its heading"; fail=1; }
           page=$(curl -fsS --max-time 20 --retry 3 --retry-delay 10 "$URL/stock/AAPL/") || { echo "::error::Stock page did not answer"; exit 1; }
           echo "$page" | grep -q "Company vs. peers" || { echo "::error::Stock page answered without the company card"; fail=1; }
           updated=$(echo "$page" | grep -Eo 'data-updated="[0-9-]{10}"' | head -1 | cut -d'"' -f2)

@@ -41,7 +41,8 @@ MARKET_DATES = ROOT / "data" / "upcoming" / "market_dates.csv"
 SP500 = ROOT / "config" / "sp500.csv"
 ASSETS = ROOT / "site" / "assets"
 LAUNCH = dt.date(2026, 12, 4)       # "Last updated" on Terms
-PRIVACY_UPDATED = dt.date(2026, 12, 8)   # My list added
+PRIVACY_UPDATED = dt.date(2026, 12, 8)   # price tiles on the home page
+MY_LIST = False   # held back until a legal read (fast follow); the page and its text stay ready
 LATE_DAYS = 9                       # the page says the update is late after this
 
 E = html.escape
@@ -162,6 +163,8 @@ def page(title: str, body: str, depth: int, desc: str = "", root: str | None = N
                '<input id="hq" name="q" type="search" autocomplete="off" spellcheck="false" '
                'placeholder="Search a company or ticker" aria-controls="hq-list" aria-expanded="false">'
                '<ul class="suggest" id="hq-list" role="listbox" hidden></ul></form>') if search else ""
+    mylist = (f'<a class="mylist-link" href="{up}my-list/">My list<span class="count" data-list-count hidden></span></a>'
+              if MY_LIST else "")
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -181,7 +184,7 @@ def page(title: str, body: str, depth: int, desc: str = "", root: str | None = N
 <header class="site-h"><div class="wrap">
 <a class="brand" href="{up or './'}">{LOGO}Invest with AI</a>
 {hsearch}
-<nav aria-label="Site"><a class="mylist-link" href="{up}my-list/">My list<span class="count" data-list-count hidden></span></a><a class="wide-only" href="{up}how-it-works/">How it works</a><a class="wide-only" href="{up}sources/">Data sources</a></nav>
+<nav aria-label="Site">{mylist}<a class="wide-only" href="{up}how-it-works/">How it works</a><a class="wide-only" href="{up}sources/">Data sources</a></nav>
 </div></header>
 <main id="main" class="wrap">
 {body}
@@ -480,11 +483,13 @@ def stock_page(v: dict, sp_name: str, updated: str, coming: str, macro: dict) ->
     t = v["ticker"]
     title = f"{sp_name} ({t}): what can move it · Invest with AI"
     price = card_html(dict(v, name=sp_name))
+    add = (f'<button class="btn" type="button" data-add="{E(t)}" data-name="{E(sp_name)}" hidden>Add to my list</button>'
+           if MY_LIST else "")
     top = f"""<div class="who"><h1>{E(sp_name)}<small>{E(t)}</small></h1>
 <p class="small">{E(group or "Industry not classified")} · S&amp;P 500</p>
 <p class="lead">{E(v["answer"]["line"])}</p>
 <p class="late" data-updated="{E(updated)}" hidden>Last updated {E(nice_date(updated))}. This week's update is late.</p>
-<button class="btn" type="button" data-add="{E(t)}" data-name="{E(sp_name)}" hidden>Add to my list</button></div>"""
+{add}</div>"""
     body = f"""<p class="crumbs"><a href="../../">Home</a> / {E(t)}</p>
 <div class="stock-top{' no-price' if not price else ''}">{top}{price}</div>
 <!-- Reserved for a possible overall stock score (future release). Build nothing here. -->
@@ -526,11 +531,14 @@ def home_page(stocks: list[tuple[str, str, str]], tiles: list[tuple]) -> str:
 <input id="q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search a company or ticker: Apple or AAPL" aria-controls="q-list" aria-expanded="false">
 <ul class="suggest" id="q-list" role="listbox" hidden></ul></form></section>
 {popular}
-<p><a class="more-link" href="all/">Browse all {n} companies ›</a></p>
+<p><a class="more-link" href="all/">Browse all {n} companies ›</a></p>{SHARE if MY_LIST else ""}"""
+    return page("Invest with AI: understand any S&P 500 stock", body, 0, search=False)
+
+
+SHARE = """
 <section class="card share" aria-labelledby="h-share"><h2 id="h-share">Check what your stocks share</h2>
 <p class="small">Add the stocks you own or follow. See which things move several at once, and the dates that test them.</p>
 <a class="btn" href="my-list/">Open My list</a></section>"""
-    return page("Invest with AI: understand any S&P 500 stock", body, 0, search=False)
 
 
 def all_page(stocks: list[tuple[str, str, str]]) -> str:
@@ -592,12 +600,15 @@ def how_page() -> str:
 <p>Conditions for the company's broad industry group (one of 12) compared with that group's own history: demand, capacity use and how well it passes on higher costs. Competition, regulation and technology aren't scored yet.</p>
 <h2>Price and dates</h2>
 <p>The price chart is TradingView's, with delayed quotes, and sits beside the readings, not inside them. Coming up lists the next results date we expect from past filing dates, and the next Fed decision, inflation report and jobs report, and says which driver each one tests.</p>
-<h2>My list</h2>
-<p>Add up to 10 stocks to see which economy drivers they share and which dates test several of them at once. It counts shared drivers only. It doesn't weigh, rank or suggest anything. The list is kept in your browser and in the page address, and isn't sent to us.</p>
-<h2>How often</h2>
+{HOW_MY_LIST if MY_LIST else ""}<h2>How often</h2>
 <p>Updated every Saturday from SEC filings and official economic data. No screen states a past return figure.</p>
 </div>"""
     return page("How it works · Invest with AI", body, 1)
+
+
+HOW_MY_LIST = """<h2>My list</h2>
+<p>Add up to 10 stocks to see which economy drivers they share and which dates test several of them at once. It counts shared drivers only. It doesn't weigh, rank or suggest anything. The list is kept in your browser and in the page address, and isn't sent to us.</p>
+"""
 
 
 def terms_page() -> str:
@@ -626,7 +637,7 @@ def privacy_page() -> str:
         ("Hosting", "The site is hosted on Cloudflare Pages. Cloudflare keeps short-lived server logs, including IP addresses, to run and protect the site, under its own privacy policy."),
         ("Price charts and fonts", "The home page and each stock page load prices and charts from TradingView, and every page loads fonts from Google Fonts. Your browser contacts those companies directly, so they receive your IP address and may set cookies, under their own privacy policies."),
         ("Searches", "Searching for a stock happens in your browser. Nothing you type is sent to us."),
-        ("My list", "The stocks you add to My list are kept in your browser's local storage and in the page address after the # sign, which browsers don't send to websites. They aren't sent to us. Removing them, or clearing this site's data in your browser, deletes them."),
+        *([("My list", "The stocks you add to My list are kept in your browser's local storage and in the page address after the # sign, which browsers don't send to websites. They aren't sent to us. Removing them, or clearing this site's data in your browser, deletes them.")] if MY_LIST else []),
         ("What we don't do", "No advertising trackers, no selling or sharing personal information for advertising, no profiles of individual visitors."),
         ("Children", "The site isn't meant for children under 13, and we don't knowingly collect their information."),
         ("Your choices", "We hold no personal information tied to you, so there is nothing to look up, download or delete."),
@@ -774,7 +785,8 @@ def main() -> int:
     tiles.sort(key=lambda x: x[1].lower())
     write(out, "index.html", home_page(listed, tiles))
     write(out, "all/index.html", all_page(listed))
-    write(out, "my-list/index.html", my_list_page())
+    if MY_LIST:
+        write(out, "my-list/index.html", my_list_page())
     write(out, "assets/stocks.json", stocks_json(index, market, today))
     write(out, "how-it-works/index.html", how_page())
     write(out, "terms/index.html", terms_page())

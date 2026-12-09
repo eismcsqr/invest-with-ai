@@ -47,7 +47,8 @@ jobs:
           grep -q "What can move this stock" "$RUNNER_TEMP/dist/stock/AAPL/index.html"
           grep -q "Understand any S&amp;P 500 stock" "$RUNNER_TEMP/dist/index.html"
           grep -q "companies, A to Z" "$RUNNER_TEMP/dist/all/index.html"
-          test -f "$RUNNER_TEMP/dist/my-list/index.html"
+          test ! -e "$RUNNER_TEMP/dist/my-list"
+          if grep -rq -e "my-list/" -e "data-add=" -e "Add to my list" "$RUNNER_TEMP/dist" --include=*.html; then echo "::error::My list is held back but shows on a page"; exit 1; fi
           python -c "import json,sys; d=json.load(open(sys.argv[1])); assert d['stocks']['AAPL']['n']" "$RUNNER_TEMP/dist/assets/stocks.json"
 
       - name: Score-test harness on sample data

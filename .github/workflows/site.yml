@@ -135,7 +135,7 @@ jobs:
         run: |
           [ -n "$URL" ] || { echo "No deploy address found in the log."; exit 0; }
           for i in 1 2 3 4 5 6; do
-            if curl -fsS "$URL/" | grep -q "Find a stock to understand" && \
+            if curl -fsS "$URL/" | grep -q "Understand any S&amp;P 500 stock" && \
                curl -fsS "$URL/stock/AAPL/" | grep -q "Company vs. peers"; then
               echo "Site is up at $URL"; exit 0
             fi

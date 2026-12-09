@@ -4,7 +4,7 @@ Built 2026-12-02 for the Basic launch task "Price chart". Decided Dec 2: prices 
 
 ## What a stock page shows
 
-A **Price** card under the economy, industry and company cards. It holds TradingView's Symbol Overview widget for the stock: the last price (TradingView's delayed quote), the change over the range shown, an area chart opening on one year, and range buttons for 1 day, 1 month, 3 months, 1 year, 5 years and all. Under the chart is TradingView's attribution line, "NVIDIA stock price by TradingView", linking to the stock's page on TradingView. A small line says quotes are delayed and that the card sits beside the readings, not inside them.
+A **Price** card beside the company name, at the top of each stock page. It holds TradingView's Symbol Overview widget for the stock: the last price (TradingView's delayed quote), the change over the range shown, an area chart opening on one year, and range buttons for 1 day, 1 month, 3 months, 1 year, 5 years and all. Under the chart is TradingView's attribution line, "NVIDIA stock price by TradingView", linking to the stock's page on TradingView. A small line says quotes are delayed and that the card sits beside the readings, not inside them.
 
 Nothing here downloads or stores prices. The widget runs in the visitor's browser, inside TradingView's own frame.
 

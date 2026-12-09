@@ -19,6 +19,10 @@
   'use strict';
 
   var EMBED = 'https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js';
+  // Home page tiles: TradingView's Mini Symbol Overview (price, today's
+  // change and a one-month line). The tile's own link covers it, so a tap
+  // opens our stock page; the attribution sits under the tiles.
+  var MINI = 'https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js';
 
   // Design tokens (Visual Design, style guide), as rgba for the widget.
   var PALETTE = {
@@ -69,9 +73,29 @@
     };
   }
 
+  function miniSettings(symbol, t) {
+    var p = PALETTE[t];
+    return {
+      symbol: symbol,
+      width: '100%',
+      height: '100%',
+      locale: 'en',
+      dateRange: '1M',
+      colorTheme: t,
+      isTransparent: true,
+      autosize: true,
+      chartOnly: false,
+      noTimeScale: true,
+      trendLineColor: 'rgba(' + p.line + ', 1)',
+      underLineColor: 'rgba(' + p.line + ', 0.12)',
+      underLineBottomColor: 'rgba(' + p.line + ', 0)'
+    };
+  }
+
   function render(box) {
     var symbol = box.getAttribute('data-symbol');
     if (!symbol) return;
+    var mini = box.classList.contains('mini-chart');
     var name = box.getAttribute('data-name') || symbol.split(':')[1];
     var t = theme();
     if (box.getAttribute('data-rendered') === t) return;
@@ -85,17 +109,17 @@
     var s = document.createElement('script');
     s.type = 'text/javascript';
     s.async = true;
-    s.src = EMBED;
-    s.text = JSON.stringify(settings(symbol, name, t));
+    s.src = mini ? MINI : EMBED;
+    s.text = JSON.stringify(mini ? miniSettings(symbol, t) : settings(symbol, name, t));
     box.insertBefore(s, slot.nextSibling);
     box.setAttribute('data-rendered', t);
   }
 
   function renderAll() {
-    Array.prototype.forEach.call(document.querySelectorAll('.price-chart[data-symbol]'), render);
+    Array.prototype.forEach.call(document.querySelectorAll('.price-chart[data-symbol], .mini-chart[data-symbol]'), render);
   }
 
-  window.PriceChart = { settings: settings, render: render, renderAll: renderAll };
+  window.PriceChart = { settings: settings, miniSettings: miniSettings, render: render, renderAll: renderAll };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderAll);
   else renderAll();

@@ -1,6 +1,6 @@
 # Upcoming dates check report
 
-Run: 2026-12-09. Written by scripts/upcoming_dates.py in 815s (5,289 SEC requests).
+Run: 2026-12-09. Written by scripts/upcoming_dates.py in 748s (5,289 SEC requests).
 
 ## Checks
 

@@ -32,6 +32,7 @@ on:
       - scripts/site_scores.py
       - scripts/stock_view.py
       - scripts/price_chart.py
+      - scripts/site_copy.py
       - scripts/company_measures.py
       - scripts/edgar_fundamentals.py
       - config/sp500.csv

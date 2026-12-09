@@ -15,12 +15,12 @@ Run: 2026-12-09. Source: Sharadar (direct API, bulk download of each table).
 
 ## Tables
 
-- **Tickers:** 17,931 companies with fundamentals, 49 French industry groups (famaindustry). Rows by table: stocks 21,091, fundamentals 17,931, holdings_investor 13,363, insiders 12,304, funds 10,168.
+- **Tickers:** 17,931 companies with fundamentals, 49 French industry groups (famaindustry). Rows by table: stocks 21,091, fundamentals 17,931, holdings_investor 13,363, insiders 12,306, funds 10,168.
 - **Fundamentals:** 17,117 companies with as-first-reported quarterly rows (687,891 rows). Rows by dimension: ARQ 687,891, ART 694,698, ARY 187,332, MRQ 725,543, MRT 745,167, MRY 204,196.
 - **Filing lag:** median 44 days from period end to filing, 90th percentile 89.
 - **Daily prices:** 45,744,051 rows, 21,091 tickers, 1997-12-31 to 2026-12-08. Rows by decade: 1990s 4,058,594, 2000s 16,399,564, 2010s 13,921,316, 2020s 11,364,577.
 - **8-K events:** 2,555,419 rows, 1993-11-08 to 2026-12-08. Most common codes: 91 (1,114,704), 81 (837,473), 34 (541,104), 22 (380,798), 71 (294,786), 52 (238,016). Code meanings are on Sharadar's events page.
-- **Corporate actions:** 726,254 rows, 1997-12-31 to 2026-12-10. By type: dividend 565,008, listed 22,867, delisted 18,512, split 13,307, tickerchangeto 13,300, tickerchangefrom 13,300, initiated 8,414, acquisitionof 8,155.
+- **Corporate actions:** 726,265 rows, 1997-12-31 to 2026-12-10. By type: dividend 565,019, listed 22,867, delisted 18,512, split 13,307, tickerchangeto 13,300, tickerchangefrom 13,300, initiated 8,414, acquisitionof 8,155.
 
 ## Fields named in the company factors doc
 
@@ -36,7 +36,7 @@ Run: 2026-12-09. Source: Sharadar (direct API, bulk download of each table).
 
 ## Owner-signal tables (optional)
 
-- insiders: downloaded as 'insiders' (whole table), 249 MB in 2s
+- insiders: downloaded as 'insiders' (whole table), 249 MB in 1s
 - holdings: downloaded as 'holdings' (whole table), 717 MB in 4s
 
 ## Not committed

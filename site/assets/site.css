@@ -2,37 +2,37 @@
    (Visual Design, style guide). price-chart.css loads after this and uses
    the same tokens. */
 :root {
-  --bg:#F3F6F7; --surface:#FFFFFF; --sunk:#E9EEF0;
-  --ink:#13232B; --ink-2:#46575F; --ink-3:#5E6E76;
-  --line:#D5DDE1; --line-strong:#7C8D95;
+  --bg:#FBF8F3; --surface:#FFFFFF; --sunk:#F4EFE7;
+  --ink:#22292D; --ink-2:#4D575C; --ink-3:#656E72;
+  --line:#E8E1D6; --line-strong:#948A7D;
   --accent:#C99A2E; --accent-edge:#6E5210;
   --pos:#2E55C4; --pos-bg:#E6ECFB;
-  --neu:#5E6E76; --neu-bg:#EBEFF1;
+  --neu:#5F686C; --neu-bg:#F0ECE6;
   --neg:#AD4E16; --neg-bg:#FBEDE3;
-  --sh-1:0 1px 2px rgba(19,35,43,.06), 0 1px 1px rgba(19,35,43,.04);
+  --sh-1:0 1px 2px rgba(70,50,25,.04), 0 6px 18px rgba(70,50,25,.05);
   --f-display:"Instrument Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-body:"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --f-data:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg:#0C1417; --surface:#131D21; --sunk:#1A262B;
-  --ink:#E4EBED; --ink-2:#A7B5BB; --ink-3:#8C9BA2;
-  --line:#2A3A41; --line-strong:#5E727A;
+  --bg:#151311; --surface:#1E1B18; --sunk:#27231F;
+  --ink:#EDE8E1; --ink-2:#BDB5AA; --ink-3:#9C948A;
+  --line:#36312B; --line-strong:#776E63;
   --accent:#DDB352; --accent-edge:#DDB352;
   --pos:#8AA6F0; --pos-bg:#1B2747;
-  --neu:#A7B5BB; --neu-bg:#222F35;
+  --neu:#BDB5AA; --neu-bg:#2C2823;
   --neg:#EE9A66; --neg-bg:#3A2418;
   --sh-1:0 1px 2px rgba(0,0,0,.4);
   color-scheme: dark;
 } }
 :root[data-theme="dark"] {
-  --bg:#0C1417; --surface:#131D21; --sunk:#1A262B;
-  --ink:#E4EBED; --ink-2:#A7B5BB; --ink-3:#8C9BA2;
-  --line:#2A3A41; --line-strong:#5E727A;
+  --bg:#151311; --surface:#1E1B18; --sunk:#27231F;
+  --ink:#EDE8E1; --ink-2:#BDB5AA; --ink-3:#9C948A;
+  --line:#36312B; --line-strong:#776E63;
   --accent:#DDB352; --accent-edge:#DDB352;
   --pos:#8AA6F0; --pos-bg:#1B2747;
-  --neu:#A7B5BB; --neu-bg:#222F35;
+  --neu:#BDB5AA; --neu-bg:#2C2823;
   --neg:#EE9A66; --neg-bg:#3A2418;
   --sh-1:0 1px 2px rgba(0,0,0,.4);
   color-scheme: dark;
@@ -195,7 +195,6 @@ details .more ul { margin:0; padding-left:18px; }
 .stock-top.no-price { grid-template-columns:1fr; }
 .stock-top .who { gap:8px; }
 .stock-top .lead { font:500 19px/27px var(--f-display); margin-top:4px; }
-.stock-top .price-card .price-chart .tradingview-widget-container__widget { height:300px; }
 .stock-body { display:grid; grid-template-columns:minmax(0, 1.7fr) minmax(0, 1fr); gap:16px; align-items:start; }
 .part { display:flex; flex-direction:column; gap:8px; border-top:1px solid var(--line); padding-top:16px; }
 .part-h { display:flex; justify-content:space-between; align-items:center; gap:8px; }
@@ -270,7 +269,57 @@ details.ev[open] > summary .ev-tests::after { content:""; }
   .site-h nav { gap:12px; }
   .wide-only { display:none; }
   .hsearch { order:3; flex-basis:100%; max-width:none; }
-  .stock-top .price-card .price-chart .tradingview-widget-container__widget { height:260px; }
   .tile { padding:12px; }
   .mini-chart { height:84px; }
+}
+
+
+/* Warmer look (Dec 9): softer cards, roomier type, sentence-case headings,
+   plain dates, and a short summary of what's moving the stock. Same meaning
+   for color: cobalt helping, rust holding back, warm gray no clear pull. */
+body { font-size:16px; line-height:26px; }
+main.wrap { padding-top:40px; gap:32px; }
+h1 { font-size:34px; line-height:42px; letter-spacing:-.015em; }
+.site-h { background:var(--bg); }
+.site-f { background:var(--sunk); border-top-color:var(--line); }
+.card { border-radius:20px; padding:28px; border-color:var(--line); }
+.tile { border-radius:18px; padding:16px; gap:10px; }
+.tile > a::after { border-radius:18px; }
+.tile:hover { border-color:var(--line-strong); transform:translateY(-1px); transition:transform .15s ease, border-color .15s ease; }
+.search input, .hsearch input { border-radius:14px; border-color:var(--line-strong); }
+.search input { box-shadow:var(--sh-1); }
+.suggest { border-radius:14px; }
+.btn { border-radius:999px; }
+.src { border-radius:999px; padding:2px 8px; }
+.hero { gap:16px; }
+.hero h1 { font-size:40px; line-height:48px; }
+.hero .intro { font-size:18px; line-height:28px; color:var(--ink-2); max-width:620px; }
+.who h1 small { font:500 18px/26px var(--f-body); letter-spacing:.02em; }
+.stock-top .lead { font:500 20px/30px var(--f-display); color:var(--ink); }
+.part { border-top-color:var(--line); padding-top:20px; gap:10px; }
+.part-h h3 { font:600 17px/24px var(--f-display); letter-spacing:0; text-transform:none; color:var(--ink); }
+.drvs { gap:14px; }
+.drv { padding-left:14px; border-left:3px solid var(--line); border-radius:2px; }
+.drv.pos { border-left-color:var(--pos); }
+.drv.neg { border-left-color:var(--neg); }
+.drv.none { border-left-color:transparent; padding-left:0; }
+.drv p { font-size:15px; line-height:24px; }
+.summary { background:var(--sunk); border-radius:14px; padding:14px 16px; display:flex; flex-direction:column; gap:4px; }
+.summary p:first-child { font-size:16px; line-height:25px; color:var(--ink); }
+.full-body { border-radius:14px; }
+details.full > summary { color:var(--ink); }
+.ev-date, .events li span:first-child { font-family:var(--f-body); font-weight:500; }
+.stock-list li a span:last-child { font-family:var(--f-body); letter-spacing:.02em; }
+.suggest .tk, .pick .tk { font-family:var(--f-body); letter-spacing:.02em; }
+.pill { font-size:13px; padding:3px 10px; }
+.note { border-radius:0 12px 12px 0; }
+.prose { gap:18px; }
+.prose p, .prose li { line-height:27px; }
+.mini-chart { height:108px; border-radius:12px; }
+@media (max-width:700px) {
+  h1 { font-size:28px; line-height:36px; }
+  .hero h1 { font-size:30px; line-height:38px; }
+  .hero .intro { font-size:17px; line-height:26px; }
+  .card { padding:20px; border-radius:18px; }
+  .mini-chart { height:92px; }
 }

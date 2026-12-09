@@ -1,0 +1,432 @@
+{
+  "_about": "Every word a visitor reads on the site. Edit the words, keep the {curly} parts (the site fills them in). The Claude Doc 'Invest with AI: site wording' mirrors this file section by section.",
+  "every_page": {
+    "Site name": "Invest with AI",
+    "Skip link": "Skip to content",
+    "Search label": "Look up a company or ticker",
+    "Search placeholder": "Look up a company or ticker",
+    "Nav: how it works": "How it works",
+    "Nav: data sources": "Data sources",
+    "Footer note": "Invest with AI is here to help you learn. Nothing on this site is investment, financial, tax or legal advice, or a recommendation to buy, sell or hold any security. Our readings come from public data and our own models, which can be wrong, late or incomplete. Past results don't predict future returns. Please do your own research, and think about talking to a licensed adviser before you invest.",
+    "Footer: terms": "Terms of use",
+    "Footer: privacy": "Privacy",
+    "Footer: data sources": "Data sources",
+    "Footer: how it works": "How it works",
+    "Site description": "Invest with AI helps you see how the economy, an industry and a company's own results connect to a stock, in plain words. It's for learning, not a recommendation to buy or sell anything.",
+    "Search: no match": "No S&P 500 company matches that. Try the ticker, like MSFT.",
+    "Filter: one match": "{n} match",
+    "Filter: many matches": "{n} matches"
+  },
+  "home": {
+    "Page title": "Invest with AI: understand any S&P 500 stock",
+    "Heading": "Understand any S&P 500 stock",
+    "Intro": "Pick a company and we'll walk you through what tends to move it: the economy, its industry, and how it stacks up against similar companies.",
+    "Search placeholder": "Try Apple or AAPL",
+    "Popular heading": "A few well-known companies to start with",
+    "Popular note": "Listed A to Z. We never rank stocks.",
+    "Prices note": "Prices come from TradingView and run a little behind.",
+    "Browse link": "See all {n} companies"
+  },
+  "all": {
+    "Page title": "All companies · Invest with AI",
+    "Breadcrumb": "All companies",
+    "Heading": "All {n} companies, A to Z",
+    "Filter label": "Narrow the list by name or ticker",
+    "Filter placeholder": "Type a name or ticker",
+    "Note": "Listed by name. We never rank them by score."
+  },
+  "stock": {
+    "Page title": "{name} ({ticker}): what can move it · Invest with AI",
+    "Page description": "What can move {name}: the economy, its industry and how it compares with similar companies, with the dates that test each. For learning only.",
+    "Breadcrumb home": "Home",
+    "No industry": "Industry not classified",
+    "Index note": "S&P 500",
+    "Late update": "Last updated {date}. This week's update is running late.",
+    "Price heading": "Price",
+    "Price source": "Market data",
+    "Price link": "{name} stock price",
+    "Price note": "Prices run a little behind. They sit beside our readings and aren't part of them.",
+    "Drivers heading": "What can move this stock",
+    "Summary: both": "Right now, {plus} {plus_verb} working in {name}'s favor, while {minus} {minus_verb} working against it.",
+    "Summary: only helping": "Right now, {plus} {plus_verb} working in {name}'s favor, and nothing we track is clearly working against it.",
+    "Summary: only holding back": "Right now, {minus} {minus_verb} working against {name}, and nothing we track is clearly working in its favor.",
+    "Summary: nothing": "Right now, nothing we track is clearly pushing {name} either way.",
+    "Summary: footnote": "Counts only readings we're at least somewhat sure of.",
+    "Economy heading": "Economy",
+    "Industry heading": "Industry",
+    "Company heading": "Company",
+    "Official data": "Official data",
+    "Filed data": "Filed data",
+    "Read more": "Read more about the {kind}",
+    "Show less": "Show less",
+    "Drivers footnote": "We only show drivers we've tested. For the industry, {n} of {total} factors are scored so far. None of this is a forecast of the share price."
+  },
+  "summary_names": {
+    "rates": "interest rates",
+    "inflation": "inflation",
+    "spending": "consumer spending",
+    "dollar": "the dollar",
+    "Demand cycle": "demand for {group}",
+    "Capacity cycle": "how busy {group} makers are",
+    "Coping with shocks": "how well {group} companies pass on costs",
+    "company": "its standing among similar companies",
+    "Joiner": " and ",
+    "Is": "is",
+    "Are": "are"
+  },
+  "labels": {
+    "Strong tailwind": "Helping a lot",
+    "Tailwind": "Helping",
+    "Neutral": "No clear pull",
+    "Headwind": "Holding it back",
+    "Strong headwind": "Holding it back a lot",
+    "Not scored": "Not scored yet",
+    "Well above peers": "Well above peers",
+    "Above peers": "Above peers",
+    "In line with peers": "In line with peers",
+    "Below peers": "Below peers",
+    "Well below peers": "Well below peers",
+    "Not scored yet": "Not scored yet",
+    "High confidence": "We're fairly sure",
+    "Medium confidence": "We're somewhat sure",
+    "Low confidence": "An early read"
+  },
+  "economy": {
+    "Driver: helping": "{now}, which has tended to help {group_stocks} like {name}.",
+    "Driver: holding back": "{now}, which has tended to weigh on {group_stocks} like {name}.",
+    "Driver: no pull": "{now}. {Group_stocks} like {name} have tended to {gain_or_lag} when {up}.",
+    "Gain": "do better",
+    "Lag": "do worse",
+    "No clear reaction": "{Group_stocks} like {name} haven't reacted clearly to rates, inflation, spending or the dollar.",
+    "Strong tailwind": "The economy has been clearly helpful for {g} stocks lately.",
+    "Tailwind": "The economy has been somewhat helpful for {g} stocks lately.",
+    "Neutral": "The economy hasn't clearly helped or hurt {g} stocks lately.",
+    "Headwind": "The economy has been somewhat difficult for {g} stocks lately.",
+    "Strong headwind": "The economy has been clearly difficult for {g} stocks lately.",
+    "Detail: no reaction": "{group} stocks haven't reacted clearly to rates, inflation, spending or the dollar.",
+    "Detail footnote": "Based on moves over the last 6 months. A recent lean, not a forecast.",
+    "Score line": "{score} · range {low} to {high}",
+    "Group fallback": "stocks in this group",
+    "Group stocks": "{g} stocks",
+    "rates now": "Interest rates are",
+    "inflation now": "Inflation is",
+    "spending now": "Consumer spending is",
+    "dollar now": "The dollar is",
+    "rates up": "rates rise",
+    "inflation up": "inflation runs hot",
+    "spending up": "spending runs strong",
+    "dollar up": "the dollar strengthens",
+    "Reaction: helps": "{factor}: {move}, which has tended to help this group",
+    "Reaction: hurts": "{factor}: {move}, which has tended to weigh on this group",
+    "Reaction: no pull": "{factor}: {move} now; this group has tended to {gain_or_lag} when it {up}",
+    "rates rises": "rises",
+    "inflation rises": "runs hot",
+    "spending rises": "runs strong",
+    "dollar rises": "strengthens"
+  },
+  "industry": {
+    "Strong tailwind": "Conditions for {g} have been clearly helpful lately.",
+    "Tailwind": "Conditions for {g} have been somewhat helpful lately.",
+    "Neutral": "Conditions for {g} are about normal.",
+    "Headwind": "Conditions for {g} have been somewhat difficult lately.",
+    "Strong headwind": "Conditions for {g} have been clearly difficult lately.",
+    "Not scored": "We don't score conditions for {g} yet.",
+    "Demand cycle: up": "Demand across {g} is running strong for this point in the cycle ({period}).",
+    "Demand cycle: normal": "Demand across {g} is about normal for this point in the cycle ({period}).",
+    "Demand cycle: down": "Demand across {g} is running weak for this point in the cycle ({period}).",
+    "Capacity cycle: up": "{G} makers are running close to full capacity ({period}), which has tended to support prices.",
+    "Capacity cycle: normal": "{G} makers are about as busy as usual ({period}).",
+    "Capacity cycle: down": "{G} makers have a lot of spare capacity ({period}), which has tended to weigh on prices.",
+    "Coping with shocks: up": "{G} companies are passing higher costs on to customers better than usual ({period}).",
+    "Coping with shocks: normal": "{G} companies are passing on costs about as usual ({period}).",
+    "Coping with shocks: down": "{G} companies are passing higher costs on less well than usual ({period}).",
+    "Demand cycle: tie": "{name}'s own sales were {growth} over the last 12 months, {vs_peers}.",
+    "Coping with shocks: tie": "{name}'s operating margin has been {steadiness} than most similar companies' over the last 3 years, a sign of how well it handles cost swings.",
+    "Capacity cycle: tie": "",
+    "Matters: high": "This matters a lot for {g}.",
+    "Matters: some": "This matters somewhat for {g}.",
+    "Matters: low": "This matters a little for {g}.",
+    "Detail: read for": "This reading is for {g}.",
+    "Detail footnote": "{n} of {total} industry factors are scored so far.",
+    "Detail: not scored yet": "Not scored yet: {missing}."
+  },
+  "company": {
+    "Driver name": "Results vs. similar companies",
+    "Card title": "Company vs. peers",
+    "Peers line": "Compared with {n} companies in {industry}, sized by revenue · updated {date}",
+    "More summary": "More on the company score",
+    "What this is": "What this is:",
+    "What this is text": "how {name} compares with other companies in {industry} on growth, profitability and what it does with spare cash, from its SEC filings.",
+    "What it isn't": "What it isn't:",
+    "What it isn't text": "a forecast of the share price or of returns, a rating, or a suggestion to buy or sell.",
+    "What stands out": "What stands out",
+    "Nothing stands out": "Nothing stands out: {name} is close to similar companies in {industry} on each thing we score.",
+    "How sure": "How sure are we:",
+    "How sure text": "{level}. {reason} It compares {name} with similar companies; it isn't a price forecast.",
+    "Headline: well above": "Near the top of similar companies in {industry} on {factors}.",
+    "Headline: above": "Ahead of most similar companies in {industry} on {factors}.",
+    "Headline: below": "Behind most similar companies in {industry} on {factors}.",
+    "Headline: well below": "Near the bottom of similar companies in {industry} on {factors}.",
+    "Headline: in line, mixed": "About average for similar companies in {industry}. Its strengths and weaknesses roughly balance.",
+    "Headline: in line": "About average for similar companies in {industry} overall.",
+    "Headline: fallback": "{label} overall, compared with similar companies in {industry}.",
+    "Word: growth": "growth",
+    "Word: profitability": "profitability",
+    "Word: capital": "cash use",
+    "Growth: above": "Growing faster than most similar companies in {industry}.",
+    "Growth: in line": "Growing at about the pace of similar companies in {industry}.",
+    "Growth: below": "Growing more slowly than most similar companies in {industry}.",
+    "Profitability: above": "Keeps more of each sale as profit than most similar companies in {industry}.",
+    "Profitability: in line": "Keeps about as much of each sale as profit as similar companies in {industry}.",
+    "Profitability: below": "Keeps less of each sale as profit than most similar companies in {industry}.",
+    "Capital: above": "Generates more cash than most similar companies in {industry}, and returns some of it to shareholders.",
+    "Capital: in line": "Returns about as much cash as similar companies in {industry}.",
+    "Capital: below": "Returns less cash than most similar companies in {industry}, or its share count is growing.",
+    "Growth fact": "Its sales were {growth} over the last 12 months.",
+    "Profitability fact": "It keeps {margin} cents of each dollar of sales as operating profit.",
+    "Capital fact": "Its share count is {shares} from a year ago.",
+    "Sales up": "up {pct}%",
+    "Sales down": "down {pct}%",
+    "Sales flat": "about flat",
+    "Shares up": "up {pct}%",
+    "Shares down": "down {pct}%",
+    "Shares flat": "about flat",
+    "Vs peers: faster": "faster than most similar companies",
+    "Vs peers: about": "about the pace of similar companies",
+    "Vs peers: slower": "slower than most similar companies",
+    "Steadier": "steadier",
+    "About as steady": "about as steady",
+    "Less steady": "less steady",
+    "Tip: growth": "How fast sales are growing, and whether that is speeding up.",
+    "Tip: profitability": "How much of each sale it keeps as profit, and how steady that has been.",
+    "Tip: capital": "What it does with spare cash: dividends, buying back shares, or issuing new ones.",
+    "High reason short": "All three checks pass",
+    "High reason": "All three of our checks pass: the filings are complete and recent, there are enough similar companies to compare with, and this kind of comparison has been consistent in past data for this industry.",
+    "Medium reason short": "Two of three checks pass",
+    "Medium reason": "Two of our three checks pass. Treat it as a guide, not a settled result.",
+    "Low reason short": "One check or none passes",
+    "Low reason": "One check passes, or none. Treat it as a first look.",
+    "First look": "Treat it as a first look.",
+    "Left out": "Not in the Basic score yet: Balance sheet, Earnings surprise, Owner signals.",
+    "Left out tip": "Balance sheet is being rebuilt from SEC filings. Earnings surprise needs price data, which Basic doesn't use yet. Owner signals are under review. None of them counts toward the reading above.",
+    "Range line": "The range shows where the score lands if each factor uses its weakest or strongest measure. A wide range means the measures disagree.",
+    "Always": "This compares {name} with similar companies in {industry}. It doesn't predict the share price or future returns.",
+    "Disclaimer": "For learning only. This compares {name} with similar companies; it isn't a forecast or a recommendation to buy or sell.",
+    "Stale": "Based on filings up to {date}. Newer results aren't in yet.",
+    "Unscored: not filed": "{name} hasn't filed the numbers this factor needs in the last {days} days.",
+    "Unscored: not enough": "{name}'s recent filings don't give us enough to compare this factor with similar companies yet.",
+    "Few peers headline": "Not compared yet.",
+    "Few peers line": "Too few companies in {industry} file comparable numbers for a fair comparison.",
+    "No filings headline": "No company reading for {name}.",
+    "No filings line": "It doesn't file the reports we compare with, so we can't place it against similar companies.",
+    "Few factors headline": "Not enough to compare yet.",
+    "Few factors line": "We could score {have} of 3 factors for {name}, so we don't give an overall reading. Scored factors are below.",
+    "Source tip": "SEC filings",
+    "Source tip dated": "SEC filings · {date}"
+  },
+  "answer": {
+    "Favorable": "On balance, things look favorable",
+    "Unfavorable": "On balance, things look tougher",
+    "Mixed": "It's a mixed picture",
+    "Neutral": "Nothing is pulling strongly either way",
+    "Line": "{lean}: it's {who}, with {cond}.",
+    "Line: not enough": "We can't call this one yet: it's {who}, with {cond}.",
+    "Well above peers": "well ahead of similar companies",
+    "Above peers": "ahead of similar companies",
+    "In line with peers": "in line with similar companies",
+    "Below peers": "behind similar companies",
+    "Well below peers": "well behind similar companies",
+    "Not compared": "not compared with similar companies yet",
+    "Too little data": "too little reliable data to compare with similar companies",
+    "Too uncertain": "economy and industry conditions too uncertain to call",
+    "economy": "the economy",
+    "industry": "its industry",
+    "helping": "helping",
+    "strongly helping": "helping a lot",
+    "holding": "holding it back",
+    "strongly holding": "holding it back a lot",
+    "steady": "steady",
+    "One": "{part} {state}",
+    "Same way": "{a} and {b} both {state}",
+    "Both steady": "steady economy and industry conditions",
+    "And": "{a} {sa} and {b} {sb}",
+    "But": "{a} {sa} but {b} {sb}"
+  },
+  "coming_up": {
+    "Heading": "Coming up",
+    "Intro": "Each date tests one of the drivers above. Tap one to see why it matters.",
+    "Results expected": "Results expected",
+    "Results tests": "Tests results vs. similar companies",
+    "Results why": "{name}'s results update the growth, profitability and cash numbers we compare with similar companies. The date is our estimate from past filing dates, not one {name} has announced.",
+    "Tests": "Tests {what}",
+    "Helping now": "helping now",
+    "Weighing now": "weighing now",
+    "No pull now": "no clear pull now",
+    "Tended to": "{Group_stocks} have tended to {gain_or_lag} when {up}.",
+    "No reaction": "{Group_stocks} haven't reacted clearly to {driver} in the past.",
+    "Fed decision why": "The Fed sets short-term interest rates, so a surprise here can move rates.",
+    "CPI release why": "The CPI report measures inflation, which feeds where rates head next.",
+    "Jobs report why": "The jobs report shows hiring and pay, which feed consumer spending and where rates head next.",
+    "Estimate note": "An expected results date is our estimate from past filing dates, not a date the company has announced.",
+    "Source tip": "SEC filings, Federal Reserve and BLS calendars"
+  },
+  "how": {
+    "Page title": "How it works · Invest with AI",
+    "Heading": "How it works",
+    "What can move a stock heading": "What can move a stock",
+    "What can move a stock": "Each stock page opens with the few things most tied to that stock: the economy, its industry, and the company's own results compared with similar companies. Each one says which way it leans right now and how sure we are, and opens up to the full reading. We never add them into one number. The short summary at the top sums them up in words, using only readings we're at least somewhat sure of.",
+    "Company heading": "Company vs. peers",
+    "Company: what it is": "<strong>What it is:</strong> how a company compares with others in its detailed industry group on three things: growth, profitability and capital use (what it does with spare cash). The score runs from −3 to +3, and the peer word says where it sits, from Well below peers to Well above peers.",
+    "Company: what it isn't": "<strong>What it isn't:</strong> a forecast of the share price or of returns, a rating, or a suggestion to buy or sell.",
+    "Company: peers": "<strong>Peers:</strong> every US-listed company in the same detailed group that files with the SEC, sized by revenue; the smallest fifth by revenue isn't used as a peer. The site shows S&amp;P 500 companies only.",
+    "Company: range": "<strong>The range:</strong> where the score lands if each factor uses its weakest or strongest measure. A wide range means the measures disagree.",
+    "Company: confidence": "<strong>How sure we are:</strong> how much to lean on a reading, from three checks: complete and recent filings, enough similar companies, and how well this kind of comparison has held up in past data for the industry.",
+    "Company: left out": "<strong>Not in the Basic score yet:</strong> balance sheet, earnings surprise and owner signals.",
+    "Economy heading": "Economy",
+    "Economy": "How the company's group of stocks has tended to react to interest rates, inflation, consumer spending and the US dollar, combined with which way each has moved over the last 6 months. A recent lean, not a forecast.",
+    "Industry heading": "Industry",
+    "Industry": "Conditions for the company's broad industry group (one of 12) compared with that group's own history: demand, capacity use and how well it passes on higher costs. Where the company's own filings speak to the same thing, like its sales growth next to industry demand, we show that too. Competition, regulation and technology aren't scored yet.",
+    "Price heading": "Price and dates",
+    "Price": "The price chart is TradingView's, with prices that run a little behind, and it sits beside the readings, not inside them. Coming up lists the next results date we expect from past filing dates, and the next Fed decision, inflation report and jobs report, and says which driver each one tests.",
+    "How often heading": "How often",
+    "How often": "Updated every Saturday from SEC filings and official economic data. No screen states a past return figure."
+  },
+  "sources": {
+    "Page title": "Data sources · Invest with AI",
+    "Heading": "Data sources",
+    "Column: source": "Source",
+    "Column: use": "What we use it for",
+    "Column: credit": "Credit",
+    "Not endorsed": "These providers don't endorse Invest with AI. Their data may be delayed, revised or wrong, and how we use it is our own.",
+    "Trademark": "S&amp;P 500 is a trademark of S&amp;P Dow Jones Indices LLC. Invest with AI isn't affiliated with or endorsed by S&amp;P Dow Jones Indices.",
+    "Rows": [
+      {
+        "Source": "SEC EDGAR",
+        "Use": "Company financials, filing dates and industry codes; the company list",
+        "Credit": "Company filings from the U.S. Securities and Exchange Commission's EDGAR system."
+      },
+      {
+        "Source": "FRED",
+        "Use": "Interest rates, inflation, retail sales, the dollar",
+        "Credit": "Source: FRED, Federal Reserve Bank of St. Louis."
+      },
+      {
+        "Source": "Kenneth R. French Data Library",
+        "Use": "Industry groups and industry returns for the economy readings",
+        "Credit": "Industry definitions and returns from the Kenneth R. French Data Library, Dartmouth."
+      },
+      {
+        "Source": "BEA, Census Bureau, BLS, Federal Reserve (G.17)",
+        "Use": "Industry demand, factory orders, producer prices, capacity use; release calendars",
+        "Credit": "U.S. government data from the Bureau of Economic Analysis, Census Bureau, Bureau of Labor Statistics and Federal Reserve Board."
+      },
+      {
+        "Source": "Wikipedia",
+        "Use": "Which companies are in the S&P 500",
+        "Credit": "List of S&P 500 companies, Wikipedia, used under CC BY-SA 4.0."
+      },
+      {
+        "Source": "TradingView",
+        "Use": "The price charts on the home page and each stock page",
+        "Credit": "Price charts by TradingView, with prices that run a little behind."
+      }
+    ]
+  },
+  "terms": {
+    "Page title": "Terms of use · Invest with AI",
+    "Heading": "Terms of use",
+    "Last updated": "Last updated {date}",
+    "Sections": [
+      {
+        "Heading": "Who we are",
+        "Text": "Invest with AI (\"we\", \"us\") is an independent educational project. By using this site you agree to these terms. If you don't agree, please don't use it."
+      },
+      {
+        "Heading": "What the site does",
+        "Text": "The site shows how a company compares with others in its industry, and how its industry has tended to react to the economy, using public data and our own models. It's provided for education and general information only."
+      },
+      {
+        "Heading": "Not advice",
+        "Text": "We are not a registered investment adviser or broker-dealer. Nothing on the site is personalized to you, and nothing is a recommendation or an offer to buy or sell any security. We don't know your finances, goals or risk tolerance. Any decision you make is yours."
+      },
+      {
+        "Heading": "No guarantee",
+        "Text": "Scores, ranges and confidence levels are estimates. Data can be wrong, delayed, revised or missing, and our models can be wrong. The site is provided \"as is\" and \"as available\", without warranties of any kind, to the fullest extent the law allows."
+      },
+      {
+        "Heading": "Third-party data",
+        "Text": "Some data and the price chart come from other providers (see Data sources). They belong to those providers and are shown under their terms. We can't guarantee them."
+      },
+      {
+        "Heading": "Fair use of the site",
+        "Text": "Don't copy, scrape, resell or redistribute the site's data or scores in bulk, don't try to break or overload the site, and don't present our readings as your own advice to others."
+      },
+      {
+        "Heading": "Our content",
+        "Text": "The site's text, design, scores and code are ours or our licensors'. You may share links and short quotes with credit."
+      },
+      {
+        "Heading": "Limit of liability",
+        "Text": "To the fullest extent the law allows, we aren't liable for any loss from using the site or relying on it, including investment losses."
+      },
+      {
+        "Heading": "Changes",
+        "Text": "We may change the site or these terms. The date at the top shows the latest version. Continuing to use the site means you accept the changes."
+      },
+      {
+        "Heading": "Age",
+        "Text": "The site is meant for people 18 and over."
+      }
+    ]
+  },
+  "privacy": {
+    "Page title": "Privacy · Invest with AI",
+    "Heading": "Privacy",
+    "Last updated": "Last updated {date}",
+    "Sections": [
+      {
+        "Heading": "The short version",
+        "Text": "Basic has no accounts and no sign-in. We don't ask for your name or email, we don't use analytics or advertising trackers, and we don't sell personal information."
+      },
+      {
+        "Heading": "Hosting",
+        "Text": "The site is hosted on Cloudflare Pages. Cloudflare keeps short-lived server logs, including IP addresses, to run and protect the site, under its own privacy policy."
+      },
+      {
+        "Heading": "Price charts and fonts",
+        "Text": "The home page and each stock page load prices and charts from TradingView, and every page loads fonts from Google Fonts. Your browser contacts those companies directly, so they receive your IP address and may set cookies, under their own privacy policies."
+      },
+      {
+        "Heading": "Searches",
+        "Text": "Searching for a stock happens in your browser. Nothing you type is sent to us."
+      },
+      {
+        "Heading": "What we don't do",
+        "Text": "No advertising trackers, no selling or sharing personal information for advertising, no profiles of individual visitors."
+      },
+      {
+        "Heading": "Children",
+        "Text": "The site isn't meant for children under 13, and we don't knowingly collect their information."
+      },
+      {
+        "Heading": "Your choices",
+        "Text": "We hold no personal information tied to you, so there is nothing to look up, download or delete."
+      },
+      {
+        "Heading": "Changes",
+        "Text": "We'll update the date above when this policy changes."
+      }
+    ],
+    "My list section (hidden for now)": {
+      "Heading": "My list",
+      "Text": "The stocks you add to My list are kept in your browser's local storage and in the page address after the # sign, which browsers don't send to websites. They aren't sent to us. Removing them, or clearing this site's data in your browser, deletes them."
+    }
+  },
+  "not_found": {
+    "Page title": "Page not found · Invest with AI",
+    "Heading": "Page not found",
+    "Text": "We couldn't find that page.",
+    "Link": "Find a stock",
+    "After link": "from the home page."
+  }
+}

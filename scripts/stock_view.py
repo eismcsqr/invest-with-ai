@@ -59,6 +59,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from stock_mapping import BROAD_NAMES, Mapper  # noqa: E402
 from price_chart import price_symbols, resolve  # noqa: E402
+from site_copy import C  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 COMPANY_RESULTS = ROOT / "raw" / "company_results"
@@ -88,54 +89,26 @@ FILED_DAYS = 200                # company_measures.STALE_DAYS: older filings cou
 # Headline: the peer word's opening, then only the factors whose own rows
 # point the same way (the overall score weighs factors by industry, so an
 # "Above peers" company can be in line on growth or not scored on it).
-HEADLINES = {
-    "Well above peers": "Near the top of its {industry} peers on {factors}.",
-    "Above peers": "Ahead of most of its {industry} peers on {factors}.",
-    "Below peers": "Behind most of its {industry} peers on {factors}.",
-    "Well below peers": "Near the bottom of its {industry} peers on {factors}.",
-}
-IN_LINE_MIXED = ("About average for its {industry} peers. Its strengths and weaknesses "
-                 "roughly balance.")
-IN_LINE_PLAIN = "About average for its {industry} peers overall."
-HEADLINE_WORDS = {"growth": "growth", "profitability": "profitability", "capital": "cash use"}
+# Wording lives in site/copy.json ("company" and "answer" sections).
+CO = C["company"]
+HEADLINES = {"Well above peers": CO["Headline: well above"], "Above peers": CO["Headline: above"],
+             "Below peers": CO["Headline: below"], "Well below peers": CO["Headline: well below"]}
+IN_LINE_MIXED = CO["Headline: in line, mixed"]
+IN_LINE_PLAIN = CO["Headline: in line"]
+HEADLINE_WORDS = {f: CO[f"Word: {f}"] for f in BASIC_FACTORS}
 FACTOR_LINES = {   # factor -> (above, in line, below)
-    "growth": ("Growing faster than most {industry} peers.",
-               "Growing at about the pace of its {industry} peers.",
-               "Growing more slowly than most {industry} peers."),
-    "profitability": ("Keeps more of each sale as profit than most {industry} peers.",
-                      "Keeps about as much of each sale as profit as its {industry} peers.",
-                      "Keeps less of each sale as profit than most {industry} peers."),
-    "capital": ("Generates more cash than most {industry} peers, and returns some of it "
-                "to shareholders.",
-                "Returns about as much cash as its {industry} peers.",
-                "Returns less cash than most {industry} peers, or its share count is growing."),
-}
-FACTOR_TIPS = {
-    "growth": "How fast sales are growing, and whether that is speeding up.",
-    "profitability": "How much of each sale it keeps as profit, and how steady that has been.",
-    "capital": "What it does with spare cash: dividends, buying back shares, or issuing new ones.",
-}
+    f: tuple(CO[f"{f.capitalize()}: {k}"] for k in ("above", "in line", "below"))
+    for f in BASIC_FACTORS}
+FACTOR_TIPS = {f: CO[f"Tip: {f}"] for f in BASIC_FACTORS}
 # A factor reading (-1, -0.5, 0, 0.5, 1) as a peer word.
 FACTOR_WORDS = {1.0: "Well above peers", 0.5: "Above peers", 0.0: "In line with peers",
                 -0.5: "Below peers", -1.0: "Well below peers"}
-CONF_REASONS = {
-    "High": ("All three checks pass",
-             "All three of our checks pass: the filings are complete and recent, there are "
-             "enough peers to compare with, and this kind of comparison has been consistent "
-             "in past data for this industry."),
-    "Medium": ("Two of three checks pass",
-               "Two of our three checks pass. Treat it as a guide, not a settled result."),
-    "Low": ("One check or none passes",
-            "One check passes, or none. Treat it as a first look."),
-}
-LEFT_OUT_LINE = "Not in the Basic score yet: Balance sheet, Earnings surprise, Owner signals."
-LEFT_OUT_TIP = ("Balance sheet is being rebuilt from SEC filings. Earnings surprise needs price "
-                "data, which Basic doesn't use yet. Owner signals are under review. None of "
-                "them counts toward the reading above.")
-RANGE_LINE = ("The range shows where the score lands if each factor uses its weakest or "
-              "strongest measure. A wide range means the measures disagree.")
-UP_WORDS = {"rates": "rises", "inflation": "runs hot", "spending": "runs strong",
-            "dollar": "strengthens"}
+CONF_REASONS = {lvl: (CO[f"{lvl} reason short"], CO[f"{lvl} reason"])
+                for lvl in ("High", "Medium", "Low")}
+LEFT_OUT_LINE = CO["Left out"]
+LEFT_OUT_TIP = CO["Left out tip"]
+RANGE_LINE = CO["Range line"]
+UP_WORDS = {f: C["economy"][f"{f} rises"] for f in ("rates", "inflation", "spending", "dollar")}
 WIND_BANDS = [(1.5, "Strong tailwind"), (0.5, "Tailwind"), (-0.5, "Neutral"),
               (-1.5, "Headwind"), (-99, "Strong headwind")]
 
@@ -189,17 +162,15 @@ def macro_pillar(link: dict) -> dict:
     conf = lowest([m["confidence"] for m in items if abs(m["exposure"]) == top])
     order = sorted(items, key=lambda m: (-abs(m["effect"]), -abs(m["exposure"])))
     reactions = []
+    ec = C["economy"]
     for m in order[:2]:
-        if m["effect"] < 0:
-            now = f"{m['move']}, which hurts this group"
-        elif m["effect"] > 0:
-            now = f"{m['move']}, which helps this group"
-        else:
-            now = f"{m['move']} now; this group {'gains' if m['exposure'] > 0 else 'lags'} " \
-                  f"when it {UP_WORDS[m['factor']]}"
+        key = ("Reaction: hurts" if m["effect"] < 0 else "Reaction: helps" if m["effect"] > 0
+               else "Reaction: no pull")
+        text = ec[key].format(factor=m["name"], move=m["move"], up=UP_WORDS[m["factor"]],
+                              gain_or_lag=ec["Gain"] if m["exposure"] > 0 else ec["Lag"])
         reactions.append({"factor": m["name"], "exposure": m["exposure"],
                           "effect": m["effect"], "range": [m["effect_low"], m["effect_high"]],
-                          "confidence": m["confidence"], "text": f"{m['name']}: {now}"})
+                          "confidence": m["confidence"], "text": text})
     return {"pillar": "macro", "score": score, "low": low, "high": high, "confidence": conf,
             "label": label(score, WIND_BANDS), "reactions": reactions, "note": ""}
 
@@ -219,7 +190,8 @@ def industry_pillar(link: dict) -> dict:
     top = max(i["exposure"] for i in scored)
     conf = lowest([i["confidence"] for i in scored if i["exposure"] == top])
     factors = [{"factor": i["factor"], "score": i["score"],
-                "range": [i["score_low"], i["score_high"]], "confidence": i["confidence"]}
+                "range": [i["score_low"], i["score_high"]], "confidence": i["confidence"],
+                "period": i.get("period", "")}
                for i in sorted(scored, key=lambda i: (-abs(i["score"]), -i["exposure"]))]
     return {"pillar": "industry", "score": score, "low": low, "high": high,
             "confidence": conf, "label": label(score, WIND_BANDS), "group": group,
@@ -251,9 +223,38 @@ def headline(lab: str, factors: list[dict], ind: str) -> str:
     named = {f["key"] for f in (ups if lab in ("Above peers", "Well above peers") else downs)}
     order = [f for f in BASIC_FACTORS if f in named]
     if not order:      # can't happen with readings in half steps; no factor to name
-        return f"{lab} overall, compared with its {ind} peers."
+        return CO["Headline: fallback"].format(label=lab, industry=ind)
     return HEADLINES[lab].format(industry=ind,
                                  factors=and_list([HEADLINE_WORDS[f] for f in order]))
+
+
+# The company's own filed numbers behind each factor, said plainly
+# (trailing 12 months, from its SEC filings).
+TIE_MEASURES = ["rev_growth_value", "rev_growth_pct", "op_margin_value",
+                "margin_stability_pct", "share_change_value"]
+
+
+def pct_words(x: float, up: str, down: str, flat: str) -> str:
+    p = round(abs(x) * 100)
+    if p < 1:
+        return CO[flat]
+    return CO[up if x > 0 else down].format(pct=p)
+
+
+def filed_fact(f: str, c: dict) -> str:
+    """One plain sentence from the company's own filings for a factor, or ""."""
+    if f == "growth":
+        g = num(c.get("rev_growth_value"))
+        return "" if g is None else CO["Growth fact"].format(
+            growth=pct_words(g, "Sales up", "Sales down", "Sales flat"))
+    if f == "profitability":
+        m = num(c.get("op_margin_value"))
+        return "" if m is None or m <= 0 else CO["Profitability fact"].format(margin=round(m * 100))
+    if f == "capital":
+        sh = num(c.get("share_change_value"))
+        return "" if sh is None else CO["Capital fact"].format(
+            shares=pct_words(sh, "Shares up", "Shares down", "Shares flat"))
+    return ""
 
 
 def company_pillar(c: dict, group_name: str = "") -> dict:
@@ -275,10 +276,9 @@ def company_pillar(c: dict, group_name: str = "") -> dict:
     # A factor can go unscored with a recent filing (a number the filings
     # don't give, or too few peers that report it), so the "hasn't filed"
     # line is only for companies whose newest filing really is that old.
-    unscored_line = (f"{name} hasn't filed the numbers this factor needs in the last "
-                     f"{FILED_DAYS} days." if age is None or age > FILED_DAYS else
-                     f"{name}'s recent filings don't give us enough to compare this "
-                     "factor with peers yet.")
+    unscored_line = (CO["Unscored: not filed"].format(name=name, days=FILED_DAYS)
+                     if age is None or age > FILED_DAYS else
+                     CO["Unscored: not enough"].format(name=name))
     strengths, weaknesses, missing, factors = [], [], [], []
     for f in BASIC_FACTORS:
         r = num(c.get(f"{f}_reading"))
@@ -294,7 +294,7 @@ def company_pillar(c: dict, group_name: str = "") -> dict:
         conf = c.get(f"{f}_confidence", "")
         item = {"key": f, "factor": title, "reading": r, "word": word, "line": line,
                 "tip": FACTOR_TIPS[f], "percentile": num(c.get(f"{f}_pct")),
-                "confidence": conf}
+                "confidence": conf, "fact": filed_fact(f, c)}
         factors.append(item)
         if conf == "Low":                   # What stands out leaves Low ones out
             continue
@@ -309,32 +309,28 @@ def company_pillar(c: dict, group_name: str = "") -> dict:
     factors = sorted(scored, key=lambda x: -x["reading"]) + \
         [x for x in factors if x["reading"] is None]
     have = len(scored)
-    base = {"pillar": "company", "title": "Company vs. peers", "factors": factors,
+    base = {"pillar": "company", "title": CO["Card title"], "factors": factors,
             "strengths": strengths, "weaknesses": weaknesses, "not_scored": missing,
             "left_out": LEFT_OUT_LINE, "left_out_tip": LEFT_OUT_TIP,
             "peers": int(peers) if peers is not None else None,
-            "always": f"This compares {name} with its {ind} peers. It doesn't predict "
-                      "the share price or future returns.",
-            "disclaimer": f"For learning only. This compares {name} with its peers; it "
-                          "isn't a forecast or a recommendation to buy or sell.",
-            "latest_filing": c.get("latest_filing") or "", "stale": ""}
+            "always": CO["Always"].format(name=name, industry=ind),
+            "disclaimer": CO["Disclaimer"].format(name=name),
+            "latest_filing": c.get("latest_filing") or "", "stale": "",
+            "measures": {k: num(c.get(k)) for k in TIE_MEASURES}}
     if age is not None and age > STALE_FILING_DAYS:
-        base["stale"] = f"Based on filings up to {lf}. Newer results aren't in yet."
+        base["stale"] = CO["Stale"].format(date=lf)
     empty = dict(base, score=None, low=None, high=None, confidence="")
     if lf and peers is not None and peers < MIN_PEERS:
-        return dict(empty, label="Not scored", state="few_peers", headline="Not compared yet.",
-                    line=f"Too few {ind} companies file comparable numbers for a fair "
-                         "comparison.")
+        return dict(empty, label="Not scored", state="few_peers", headline=CO["Few peers headline"],
+                    line=CO["Few peers line"].format(industry=ind))
     if score is None and have == 0 and not lf:
         return dict(empty, label="Not scored", state="no_filings",
-                    headline=f"No company reading for {name}.",
-                    line="It doesn't file the reports we compare with, so we can't place "
-                         "it against peers.")
+                    headline=CO["No filings headline"].format(name=name),
+                    line=CO["No filings line"])
     if have < MIN_FACTORS or score is None:
         return dict(empty, label="Not scored", state="few_factors",
-                    headline="Not enough to compare yet.",
-                    line=f"We could score {have} of 3 factors for {name}, so we don't give "
-                         "an overall reading. Scored factors are below.")
+                    headline=CO["Few factors headline"],
+                    line=CO["Few factors line"].format(have=have, name=name))
     lab = label(score, PEER_BANDS)
     conf = c.get("confidence") or "Low"
     short, full = CONF_REASONS.get(conf, CONF_REASONS["Low"])
@@ -342,37 +338,40 @@ def company_pillar(c: dict, group_name: str = "") -> dict:
                 confidence=conf, confidence_short=short, confidence_full=full,
                 label=lab, state="scored", headline=headline(lab, factors, ind),
                 line="", range_line=RANGE_LINE,
-                first_look="Treat it as a first look." if conf == "Low" else "")
+                first_look=CO["First look"] if conf == "Low" else "")
 
 
 # ---------------------------------------------------------------- answer line --
 
+AN = C["answer"]
+
+
+def state_word(p: dict) -> str:
+    sg = sign(p["score"])
+    strong = p["label"].startswith("Strong")
+    if sg > 0:
+        return AN["strongly helping" if strong else "helping"]
+    if sg < 0:
+        return AN["strongly holding" if strong else "holding"]
+    return AN["steady"]
+
+
 def conditions(macro: dict, industry: dict) -> str:
+    """Economy and industry in words: "the economy helping and its industry steady"."""
     parts = {k: p for k, p in (("macro", macro), ("industry", industry)) if reaches(p)}
     if not parts:
-        return "economy and industry conditions too uncertain to call"
-    words = {k: ("tailwind" if sign(p["score"]) > 0 else "headwind" if sign(p["score"]) < 0
-                 else "steady") for k, p in parts.items()}
-    strong = {k: p["label"].startswith("Strong") for k, p in parts.items()}
-
-    def wind(k: str) -> str:
-        phrase = f"{'strong ' if strong[k] else ''}{SHOWN[k]} {words[k]}"
-        return ("an " if phrase[0] in "aeiou" else "a ") + phrase
-
+        return AN["Too uncertain"]
+    who = {"macro": AN["economy"], "industry": AN["industry"]}
     if len(parts) == 1:
         (k,) = parts
-        return f"steady {SHOWN[k]} conditions" if words[k] == "steady" else wind(k)
-    m, i = words["macro"], words["industry"]
-    if m == i == "steady":
-        return "steady economy and industry conditions"
-    if m == i:
-        adj = "strong " if strong["macro"] and strong["industry"] else ""
-        return f"{adj}economy and industry {m}s"
-    if "steady" in (m, i):
-        k = "macro" if m != "steady" else "industry"
-        other = "industry" if k == "macro" else "macro"
-        return f"{wind(k)} and a steady {SHOWN[other]}"
-    return f"{wind('macro')} but {wind('industry')}"
+        return AN["One"].format(part=who[k], state=state_word(parts[k]))
+    sm, si = state_word(macro), state_word(industry)
+    if sm == si == AN["steady"]:
+        return AN["Both steady"]
+    if sm == si:
+        return AN["Same way"].format(a=who["macro"], b=who["industry"], state=sm)
+    opposite = sign(macro["score"]) * sign(industry["score"]) < 0
+    return AN["But" if opposite else "And"].format(a=who["macro"], sa=sm, b=who["industry"], sb=si)
 
 
 def answer(company: dict, macro: dict, industry: dict) -> dict:
@@ -394,16 +393,19 @@ def answer(company: dict, macro: dict, industry: dict) -> dict:
         else:
             lean = "Mixed readings"
     if reaches(company):
-        who = company["label"].replace("peers", "its peers")
+        who = AN[company["label"]]
     elif company["score"] is None:
-        who = "Not compared with peers"
+        who = AN["Not compared"]
     else:
-        who = "Too little reliable data to compare with its peers"
+        who = AN["Too little data"]
     cond = conditions(macro, industry)
+    shown = {"The readings lean favorable": AN["Favorable"],
+             "The readings lean unfavorable": AN["Unfavorable"],
+             "Mixed readings": AN["Mixed"], "Neutral readings": AN["Neutral"]}
     if lean == "Not enough to call":
-        line = f"{who}, with {cond}."
+        line = AN["Line: not enough"].format(who=who, cond=cond)
     else:
-        line = f"{lean}: {who[0].lower() + who[1:]}, with {cond}."
+        line = AN["Line"].format(lean=shown[lean], who=who, cond=cond)
     return {"lean": lean, "lean_score": lean_score, "line": line,
             "pillars_used": sorted(used), "pillars_held_back":
                 sorted(k for k, p in pillars.items() if p["score"] is not None and k not in used)}

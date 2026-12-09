@@ -2,28 +2,28 @@
    style guide). The tokens below match the design's; a full site stylesheet
    can define them once and drop this block. */
 :root {
-  --bg:#F3F6F7; --surface:#FFFFFF; --sunk:#E9EEF0;
-  --ink:#13232B; --ink-2:#46575F; --ink-3:#5E6E76;
-  --line:#D5DDE1; --line-strong:#7C8D95;
+  --bg:#FBF8F3; --surface:#FFFFFF; --sunk:#F4EFE7;
+  --ink:#22292D; --ink-2:#4D575C; --ink-3:#656E72;
+  --line:#E8E1D6; --line-strong:#948A7D;
   --accent-edge:#6E5210;
-  --sh-1:0 1px 2px rgba(19,35,43,.06), 0 1px 1px rgba(19,35,43,.04);
+  --sh-1:0 1px 2px rgba(70,50,25,.04), 0 6px 18px rgba(70,50,25,.05);
   --f-display:"Instrument Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-body:"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --f-data:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg:#0C1417; --surface:#131D21; --sunk:#1A262B;
-  --ink:#E4EBED; --ink-2:#A7B5BB; --ink-3:#8C9BA2;
-  --line:#2A3A41; --line-strong:#5E727A;
+  --bg:#151311; --surface:#1E1B18; --sunk:#27231F;
+  --ink:#EDE8E1; --ink-2:#BDB5AA; --ink-3:#9C948A;
+  --line:#36312B; --line-strong:#776E63;
   --accent-edge:#DDB352;
   --sh-1:0 1px 2px rgba(0,0,0,.4);
   color-scheme: dark;
 } }
 :root[data-theme="dark"] {
-  --bg:#0C1417; --surface:#131D21; --sunk:#1A262B;
-  --ink:#E4EBED; --ink-2:#A7B5BB; --ink-3:#8C9BA2;
-  --line:#2A3A41; --line-strong:#5E727A;
+  --bg:#151311; --surface:#1E1B18; --sunk:#27231F;
+  --ink:#EDE8E1; --ink-2:#BDB5AA; --ink-3:#9C948A;
+  --line:#36312B; --line-strong:#776E63;
   --accent-edge:#DDB352;
   --sh-1:0 1px 2px rgba(0,0,0,.4);
   color-scheme: dark;
@@ -40,8 +40,11 @@ body { margin:0; background:var(--bg); color:var(--ink); font:400 16px/24px var(
 
 /* The widget fills its container, so the container sets the height. */
 .price-chart { position:relative; display:flex; flex-direction:column; gap:8px; }
-.price-chart .tradingview-widget-container__widget { height:360px; border-radius:8px; overflow:hidden; }
-.price-chart iframe { display:block; border:0; }
+.price-chart .tradingview-widget-container__widget { height:340px !important; border-radius:12px; overflow:hidden; }
+/* TradingView writes its own height on the widget ("100% - 32px" of a box with no
+   height), which left the chart at the browser's 150px iframe default and cut off
+   its text. The fixed height above wins, and the frame fills it. */
+.price-chart iframe { display:block; border:0; width:100% !important; height:100% !important; }
 /* TradingView's attribution line, kept, in the page's quiet small type. */
 .price-chart .tradingview-widget-copyright { font:400 12px/16px var(--f-body); color:var(--ink-3); }
 .price-chart .tradingview-widget-copyright a { color:var(--ink-2); text-decoration:underline; text-underline-offset:3px; }
@@ -50,5 +53,5 @@ body { margin:0; background:var(--bg); color:var(--ink); font:400 16px/24px var(
 @media (max-width:700px) {
   .price-card { padding:16px; gap:12px; }
   .price-card .card-h h3 { font-size:17px; line-height:24px; }
-  .price-chart .tradingview-widget-container__widget { height:300px; }
+  .price-chart .tradingview-widget-container__widget { height:290px !important; }
 }

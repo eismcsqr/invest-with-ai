@@ -65,7 +65,7 @@ jobs:
 
       # SIC codes change rarely; keep the per-company lookups between runs.
       - name: Restore SIC code cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: raw/edgar/sic.csv
           key: sic-${{ github.run_id }}

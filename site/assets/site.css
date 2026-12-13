@@ -323,3 +323,14 @@ details.full > summary { color:var(--ink); }
   .card { padding:20px; border-radius:18px; }
   .mini-chart { height:92px; }
 }
+
+/* Redesign (design canvas, approved Dec 13): each driver shows its latest
+   number in the first view; the rest of the dates sit behind "See all dates". */
+.nums { display:flex; flex-wrap:wrap; gap:4px 16px; font-size:13px; line-height:18px; color:var(--ink-2); }
+.nums strong { font-family:var(--f-data); font-weight:500; color:var(--ink); }
+details.all-dates { margin-top:4px; }
+details.all-dates > summary { list-style:none; cursor:pointer; text-decoration:underline; text-underline-offset:3px; text-decoration-color:var(--line-strong); }
+details.all-dates > summary::-webkit-details-marker { display:none; }
+details.all-dates > summary .hide, details.all-dates[open] > summary .see { display:none; }
+details.all-dates[open] > summary .hide { display:inline; }
+.low-conf { color:var(--ink-2); }

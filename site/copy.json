@@ -13,34 +13,33 @@
     "Footer: data sources": "Data sources",
     "Footer: how it works": "How it works",
     "Site description": "Invest with AI helps you see how the economy, an industry and a company's own results connect to a stock, in plain words. It's for learning, not a recommendation to buy or sell anything.",
-    "Search: no match": "No S&P 500 company matches that. Try the ticker, like MSFT.",
+    "Search: no match": "No tech company we cover matches that. Try the ticker, like MSFT.",
     "Filter: one match": "{n} match",
     "Filter: many matches": "{n} matches"
   },
   "home": {
-    "Page title": "Invest with AI: understand any S&P 500 stock",
-    "Heading": "Understand any S&P 500 stock",
-    "Intro": "Pick a company and we'll walk you through what tends to move it: the economy, its industry, and how it stacks up against similar companies.",
+    "Page title": "Invest with AI: understand any tech stock",
+    "Heading": "Understand any tech stock",
+    "Intro": "Pick a company and we'll walk you through what tends to move it: the economy, its industry, and how it stacks up against similar companies. We cover the tech companies in the S&P 500 and Nasdaq-100.",
     "Search placeholder": "Try Apple or AAPL",
     "Popular heading": "A few well-known companies to start with",
     "Popular note": "Listed A to Z. We never rank stocks.",
     "Prices note": "Prices come from TradingView and run a little behind.",
-    "Browse link": "See all {n} companies"
+    "Browse link": "See all tech companies"
   },
   "all": {
     "Page title": "All companies · Invest with AI",
     "Breadcrumb": "All companies",
-    "Heading": "All {n} companies, A to Z",
+    "Heading": "All tech companies, A to Z",
     "Filter label": "Narrow the list by name or ticker",
     "Filter placeholder": "Type a name or ticker",
-    "Note": "Listed by name. We never rank them by score."
+    "Note": "Tech companies in the S&P 500 and Nasdaq-100, listed by name. We never rank them by score."
   },
   "stock": {
     "Page title": "{name} ({ticker}): what can move it · Invest with AI",
     "Page description": "What can move {name}: the economy, its industry and how it compares with similar companies, with the dates that test each. For learning only.",
     "Breadcrumb home": "Home",
     "No industry": "Industry not classified",
-    "Index note": "S&P 500",
     "Late update": "Last updated {date}. This week's update is running late.",
     "Price heading": "Price",
     "Price source": "Market data",
@@ -51,15 +50,19 @@
     "Summary: only helping": "Right now, {plus} {plus_verb} working in {name}'s favor, and nothing we track is clearly working against it.",
     "Summary: only holding back": "Right now, {minus} {minus_verb} working against {name}, and nothing we track is clearly working in its favor.",
     "Summary: nothing": "Right now, nothing we track is clearly pushing {name} either way.",
-    "Summary: footnote": "Counts only readings we're at least somewhat sure of.",
     "Economy heading": "Economy",
-    "Industry heading": "Industry",
+    "Industry heading": "Business outlook",
     "Company heading": "Company",
     "Official data": "Official data",
     "Filed data": "Filed data",
-    "Read more": "Read more about the {kind}",
     "Show less": "Show less",
-    "Drivers footnote": "We only show drivers we've tested. For the industry, {n} of {total} factors are scored so far. None of this is a forecast of the share price."
+    "Index separator": " · ",
+    "Outlook source": "Official data and filings",
+    "Outlook source tip": "BEA, Census Bureau, BLS, Federal Reserve and SEC filings",
+    "Read more: economy": "More on the economy",
+    "Read more: outlook": "More: business lines and regions",
+    "Read more: company": "More on the company",
+    "Low confidence list": "We're less sure about this company: it joined the list recently and has few years of filings to compare."
   },
   "summary_names": {
     "rates": "interest rates",
@@ -122,7 +125,11 @@
     "rates rises": "rises",
     "inflation rises": "runs hot",
     "spending rises": "runs strong",
-    "dollar rises": "strengthens"
+    "dollar rises": "strengthens",
+    "Latest: inflation": "past year · {when}, BLS",
+    "Latest: dollar": "vs trading partners · {when}, Federal Reserve",
+    "Latest: rates": "2-year Treasury yield · {when}, Federal Reserve",
+    "Latest: spending": "retail sales, past year · {when}, Census Bureau"
   },
   "industry": {
     "Strong tailwind": "Conditions for {g} have been clearly helpful lately.",
@@ -254,7 +261,6 @@
   },
   "coming_up": {
     "Heading": "Coming up",
-    "Intro": "Each date tests one of the drivers above. Tap one to see why it matters.",
     "Results expected": "Results expected",
     "Results tests": "Tests results vs. similar companies",
     "Results why": "{name}'s results update the growth, profitability and cash numbers we compare with similar companies. The date is our estimate from past filing dates, not one {name} has announced.",
@@ -268,7 +274,9 @@
     "CPI release why": "The CPI report measures inflation, which feeds where rates head next.",
     "Jobs report why": "The jobs report shows hiring and pay, which feed consumer spending and where rates head next.",
     "Estimate note": "An expected results date is our estimate from past filing dates, not a date the company has announced.",
-    "Source tip": "SEC filings, Federal Reserve and BLS calendars"
+    "Source tip": "SEC filings, Federal Reserve and BLS calendars",
+    "See all": "See all dates",
+    "Show fewer": "Show fewer"
   },
   "how": {
     "Page title": "How it works · Invest with AI",
@@ -278,7 +286,7 @@
     "Company heading": "Company vs. peers",
     "Company: what it is": "<strong>What it is:</strong> how a company compares with others in its detailed industry group on three things: growth, profitability and capital use (what it does with spare cash). The score runs from −3 to +3, and the peer word says where it sits, from Well below peers to Well above peers.",
     "Company: what it isn't": "<strong>What it isn't:</strong> a forecast of the share price or of returns, a rating, or a suggestion to buy or sell.",
-    "Company: peers": "<strong>Peers:</strong> every US-listed company in the same detailed group that files with the SEC, sized by revenue; the smallest fifth by revenue isn't used as a peer. The site shows S&amp;P 500 companies only.",
+    "Company: peers": "<strong>Peers:</strong> every US-listed company in the same detailed group that files with the SEC, sized by revenue; the smallest fifth by revenue isn't used as a peer. The site shows tech companies in the S&amp;P 500 and Nasdaq-100 only.",
     "Company: range": "<strong>The range:</strong> where the score lands if each factor uses its weakest or strongest measure. A wide range means the measures disagree.",
     "Company: confidence": "<strong>How sure we are:</strong> how much to lean on a reading, from three checks: complete and recent filings, enough similar companies, and how well this kind of comparison has held up in past data for the industry.",
     "Company: left out": "<strong>Not in the Basic score yet:</strong> balance sheet, earnings surprise and owner signals.",
@@ -298,7 +306,7 @@
     "Column: use": "What we use it for",
     "Column: credit": "Credit",
     "Not endorsed": "These providers don't endorse Invest with AI. Their data may be delayed, revised or wrong, and how we use it is our own.",
-    "Trademark": "S&amp;P 500 is a trademark of S&amp;P Dow Jones Indices LLC. Invest with AI isn't affiliated with or endorsed by S&amp;P Dow Jones Indices.",
+    "Trademark": "S&amp;P 500 is a trademark of S&amp;P Dow Jones Indices LLC. Invest with AI isn't affiliated with or endorsed by S&amp;P Dow Jones Indices. Nasdaq-100 is a trademark of Nasdaq, Inc. Invest with AI isn't affiliated with or endorsed by Nasdaq, Inc.",
     "Rows": [
       {
         "Source": "SEC EDGAR",
@@ -322,8 +330,8 @@
       },
       {
         "Source": "Wikipedia",
-        "Use": "Which companies are in the S&P 500",
-        "Credit": "List of S&P 500 companies, Wikipedia, used under CC BY-SA 4.0."
+        "Use": "Which tech companies are in the S&P 500 and Nasdaq-100",
+        "Credit": "List of S&P 500 companies and the Nasdaq-100 page, Wikipedia, used under CC BY-SA 4.0."
       },
       {
         "Source": "TradingView",
@@ -428,5 +436,22 @@
     "Text": "We couldn't find that page.",
     "Link": "Find a stock",
     "After link": "from the home page."
+  },
+  "outlook": {
+    "Demand name": "Demand for its industry",
+    "Pricing name": "Pricing power",
+    "Demand: 1": "Strong",
+    "Demand: 0": "Normal",
+    "Demand: -1": "Weak",
+    "Pricing: 1": "Strong",
+    "Pricing: 0": "Usual",
+    "Pricing: -1": "Weak",
+    "Demand number": "industry output in a year",
+    "Pricing number": "price rise vs all industries",
+    "Not scored": "We don't have demand and pricing data for this industry yet.",
+    "Lines coming": "Business lines and regions will come from the company's annual report once we've built that step.",
+    "Demand source": "Demand: real output of {g}, growth over a year to {period} (BEA).",
+    "Pricing source": "Pricing power: prices of {g} vs all industries, growth over a year to {period} (BEA).",
+    "Covers all": "Demand and pricing cover all {g} companies; that data doesn't exist per product."
   }
 }

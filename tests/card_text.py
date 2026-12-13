@@ -59,13 +59,28 @@ def main() -> int:
           sv.filed_fact("profitability", {"op_margin_value": "-0.1"}))
 
     import build_site as bs  # noqa: E402
-    co = {"measures": {"rev_growth_value": 0.14, "rev_growth_pct": 80, "margin_stability_pct": 20}}
-    t = bs.tie_line("Demand cycle", co, "Example Co")
-    check("demand tie names the company and its own sales", "Example Co" in t and "14%" in t, t)
-    t = bs.tie_line("Coping with shocks", co, "Example Co")
-    check("shocks tie uses the company's margin steadiness", "Example Co" in t, t)
-    check("no filed numbers, no tie line", bs.tie_line("Demand cycle", {}, "Example Co") == "",
-          bs.tie_line("Demand cycle", {}, "Example Co"))
+    # Redesign (Dec 13): first-view numbers and lines.
+    import datetime as dt  # noqa: E402
+    rows = [(dt.date(2025, 9, 1), 100.0), (dt.date(2025, 11, 1), 102.0), (dt.date(2026, 10, 1), 105.04)]
+    ch = bs.year_change(rows)
+    check("a month the agency skipped uses the months either side", ch and abs(ch[0] - 4.0) < 0.01, ch)
+    check("no year-ago data, no number", bs.year_change(rows[-1:]) is None, bs.year_change(rows[-1:]))
+    t = bs.short_headline("Behind most similar companies in computers on growth and profitability.",
+                          "Computers")
+    check("first-view company line drops the industry and the full stop",
+          t == "Behind most similar companies on growth and profitability", t)
+    t = bs.index_note({"indexes": "S&P 500; Nasdaq-100"})
+    check("index note lists both indexes", t == "S&P 500 · Nasdaq-100", t)
+    bs.OUTLOOK.clear()
+    bs.OUTLOOK["Business equipment and tech"] = {
+        "Demand cycle": {"reading": "1", "value": "+9.61", "unit": "%", "latest_period": "2026 Q2"},
+        "Coping with shocks": {"reading": "0", "value": "-2.74", "unit": "pts", "latest_period": "2026 Q2"}}
+    t = bs.outlook_part({"group": "Business equipment and tech"})
+    check("outlook shows demand and pricing with their numbers",
+          "Strong" in t and "+9.6%" in t and "Usual" in t and "−2.7 pts" in t, t)
+    check("outlook shows no placeholder brackets", "[" not in t, t)
+    t = bs.outlook_part({"group": "Other"})
+    check("no outlook data says so", bs.C["outlook"]["Not scored"].replace("'", "&#x27;") in t, t)
 
     # The summary uses only drivers we're at least somewhat sure of, and never says "buy" or "returns".
     macro = {"rates": {"factor": "rates", "name": "Interest rates", "effect": 1, "exposure": 0.8,

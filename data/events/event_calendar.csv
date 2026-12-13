@@ -1594,7 +1594,7 @@ date,event,subtype,in_rates_test,trading_day,prev_trading_day,detail,change_bp,f
 2014-07-22,cpi,data release,no,2014-07-22,2014-07-21,CPI 2014-06: +0.26% m/m; Core CPI 2014-06: +0.13% m/m,,0.2573,0.0809,0.51,0.49,-2,-4,-1,0.53,easing or cooling inflation,,first print
 2014-07-30,fomc,scheduled,yes,2014-07-30,2014-07-29,Target 0.00-0.25% to 0.00-0.25%,0,,,0.54,0.56,2,2,1,0.12,growth news,,last day of the meeting
 2014-08-01,pce,data release,no,2014-08-01,2014-07-31,PCE prices 2014-06: +0.22% m/m; Core PCE prices 2014-06: +0.14% m/m; PCE spending 2014-06: +0.44% m/m,,0.2169,0.0799,0.53,0.47,-6,-5,-2,-0.32,weaker growth,,first print
-2014-08-13,retail_sales,data release,no,2014-08-13,2014-08-12,Retail sales 2014-07: +0.04% m/m,,0.0366,-0.3133,0.45,0.43,-2,1,-1,0.7,easing or cooling inflation,,first print
+2014-08-13,retail_sales,data release,no,2014-08-13,2014-08-12,Retail sales 2014-07: +0.04% m/m,,0.0366,-0.3133,0.45,0.43,-2,1,-1,0.69,easing or cooling inflation,,first print
 2014-08-19,cpi,data release,no,2014-08-19,2014-08-18,CPI 2014-07: +0.09% m/m; Core CPI 2014-07: +0.10% m/m,,0.0909,-0.0805,0.44,0.46,2,-4,-1,0.49,growth news,,first print
 2014-08-29,pce,data release,no,2014-08-29,2014-08-28,PCE prices 2014-07: +0.08% m/m; Core PCE prices 2014-07: +0.09% m/m; PCE spending 2014-07: -0.11% m/m,,0.0835,-0.0485,0.5,0.48,-2,-1,-1,0.39,easing or cooling inflation,,first print
 2014-09-12,retail_sales,data release,no,2014-09-12,2014-09-11,Retail sales 2014-08: +0.58% m/m,,0.5767,0.2312,0.58,0.58,0,-1,1,-0.55,flat,,first print
@@ -1626,8 +1626,8 @@ date,event,subtype,in_rates_test,trading_day,prev_trading_day,detail,change_bp,f
 2015-03-30,pce,data release,no,2015-03-30,2015-03-27,PCE prices 2015-02: +0.17% m/m; Core PCE prices 2015-02: +0.13% m/m; PCE spending 2015-02: +0.10% m/m,,0.1708,0.151,0.58,0.58,0,-5,-3,1.24,flat,,first print
 2015-04-14,retail_sales,data release,no,2015-04-14,2015-04-13,Retail sales 2015-03: +0.86% m/m,,0.8622,0.7042,0.54,0.53,-1,0,0,0.1,easing or cooling inflation,,first print
 2015-04-17,cpi,data release,no,2015-04-17,2015-04-16,CPI 2015-03: +0.24% m/m; Core CPI 2015-03: +0.23% m/m,,0.2356,0.2412,0.5,0.51,1,7,4,-1.23,tightening or inflation news,,first print
-2015-04-29,fomc,scheduled,yes,2015-04-29,2015-04-28,Target 0.00-0.25% to 0.00-0.25%,0,,,0.56,0.56,0,1,3,-0.39,flat,,last day of the meeting
-2015-04-30,pce,data release,no,2015-04-30,2015-04-29,PCE prices 2015-03: +0.17% m/m; Core PCE prices 2015-03: +0.15% m/m; PCE spending 2015-03: +0.44% m/m,,0.1715,0.1458,0.56,0.58,2,2,2,-1.11,tightening or inflation news,,first print
+2015-04-29,fomc,scheduled,yes,2015-04-29,2015-04-28,Target 0.00-0.25% to 0.00-0.25%,0,,,0.56,0.56,0,1,3,-0.38,flat,,last day of the meeting
+2015-04-30,pce,data release,no,2015-04-30,2015-04-29,PCE prices 2015-03: +0.17% m/m; Core PCE prices 2015-03: +0.15% m/m; PCE spending 2015-03: +0.44% m/m,,0.1715,0.1458,0.56,0.58,2,2,2,-1.12,tightening or inflation news,,first print
 2015-05-13,retail_sales,data release,no,2015-05-13,2015-05-12,Retail sales 2015-04: -0.00% m/m,,-0.0009,-0.1456,0.61,0.59,-2,2,-2,0.01,easing or cooling inflation,,first print
 2015-05-22,cpi,data release,no,2015-05-22,2015-05-21,CPI 2015-04: +0.10% m/m; Core CPI 2015-04: +0.26% m/m,,0.1027,0.104,0.6,0.64,4,2,3,-0.22,tightening or inflation news,,first print
 2015-06-01,pce,data release,no,2015-06-01,2015-05-29,PCE prices 2015-04: +0.02% m/m; Core PCE prices 2015-04: +0.11% m/m; PCE spending 2015-04: -0.02% m/m,,0.0249,-0.0007,0.61,0.64,3,-2,0,0.17,growth news,,first print
@@ -1643,7 +1643,7 @@ date,event,subtype,in_rates_test,trading_day,prev_trading_day,detail,change_bp,f
 2015-08-19,cpi,data release,no,2015-08-19,2015-08-18,CPI 2015-07: +0.13% m/m; Core CPI 2015-07: +0.13% m/m,,0.1316,0.1158,0.74,0.67,-7,-4,-1,-0.85,weaker growth,,first print
 2015-08-28,pce,data release,no,2015-08-28,2015-08-27,PCE prices 2015-07: +0.08% m/m; Core PCE prices 2015-07: +0.07% m/m; PCE spending 2015-07: +0.30% m/m,,0.0839,0.0557,0.68,0.72,4,2,3,0.23,growth news,,first print
 2015-09-15,retail_sales,data release,no,2015-09-15,2015-09-14,Retail sales 2015-08: +0.19% m/m,,0.1886,-0.0275,0.73,0.82,9,1,0,1.22,growth news,,first print
-2015-09-16,cpi,data release,no,2015-09-16,2015-09-15,CPI 2015-08: -0.07% m/m; Core CPI 2015-08: +0.07% m/m,,-0.0706,-0.0886,0.82,0.82,0,1,1,0.85,flat,,first print
+2015-09-16,cpi,data release,no,2015-09-16,2015-09-15,CPI 2015-08: -0.07% m/m; Core CPI 2015-08: +0.07% m/m,,-0.0706,-0.0886,0.82,0.82,0,1,1,0.84,flat,,first print
 2015-09-17,fomc,scheduled,yes,2015-09-17,2015-09-16,Target 0.00-0.25% to 0.00-0.25%,0,,,0.82,0.7,-12,3,1,-0.17,weaker growth,,last day of the meeting
 2015-09-28,pce,data release,no,2015-09-28,2015-09-25,PCE prices 2015-08: +0.00% m/m; Core PCE prices 2015-08: +0.11% m/m; PCE spending 2015-08: +0.45% m/m,,0.0036,-0.0222,0.7,0.67,-3,-9,-7,-2.63,weaker growth,,first print
 2015-10-14,retail_sales,data release,no,2015-10-14,2015-10-13,Retail sales 2015-09: +0.10% m/m,,0.1044,-0.0665,0.64,0.57,-7,-3,-3,-0.6,weaker growth,,first print
@@ -1700,7 +1700,7 @@ date,event,subtype,in_rates_test,trading_day,prev_trading_day,detail,change_bp,f
 2016-12-14,fomc,scheduled,yes,2016-12-14,2016-12-13,Target 0.25-0.50% to 0.50-0.75%,25,,,1.17,1.27,10,-4,-1,-0.82,tightening or inflation news,retail_sales,last day of the meeting
 2016-12-14,retail_sales,data release,no,2016-12-14,2016-12-13,Retail sales 2016-11: +0.08% m/m,,0.0813,-0.2615,1.17,1.27,10,-4,-1,-0.82,tightening or inflation news,fomc,first print
 2016-12-15,cpi,data release,no,2016-12-15,2016-12-14,CPI 2016-11: +0.20% m/m; Core CPI 2016-11: +0.15% m/m,,0.2005,0.0643,1.27,1.29,2,-4,-4,0.46,growth news,,first print
-2016-12-22,pce,data release,no,2016-12-22,2016-12-21,PCE prices 2016-11: +0.04% m/m; Core PCE prices 2016-11: +0.00% m/m; PCE spending 2016-11: +0.19% m/m,,0.0413,-0.0778,1.21,1.22,1,12,4,-0.3,tightening or inflation news,,first print
+2016-12-22,pce,data release,no,2016-12-22,2016-12-21,PCE prices 2016-11: +0.04% m/m; Core PCE prices 2016-11: +0.00% m/m; PCE spending 2016-11: +0.19% m/m,,0.0413,-0.0778,1.21,1.22,1,12,4,-0.29,tightening or inflation news,,first print
 2017-01-13,retail_sales,data release,no,2017-01-13,2017-01-12,Retail sales 2016-12: +0.63% m/m,,0.6275,0.3079,1.18,1.21,3,-2,1,0.29,growth news,,first print
 2017-01-18,cpi,data release,no,2017-01-18,2017-01-17,CPI 2016-12: +0.28% m/m; Core CPI 2016-12: +0.23% m/m,,0.2822,0.1417,1.17,1.23,6,2,3,0.24,growth news,,first print
 2017-01-30,pce,data release,no,2017-01-30,2017-01-27,PCE prices 2016-12: +0.16% m/m; Core PCE prices 2016-12: +0.11% m/m; PCE spending 2016-12: +0.49% m/m,,0.1579,0.0438,1.22,1.22,0,-1,-1,-0.68,flat,,first print
@@ -1719,7 +1719,7 @@ date,event,subtype,in_rates_test,trading_day,prev_trading_day,detail,change_bp,f
 2017-05-03,fomc,scheduled,yes,2017-05-03,2017-05-02,Target 0.75-1.00% to 0.75-1.00%,0,,,1.27,1.3,3,-1,-1,-0.19,tightening or inflation news,,last day of the meeting
 2017-05-12,cpi,data release,no,2017-05-12,2017-05-11,CPI 2017-04: +0.17% m/m; Core CPI 2017-04: +0.07% m/m,,0.1666,-0.0301,1.35,1.29,-6,-7,-4,-0.18,weaker growth,retail_sales,first print
 2017-05-12,retail_sales,data release,no,2017-05-12,2017-05-11,Retail sales 2017-04: +0.39% m/m,,0.3902,-0.0049,1.35,1.29,-6,-7,-4,-0.18,weaker growth,cpi,first print
-2017-05-30,pce,data release,no,2017-05-30,2017-05-26,PCE prices 2017-04: +0.19% m/m; Core PCE prices 2017-04: +0.15% m/m; PCE spending 2017-04: +0.40% m/m,,0.1892,0.0361,1.3,1.28,-2,0,0,-0.19,weaker growth,,first print
+2017-05-30,pce,data release,no,2017-05-30,2017-05-26,PCE prices 2017-04: +0.19% m/m; Core PCE prices 2017-04: +0.15% m/m; PCE spending 2017-04: +0.40% m/m,,0.1892,0.0361,1.3,1.28,-2,0,0,-0.18,weaker growth,,first print
 2017-06-14,cpi,data release,no,2017-06-14,2017-06-13,CPI 2017-05: -0.13% m/m; Core CPI 2017-05: +0.06% m/m,,-0.1278,-0.3093,1.38,1.35,-3,-8,-4,-0.17,weaker growth,fomc retail_sales,first print
 2017-06-14,fomc,scheduled,yes,2017-06-14,2017-06-13,Target 0.75-1.00% to 1.00-1.25%,25,,,1.38,1.35,-3,-8,-4,-0.17,weaker growth,cpi retail_sales,last day of the meeting
 2017-06-14,retail_sales,data release,no,2017-06-14,2017-06-13,Retail sales 2017-05: -0.25% m/m,,-0.2528,-0.6269,1.38,1.35,-3,-8,-4,-0.17,weaker growth,cpi fomc,first print
@@ -1735,13 +1735,13 @@ date,event,subtype,in_rates_test,trading_day,prev_trading_day,detail,change_bp,f
 2017-09-15,retail_sales,data release,no,2017-09-15,2017-09-14,Retail sales 2017-08: -0.21% m/m,,-0.2078,-0.4953,1.37,1.39,2,2,0,0.19,growth news,,first print
 2017-09-20,fomc,scheduled,yes,2017-09-20,2017-09-19,Target 1.00-1.25% to 1.00-1.25%,0,,,1.4,1.45,5,-3,-2,0.15,growth news,,last day of the meeting
 2017-09-29,pce,data release,no,2017-09-29,2017-09-28,PCE prices 2017-08: +0.21% m/m; Core PCE prices 2017-08: +0.10% m/m; PCE spending 2017-08: +0.13% m/m,,0.2055,0.0889,1.45,1.47,2,-5,-3,0.35,growth news,,first print
-2017-10-13,cpi,data release,no,2017-10-13,2017-10-12,CPI 2017-09: +0.55% m/m; Core CPI 2017-09: +0.13% m/m,,0.5481,0.3884,1.51,1.51,0,-8,-4,0.04,flat,retail_sales,first print
-2017-10-13,retail_sales,data release,no,2017-10-13,2017-10-12,Retail sales 2017-09: +1.56% m/m,,1.5564,1.2657,1.51,1.51,0,-8,-4,0.04,flat,cpi,first print
+2017-10-13,cpi,data release,no,2017-10-13,2017-10-12,CPI 2017-09: +0.55% m/m; Core CPI 2017-09: +0.13% m/m,,0.5481,0.3884,1.51,1.51,0,-8,-4,0.03,flat,retail_sales,first print
+2017-10-13,retail_sales,data release,no,2017-10-13,2017-10-12,Retail sales 2017-09: +1.56% m/m,,1.5564,1.2657,1.51,1.51,0,-8,-4,0.03,flat,cpi,first print
 2017-10-30,pce,data release,no,2017-10-30,2017-10-27,PCE prices 2017-09: +0.37% m/m; Core PCE prices 2017-09: +0.13% m/m; PCE spending 2017-09: +1.02% m/m,,0.3747,0.2557,1.59,1.58,-1,1,-1,-0.46,weaker growth,,first print
 2017-11-01,fomc,scheduled,yes,2017-11-01,2017-10-31,Target 1.00-1.25% to 1.00-1.25%,0,,,1.6,1.61,1,-8,0,0.05,growth news,,last day of the meeting
 2017-11-15,cpi,data release,no,2017-11-15,2017-11-14,CPI 2017-10: +0.11% m/m; Core CPI 2017-10: +0.22% m/m,,0.108,-0.076,1.68,1.68,0,-1,-2,-0.52,flat,retail_sales,first print
 2017-11-15,retail_sales,data release,no,2017-11-15,2017-11-14,Retail sales 2017-10: +0.23% m/m,,0.2336,-0.1618,1.68,1.68,0,-1,-2,-0.52,flat,cpi,first print
-2017-11-30,pce,data release,no,2017-11-30,2017-11-29,PCE prices 2017-10: +0.14% m/m; Core PCE prices 2017-10: +0.21% m/m; PCE spending 2017-10: +0.25% m/m,,0.1441,0.0067,1.78,1.78,0,4,2,0.82,flat,,first print
+2017-11-30,pce,data release,no,2017-11-30,2017-11-29,PCE prices 2017-10: +0.14% m/m; Core PCE prices 2017-10: +0.21% m/m; PCE spending 2017-10: +0.25% m/m,,0.1441,0.0067,1.78,1.78,0,4,2,0.83,flat,,first print
 2017-12-13,cpi,data release,no,2017-12-13,2017-12-12,CPI 2017-11: +0.39% m/m; Core CPI 2017-11: +0.12% m/m,,0.3864,0.2172,1.83,1.79,-4,-4,-1,0.02,easing or cooling inflation,fomc,first print
 2017-12-13,fomc,scheduled,yes,2017-12-13,2017-12-12,Target 1.00-1.25% to 1.25-1.50%,25,,,1.83,1.79,-4,-4,-1,0.02,easing or cooling inflation,cpi,last day of the meeting
 2017-12-14,retail_sales,data release,no,2017-12-14,2017-12-13,Retail sales 2017-11: +0.79% m/m,,0.7884,0.3862,1.79,1.82,3,2,-1,-0.47,tightening or inflation news,,first print
@@ -1767,7 +1767,7 @@ date,event,subtype,in_rates_test,trading_day,prev_trading_day,detail,change_bp,f
 2018-05-31,pce,data release,no,2018-05-31,2018-05-30,PCE prices 2018-04: +0.22% m/m; Core PCE prices 2018-04: +0.16% m/m; PCE spending 2018-04: +0.58% m/m,,0.2223,0.0597,2.42,2.4,-2,3,1,-0.69,weaker growth,,first print
 2018-06-12,cpi,data release,no,2018-06-12,2018-06-11,CPI 2018-05: +0.21% m/m; Core CPI 2018-05: +0.17% m/m,,0.2088,0.0085,2.52,2.54,2,-1,0,0.24,growth news,,first print
 2018-06-13,fomc,scheduled,yes,2018-06-13,2018-06-12,Target 1.50-1.75% to 1.75-2.00%,25,,,2.54,2.59,5,2,-1,-0.32,tightening or inflation news,,last day of the meeting
-2018-06-14,retail_sales,data release,no,2018-06-14,2018-06-13,Retail sales 2018-05: +0.83% m/m,,0.8274,0.4361,2.59,2.59,0,-2,0,0.29,flat,,first print
+2018-06-14,retail_sales,data release,no,2018-06-14,2018-06-13,Retail sales 2018-05: +0.83% m/m,,0.8274,0.4361,2.59,2.59,0,-2,0,0.28,flat,,first print
 2018-06-29,pce,data release,no,2018-06-29,2018-06-28,PCE prices 2018-05: +0.21% m/m; Core PCE prices 2018-05: +0.21% m/m; PCE spending 2018-05: +0.20% m/m,,0.2122,0.0489,2.52,2.52,0,-1,1,0.07,flat,,first print
 2018-07-12,cpi,data release,no,2018-07-12,2018-07-11,CPI 2018-06: +0.13% m/m; Core CPI 2018-06: +0.16% m/m,,0.1285,-0.0952,2.58,2.6,2,-1,-1,0.86,growth news,,first print
 2018-07-16,retail_sales,data release,no,2018-07-16,2018-07-13,Retail sales 2018-06: +0.49% m/m,,0.4852,-0.0391,2.59,2.59,0,-2,-1,-0.15,flat,,first print
@@ -1784,7 +1784,7 @@ date,event,subtype,in_rates_test,trading_day,prev_trading_day,detail,change_bp,f
 2018-10-15,retail_sales,data release,no,2018-10-15,2018-10-12,Retail sales 2018-09: +0.10% m/m,,0.1036,-0.4244,2.85,2.85,0,1,1,-0.47,flat,,first print
 2018-10-29,pce,data release,no,2018-10-29,2018-10-26,PCE prices 2018-09: +0.12% m/m; Core PCE prices 2018-09: +0.15% m/m; PCE spending 2018-09: +0.38% m/m,,0.1208,-0.0623,2.81,2.81,0,-1,0,-0.75,flat,,first print
 2018-11-08,fomc,scheduled,yes,2018-11-08,2018-11-07,Target 2.00-2.25% to 2.00-2.25%,0,,,2.96,2.98,2,-1,0,-0.27,tightening or inflation news,,last day of the meeting
-2018-11-14,cpi,data release,no,2018-11-14,2018-11-13,CPI 2018-10: +0.33% m/m; Core CPI 2018-10: +0.19% m/m,,0.3306,0.1429,2.89,2.86,-3,-3,-2,-0.77,weaker growth,,first print
+2018-11-14,cpi,data release,no,2018-11-14,2018-11-13,CPI 2018-10: +0.33% m/m; Core CPI 2018-10: +0.19% m/m,,0.3306,0.1429,2.89,2.86,-3,-3,-2,-0.76,weaker growth,,first print
 2018-11-15,retail_sales,data release,no,2018-11-15,2018-11-14,Retail sales 2018-10: +0.76% m/m,,0.7648,0.4197,2.86,2.86,0,0,0,1.19,flat,,first print
 2018-11-29,pce,data release,no,2018-11-29,2018-11-28,PCE prices 2018-10: +0.18% m/m; Core PCE prices 2018-10: +0.10% m/m; PCE spending 2018-10: +0.62% m/m,,0.1805,0.0179,2.81,2.81,0,5,4,-0.21,flat,,first print
 2018-12-12,cpi,data release,no,2018-12-12,2018-12-11,CPI 2018-11: +0.02% m/m; Core CPI 2018-11: +0.21% m/m,,0.0194,-0.1893,2.78,2.77,-1,0,0,0.69,easing or cooling inflation,,first print
@@ -1792,7 +1792,7 @@ date,event,subtype,in_rates_test,trading_day,prev_trading_day,detail,change_bp,f
 2018-12-19,fomc,scheduled,yes,2018-12-19,2018-12-18,Target 2.00-2.25% to 2.25-2.50%,25,,,2.65,2.63,-2,-2,-1,-1.57,weaker growth,,last day of the meeting
 2018-12-21,pce,data release,no,2018-12-21,2018-12-20,PCE prices 2018-11: +0.06% m/m; Core PCE prices 2018-11: +0.15% m/m; PCE spending 2018-11: +0.38% m/m,,0.0561,-0.1101,2.67,2.63,-4,2,1,-2.15,weaker growth,,first print
 2019-01-11,cpi,data release,no,2019-01-11,2019-01-10,CPI 2018-12: -0.06% m/m; Core CPI 2018-12: +0.21% m/m,,-0.0565,-0.2389,2.56,2.55,-1,1,2,0.01,easing or cooling inflation,,first print
-2019-01-30,fomc,scheduled,yes,2019-01-30,2019-01-29,Target 2.25-2.50% to 2.25-2.50%,0,,,2.56,2.52,-4,6,6,1.52,easing or cooling inflation,,last day of the meeting
+2019-01-30,fomc,scheduled,yes,2019-01-30,2019-01-29,Target 2.25-2.50% to 2.25-2.50%,0,,,2.56,2.52,-4,6,6,1.53,easing or cooling inflation,,last day of the meeting
 2019-02-11,cpi,revision only,no,2019-02-11,2019-02-08,Consumer price index,,,,2.45,2.48,3,0,0,0.15,growth news,,revision only (no new month)
 2019-02-13,cpi,data release,no,2019-02-13,2019-02-12,CPI 2019-01: -0.02% m/m; Core CPI 2019-01: +0.24% m/m,,-0.0198,-0.1805,2.5,2.53,3,5,3,0.29,growth news,,first print
 2019-02-14,retail_sales,data release,no,2019-02-14,2019-02-13,Retail sales 2018-12: -1.24% m/m,,-1.2444,-1.5849,2.53,2.5,-3,-2,-1,-0.19,weaker growth,,first print
@@ -1844,9 +1844,9 @@ date,event,subtype,in_rates_test,trading_day,prev_trading_day,detail,change_bp,f
 2020-02-13,cpi,data release,no,2020-02-13,2020-02-12,CPI 2020-01: +0.15% m/m; Core CPI 2020-01: +0.24% m/m,,0.1455,-0.0436,1.44,1.44,0,1,1,-0.08,flat,,first print
 2020-02-14,retail_sales,data release,no,2020-02-14,2020-02-13,Retail sales 2020-01: +0.26% m/m,,0.2648,-0.186,1.44,1.42,-2,-1,-1,0.15,easing or cooling inflation,,first print
 2020-02-28,pce,data release,no,2020-02-28,2020-02-27,PCE prices 2020-01: +0.10% m/m; Core PCE prices 2020-01: +0.13% m/m; PCE spending 2020-01: +0.20% m/m,,0.1032,-0.024,1.11,0.86,-25,-15,-12,-0.77,weaker growth,,first print
-2020-03-03,fomc,unscheduled_rate_change,yes,2020-03-03,2020-03-02,Target 1.50-1.75% to 1.00-1.25%,-50,,,0.84,0.71,-13,2,4,-2.79,weaker growth,,released date from the Fed page
+2020-03-03,fomc,unscheduled_rate_change,yes,2020-03-03,2020-03-02,Target 1.50-1.75% to 1.00-1.25%,-50,,,0.84,0.71,-13,2,4,-2.78,weaker growth,,released date from the Fed page
 2020-03-11,cpi,data release,no,2020-03-11,2020-03-10,CPI 2020-02: +0.09% m/m; Core CPI 2020-02: +0.22% m/m,,0.0889,-0.1158,0.5,0.5,0,-8,-4,-5.05,flat,,first print
-2020-03-15,fomc,unscheduled_rate_change,yes,2020-03-16,2020-03-13,Target 1.00-1.25% to 0.00-0.25%,-100,,,0.49,0.36,-13,-23,-17,-12,weaker growth,,last day of the meeting
+2020-03-15,fomc,unscheduled_rate_change,yes,2020-03-16,2020-03-13,Target 1.00-1.25% to 0.00-0.25%,-100,,,0.49,0.36,-13,-23,-17,-11.99,weaker growth,,last day of the meeting
 2020-03-17,retail_sales,data release,no,2020-03-17,2020-03-16,Retail sales 2020-02: -0.53% m/m,,-0.5306,-0.9357,0.36,0.47,11,-14,-10,5.89,growth news,,first print
 2020-03-23,fomc,unscheduled_statement,no,2020-03-23,2020-03-20,Target 0.00-0.25% to 0.00-0.25%,0,,,0.37,0.28,-9,6,5,-2.55,weaker growth,,released date from the Fed page
 2020-03-27,pce,data release,no,2020-03-27,2020-03-26,PCE prices 2020-02: +0.09% m/m; Core PCE prices 2020-02: +0.16% m/m; PCE spending 2020-02: +0.19% m/m,,0.0894,-0.0585,0.3,0.25,-5,-18,-13,-3.47,weaker growth,,first print
@@ -1856,7 +1856,7 @@ date,event,subtype,in_rates_test,trading_day,prev_trading_day,detail,change_bp,f
 2020-04-30,pce,data release,no,2020-04-30,2020-04-29,PCE prices 2020-03: -0.27% m/m; Core PCE prices 2020-03: -0.08% m/m; PCE spending 2020-03: -7.55% m/m,,-0.2681,-0.4173,0.2,0.2,0,-6,-7,-1.18,flat,,first print
 2020-05-12,cpi,data release,no,2020-05-12,2020-05-11,CPI 2020-04: -0.80% m/m; Core CPI 2020-04: -0.45% m/m,,-0.7951,-0.9209,0.17,0.17,0,-3,-4,-2.07,flat,,first print
 2020-05-15,retail_sales,data release,no,2020-05-15,2020-05-14,Retail sales 2020-04: -16.45% m/m,,-16.4496,-15.9936,0.16,0.16,0,4,3,0.57,flat,,first print
-2020-05-29,pce,data release,no,2020-05-29,2020-05-28,PCE prices 2020-04: -0.47% m/m; Core PCE prices 2020-04: -0.39% m/m; PCE spending 2020-04: -13.62% m/m,,-0.4705,-0.5805,0.17,0.16,-1,-3,-3,0.59,easing or cooling inflation,,first print
+2020-05-29,pce,data release,no,2020-05-29,2020-05-28,PCE prices 2020-04: -0.47% m/m; Core PCE prices 2020-04: -0.39% m/m; PCE spending 2020-04: -13.62% m/m,,-0.4705,-0.5805,0.17,0.16,-1,-3,-3,0.6,easing or cooling inflation,,first print
 2020-06-10,cpi,data release,no,2020-06-10,2020-06-09,CPI 2020-05: -0.05% m/m; Core CPI 2020-05: -0.06% m/m,,-0.0524,-0.0841,0.2,0.17,-3,2,1,-0.55,weaker growth,fomc,first print
 2020-06-10,fomc,scheduled,yes,2020-06-10,2020-06-09,Target 0.00-0.25% to 0.00-0.25%,0,,,0.2,0.17,-3,2,1,-0.55,weaker growth,cpi,last day of the meeting
 2020-06-16,retail_sales,data release,no,2020-06-16,2020-06-15,Retail sales 2020-05: +17.69% m/m,,17.6862,19.4042,0.19,0.21,2,4,4,1.88,growth news,,first print
@@ -1873,7 +1873,7 @@ date,event,subtype,in_rates_test,trading_day,prev_trading_day,detail,change_bp,f
 2020-09-16,fomc,scheduled,yes,2020-09-16,2020-09-15,Target 0.00-0.25% to 0.00-0.25%,0,,,0.14,0.14,0,3,1,-0.4,flat,retail_sales,last day of the meeting
 2020-09-16,retail_sales,data release,no,2020-09-16,2020-09-15,Retail sales 2020-08: +0.56% m/m,,0.5552,0.0706,0.14,0.14,0,3,1,-0.4,flat,fomc,first print
 2020-10-01,pce,data release,no,2020-10-01,2020-09-30,PCE prices 2020-08: +0.32% m/m; Core PCE prices 2020-08: +0.33% m/m; PCE spending 2020-08: +0.99% m/m,,0.3163,0.2222,0.13,0.14,1,-2,0,0.78,growth news,,first print
-2020-10-13,cpi,data release,no,2020-10-13,2020-10-09,CPI 2020-09: +0.20% m/m; Core CPI 2020-09: +0.19% m/m,,0.2033,0.0932,0.16,0.16,0,-4,-3,-0.42,flat,,first print
+2020-10-13,cpi,data release,no,2020-10-13,2020-10-09,CPI 2020-09: +0.20% m/m; Core CPI 2020-09: +0.19% m/m,,0.2033,0.0932,0.16,0.16,0,-4,-3,-0.41,flat,,first print
 2020-10-16,retail_sales,data release,no,2020-10-16,2020-10-15,Retail sales 2020-09: +1.91% m/m,,1.9068,1.3951,0.14,0.14,0,1,2,-0.06,flat,,first print
 2020-10-30,pce,data release,no,2020-10-30,2020-10-29,PCE prices 2020-09: +0.16% m/m; Core PCE prices 2020-09: +0.18% m/m; PCE spending 2020-09: +1.40% m/m,,0.1614,0.057,0.16,0.14,-2,-2,-1,-1.45,weaker growth,,first print
 2020-11-05,fomc,scheduled,yes,2020-11-05,2020-11-04,Target 0.00-0.25% to 0.00-0.25%,0,,,0.14,0.14,0,-1,2,2.12,flat,,last day of the meeting
@@ -1890,7 +1890,7 @@ date,event,subtype,in_rates_test,trading_day,prev_trading_day,detail,change_bp,f
 2021-01-29,pce,data release,no,2021-01-29,2021-01-28,PCE prices 2020-12: +0.43% m/m; Core PCE prices 2020-12: +0.31% m/m; PCE spending 2020-12: -0.19% m/m,,0.4253,0.3324,0.12,0.11,-1,3,0,-1.84,weaker growth,,first print
 2021-02-08,cpi,revision only,no,2021-02-08,2021-02-05,Consumer price index,,,,0.09,0.11,2,3,1,0.96,growth news,,revision only (no new month)
 2021-02-10,cpi,data release,no,2021-02-10,2021-02-09,CPI 2021-01: +0.26% m/m; Core CPI 2021-01: +0.03% m/m,,0.2565,0.1483,0.11,0.11,0,0,-1,-0.08,flat,,first print
-2021-02-17,retail_sales,data release,no,2021-02-17,2021-02-16,Retail sales 2021-01: +5.29% m/m,,5.2893,4.7944,0.13,0.11,-2,-2,-3,-0.2,weaker growth,,first print
+2021-02-17,retail_sales,data release,no,2021-02-17,2021-02-16,Retail sales 2021-01: +5.29% m/m,,5.2893,4.7944,0.13,0.11,-2,-2,-3,-0.19,weaker growth,,first print
 2021-02-26,pce,data release,no,2021-02-26,2021-02-25,PCE prices 2021-01: +0.34% m/m; Core PCE prices 2021-01: +0.25% m/m; PCE spending 2021-01: +2.35% m/m,,0.3397,0.2347,0.17,0.14,-3,5,1,-0.28,weaker growth,,first print
 2021-03-10,cpi,data release,no,2021-03-10,2021-03-09,CPI 2021-02: +0.35% m/m; Core CPI 2021-02: +0.10% m/m,,0.3546,0.2406,0.17,0.16,-1,6,5,0.67,easing or cooling inflation,,first print
 2021-03-16,retail_sales,data release,no,2021-03-16,2021-03-15,Retail sales 2021-02: -3.01% m/m,,-3.0111,-4.0796,0.14,0.15,1,5,3,-0.41,tightening or inflation news,,first print
@@ -1900,12 +1900,12 @@ date,event,subtype,in_rates_test,trading_day,prev_trading_day,detail,change_bp,f
 2021-04-15,retail_sales,data release,no,2021-04-15,2021-04-14,Retail sales 2021-03: +9.82% m/m,,9.8224,8.9694,0.16,0.16,0,-1,0,1.06,flat,,first print
 2021-04-26,retail_sales,revision only,no,2021-04-26,2021-04-23,Advance retail sales,,,,0.16,0.18,2,3,2,0.41,growth news,,revision only (no new month)
 2021-04-28,fomc,scheduled,yes,2021-04-28,2021-04-27,Target 0.00-0.25% to 0.00-0.25%,0,,,0.17,0.17,0,3,2,-0.07,flat,,last day of the meeting
-2021-04-30,pce,data release,no,2021-04-30,2021-04-29,PCE prices 2021-03: +0.52% m/m; Core PCE prices 2021-03: +0.36% m/m; PCE spending 2021-03: +4.17% m/m,,0.5155,0.3892,0.16,0.16,0,1,-1,-0.82,flat,,first print
+2021-04-30,pce,data release,no,2021-04-30,2021-04-29,PCE prices 2021-03: +0.52% m/m; Core PCE prices 2021-03: +0.36% m/m; PCE spending 2021-03: +4.17% m/m,,0.5155,0.3892,0.16,0.16,0,1,-1,-0.83,flat,,first print
 2021-05-12,cpi,data release,no,2021-05-12,2021-05-11,CPI 2021-04: +0.77% m/m; Core CPI 2021-04: +0.92% m/m,,0.77,0.5523,0.16,0.16,0,4,1,-2.34,flat,,first print
 2021-05-14,retail_sales,data release,no,2021-05-14,2021-05-13,Retail sales 2021-04: +0.02% m/m,,0.0219,-2.4281,0.16,0.16,0,3,0,1.79,flat,,first print
 2021-05-28,pce,data release,no,2021-05-28,2021-05-27,PCE prices 2021-04: +0.61% m/m; Core PCE prices 2021-04: +0.66% m/m; PCE spending 2021-04: +0.52% m/m,,0.6068,0.4076,0.14,0.14,0,-2,0,0.04,flat,,first print
 2021-06-10,cpi,data release,no,2021-06-10,2021-06-09,CPI 2021-05: +0.64% m/m; Core CPI 2021-05: +0.74% m/m,,0.6442,0.3043,0.16,0.14,-2,6,3,0.41,easing or cooling inflation,,first print
-2021-06-15,retail_sales,data release,no,2021-06-15,2021-06-14,Retail sales 2021-05: -1.35% m/m,,-1.3463,-5.145,0.16,0.16,0,2,2,-0.3,flat,,first print
+2021-06-15,retail_sales,data release,no,2021-06-15,2021-06-14,Retail sales 2021-05: -1.35% m/m,,-1.3463,-5.145,0.16,0.16,0,2,2,-0.29,flat,,first print
 2021-06-16,fomc,scheduled,yes,2021-06-16,2021-06-15,Target 0.00-0.25% to 0.00-0.25%,0,,,0.16,0.21,5,-5,-6,-0.46,tightening or inflation news,,last day of the meeting
 2021-06-25,pce,data release,no,2021-06-25,2021-06-24,PCE prices 2021-05: +0.45% m/m; Core PCE prices 2021-05: +0.48% m/m; PCE spending 2021-05: +0.02% m/m,,0.4487,0.1516,0.26,0.28,2,1,4,0.31,growth news,,first print
 2021-07-13,cpi,data release,no,2021-07-13,2021-07-12,CPI 2021-06: +0.90% m/m; Core CPI 2021-06: +0.88% m/m,,0.9049,0.5031,0.23,0.26,3,8,3,-0.55,tightening or inflation news,,first print
@@ -1917,22 +1917,22 @@ date,event,subtype,in_rates_test,trading_day,prev_trading_day,detail,change_bp,f
 2021-08-27,pce,data release,no,2021-08-27,2021-08-26,PCE prices 2021-07: +0.41% m/m; Core PCE prices 2021-07: +0.34% m/m; PCE spending 2021-07: +0.27% m/m,,0.4117,0.0819,0.25,0.22,-3,3,6,1.07,easing or cooling inflation,,first print
 2021-09-14,cpi,data release,no,2021-09-14,2021-09-13,CPI 2021-08: +0.27% m/m; Core CPI 2021-08: +0.10% m/m,,0.2744,-0.1558,0.21,0.21,0,-4,-4,-0.66,flat,,first print
 2021-09-16,retail_sales,data release,no,2021-09-16,2021-09-15,Retail sales 2021-08: +0.71% m/m,,0.7102,-0.5467,0.21,0.23,2,2,0,-0.05,tightening or inflation news,,first print
-2021-09-22,fomc,scheduled,yes,2021-09-22,2021-09-21,Target 0.00-0.25% to 0.00-0.25%,0,,,0.22,0.25,3,-3,-1,1,growth news,,last day of the meeting
+2021-09-22,fomc,scheduled,yes,2021-09-22,2021-09-21,Target 0.00-0.25% to 0.00-0.25%,0,,,0.22,0.25,3,-3,-1,1.01,growth news,,last day of the meeting
 2021-10-01,pce,data release,no,2021-10-01,2021-09-30,PCE prices 2021-08: +0.40% m/m; Core PCE prices 2021-08: +0.33% m/m; PCE spending 2021-08: +0.83% m/m,,0.4014,0.0609,0.28,0.27,-1,0,1,1.12,easing or cooling inflation,,first print
 2021-10-13,cpi,data release,no,2021-10-13,2021-10-12,CPI 2021-09: +0.41% m/m; Core CPI 2021-09: +0.24% m/m,,0.4124,-0.0114,0.35,0.37,2,4,3,0.43,growth news,,first print
 2021-10-15,retail_sales,data release,no,2021-10-15,2021-10-14,Retail sales 2021-09: +0.74% m/m,,0.7354,-0.5399,0.36,0.41,5,2,4,0.64,growth news,,first print
 2021-10-29,pce,data release,no,2021-10-29,2021-10-28,PCE prices 2021-09: +0.32% m/m; Core PCE prices 2021-09: +0.21% m/m; PCE spending 2021-09: +0.58% m/m,,0.32,-0.0244,0.5,0.48,-2,-1,-6,0.21,easing or cooling inflation,,first print
 2021-11-03,fomc,scheduled,yes,2021-11-03,2021-11-02,Target 0.00-0.25% to 0.00-0.25%,0,,,0.46,0.47,1,2,2,0.79,growth news,,last day of the meeting
 2021-11-10,cpi,data release,no,2021-11-10,2021-11-09,CPI 2021-10: +0.94% m/m; Core CPI 2021-10: +0.60% m/m,,0.9433,0.5056,0.41,0.51,10,12,7,-1.04,tightening or inflation news,,first print
-2021-11-16,retail_sales,data release,no,2021-11-16,2021-11-15,Retail sales 2021-10: +1.70% m/m,,1.6976,0.5066,0.53,0.54,1,0,-3,0.44,growth news,,first print
+2021-11-16,retail_sales,data release,no,2021-11-16,2021-11-15,Retail sales 2021-10: +1.70% m/m,,1.6976,0.5066,0.53,0.54,1,0,-3,0.43,growth news,,first print
 2021-11-24,pce,data release,no,2021-11-24,2021-11-23,PCE prices 2021-10: +0.63% m/m; Core PCE prices 2021-10: +0.43% m/m; PCE spending 2021-10: +1.33% m/m,,0.6316,0.2701,0.6,0.64,4,3,-1,0.3,growth news,,first print
 2021-12-10,cpi,data release,no,2021-12-10,2021-12-09,CPI 2021-11: +0.78% m/m; Core CPI 2021-11: +0.53% m/m,,0.7791,0.2728,0.7,0.67,-3,-4,-3,0.71,easing or cooling inflation,,first print
 2021-12-15,fomc,scheduled,yes,2021-12-15,2021-12-14,Target 0.00-0.25% to 0.00-0.25%,0,,,0.67,0.69,2,1,2,1.62,growth news,retail_sales,last day of the meeting
 2021-12-15,retail_sales,data release,no,2021-12-15,2021-12-14,Retail sales 2021-11: +0.26% m/m,,0.2568,-1.08,0.67,0.69,2,1,2,1.62,growth news,fomc,first print
-2021-12-23,pce,data release,no,2021-12-23,2021-12-22,PCE prices 2021-11: +0.61% m/m; Core PCE prices 2021-11: +0.46% m/m; PCE spending 2021-11: +0.64% m/m,,0.6094,0.1932,0.68,0.71,3,2,0,0.72,growth news,,first print
+2021-12-23,pce,data release,no,2021-12-23,2021-12-22,PCE prices 2021-11: +0.61% m/m; Core PCE prices 2021-11: +0.46% m/m; PCE spending 2021-11: +0.64% m/m,,0.6094,0.1932,0.68,0.71,3,2,0,0.71,growth news,,first print
 2022-01-12,cpi,data release,no,2022-01-12,2022-01-11,CPI 2021-12: +0.47% m/m; Core CPI 2021-12: +0.55% m/m,,0.4705,-0.0859,0.9,0.92,2,-5,-6,0.13,growth news,,first print
-2022-01-14,retail_sales,data release,no,2022-01-14,2022-01-13,Retail sales 2021-12: -1.91% m/m,,-1.9144,-3.3907,0.91,0.99,8,2,1,0.08,growth news,,first print
-2022-01-26,fomc,scheduled,yes,2022-01-26,2022-01-25,Target 0.00-0.25% to 0.00-0.25%,0,,,1.02,1.13,11,-3,-3,-0.29,tightening or inflation news,,last day of the meeting
+2022-01-14,retail_sales,data release,no,2022-01-14,2022-01-13,Retail sales 2021-12: -1.91% m/m,,-1.9144,-3.3907,0.91,0.99,8,2,1,0.09,growth news,,first print
+2022-01-26,fomc,scheduled,yes,2022-01-26,2022-01-25,Target 0.00-0.25% to 0.00-0.25%,0,,,1.02,1.13,11,-3,-3,-0.3,tightening or inflation news,,last day of the meeting
 2022-01-28,pce,data release,no,2022-01-28,2022-01-27,PCE prices 2021-12: +0.45% m/m; Core PCE prices 2021-12: +0.50% m/m; PCE spending 2021-12: -0.58% m/m,,0.4476,-0.0172,1.18,1.15,-3,4,4,2.46,easing or cooling inflation,,first print
 2022-02-08,cpi,revision only,no,2022-02-08,2022-02-07,Consumer price index,,,,1.3,1.35,5,2,2,1.02,growth news,,revision only (no new month)
 2022-02-10,cpi,data release,no,2022-02-10,2022-02-09,CPI 2022-01: +0.65% m/m; Core CPI 2022-01: +0.58% m/m,,0.6451,0.0719,1.36,1.61,25,3,3,-1.69,tightening or inflation news,,first print
@@ -1941,18 +1941,18 @@ date,event,subtype,in_rates_test,trading_day,prev_trading_day,detail,change_bp,f
 2022-03-10,cpi,data release,no,2022-03-10,2022-03-09,CPI 2022-02: +0.80% m/m; Core CPI 2022-02: +0.51% m/m,,0.7977,0.1911,1.68,1.72,4,9,2,-0.47,tightening or inflation news,,first print
 2022-03-16,fomc,scheduled,yes,2022-03-16,2022-03-15,Target 0.00-0.25% to 0.25-0.50%,25,,,1.85,1.95,10,-8,-4,2.6,growth news,retail_sales,last day of the meeting
 2022-03-16,retail_sales,data release,no,2022-03-16,2022-03-15,Retail sales 2022-02: +0.31% m/m,,0.3065,-0.8565,1.85,1.95,10,-8,-4,2.6,growth news,fomc,first print
-2022-03-31,pce,data release,no,2022-03-31,2022-03-30,PCE prices 2022-02: +0.58% m/m; Core PCE prices 2022-02: +0.35% m/m; PCE spending 2022-02: +0.21% m/m,,0.5789,0.0899,2.31,2.28,-3,-7,-2,-1.54,weaker growth,,first print
+2022-03-31,pce,data release,no,2022-03-31,2022-03-30,PCE prices 2022-02: +0.58% m/m; Core PCE prices 2022-02: +0.35% m/m; PCE spending 2022-02: +0.21% m/m,,0.5789,0.0899,2.31,2.28,-3,-7,-2,-1.55,weaker growth,,first print
 2022-04-12,cpi,data release,no,2022-04-12,2022-04-11,CPI 2022-03: +1.24% m/m; Core CPI 2022-03: +0.32% m/m,,1.2408,0.6041,2.5,2.39,-11,-6,-5,-0.29,weaker growth,,first print
 2022-04-14,retail_sales,data release,no,2022-04-14,2022-04-13,Retail sales 2022-03: +0.50% m/m,,0.4995,-0.9592,2.37,2.47,10,8,9,-1.28,tightening or inflation news,,first print
-2022-04-25,retail_sales,revision only,no,2022-04-25,2022-04-22,Advance retail sales,,,,2.72,2.63,-9,-10,-7,0.7,easing or cooling inflation,,revision only (no new month)
+2022-04-25,retail_sales,revision only,no,2022-04-25,2022-04-22,Advance retail sales,,,,2.72,2.63,-9,-10,-7,0.69,easing or cooling inflation,,revision only (no new month)
 2022-04-29,pce,data release,no,2022-04-29,2022-04-28,PCE prices 2022-03: +0.87% m/m; Core PCE prices 2022-03: +0.29% m/m; PCE spending 2022-03: +1.11% m/m,,0.8661,0.3576,2.63,2.7,7,-9,-9,-3.54,tightening or inflation news,,first print
 2022-05-04,fomc,scheduled,yes,2022-05-04,2022-05-03,Target 0.25-0.50% to 0.75-1.00%,50,,,2.78,2.66,-12,3,3,3.01,easing or cooling inflation,,last day of the meeting
 2022-05-11,cpi,data release,no,2022-05-11,2022-05-10,CPI 2022-04: +0.33% m/m; Core CPI 2022-04: +0.57% m/m,,0.3319,-0.3549,2.62,2.66,4,8,5,-1.93,tightening or inflation news,,first print
 2022-05-17,retail_sales,data release,no,2022-05-17,2022-05-16,Retail sales 2022-04: +0.90% m/m,,0.9027,0.3034,2.58,2.71,13,4,3,2.13,growth news,,first print
 2022-05-27,pce,data release,no,2022-05-27,2022-05-26,PCE prices 2022-04: +0.25% m/m; Core PCE prices 2022-04: +0.34% m/m; PCE spending 2022-04: +0.90% m/m,,0.2471,-0.288,2.46,2.47,1,-1,1,2.58,growth news,,first print
 2022-06-10,cpi,data release,no,2022-06-10,2022-06-09,CPI 2022-05: +0.97% m/m; Core CPI 2022-05: +0.63% m/m,,0.9738,0.3127,2.83,3.06,23,5,1,-3,tightening or inflation news,,first print
-2022-06-15,fomc,scheduled,yes,2022-06-15,2022-06-14,Target 0.75-1.00% to 1.50-1.75%,75,,,3.45,3.2,-25,12,10,1.55,easing or cooling inflation,retail_sales,last day of the meeting
-2022-06-15,retail_sales,data release,no,2022-06-15,2022-06-14,Retail sales 2022-05: -0.27% m/m,,-0.2668,-0.9024,3.45,3.2,-25,12,10,1.55,easing or cooling inflation,fomc,first print
+2022-06-15,fomc,scheduled,yes,2022-06-15,2022-06-14,Target 0.75-1.00% to 1.50-1.75%,75,,,3.45,3.2,-25,12,10,1.54,easing or cooling inflation,retail_sales,last day of the meeting
+2022-06-15,retail_sales,data release,no,2022-06-15,2022-06-14,Retail sales 2022-05: -0.27% m/m,,-0.2668,-0.9024,3.45,3.2,-25,12,10,1.54,easing or cooling inflation,fomc,first print
 2022-06-30,pce,data release,no,2022-06-30,2022-06-29,PCE prices 2022-05: +0.59% m/m; Core PCE prices 2022-05: +0.35% m/m; PCE spending 2022-05: +0.19% m/m,,0.5876,0.078,3.06,2.92,-14,-1,-3,-0.96,weaker growth,,first print
 2022-07-13,cpi,data release,no,2022-07-13,2022-07-12,CPI 2022-06: +1.32% m/m; Core CPI 2022-06: +0.71% m/m,,1.3222,0.6385,3.03,3.13,10,1,-1,-0.39,tightening or inflation news,,first print
 2022-07-15,retail_sales,data release,no,2022-07-15,2022-07-14,Retail sales 2022-06: +1.00% m/m,,1.0001,0.3366,3.15,3.13,-2,5,2,1.96,easing or cooling inflation,,first print
@@ -1960,16 +1960,16 @@ date,event,subtype,in_rates_test,trading_day,prev_trading_day,detail,change_bp,f
 2022-07-29,pce,data release,no,2022-07-29,2022-07-28,PCE prices 2022-06: +0.95% m/m; Core PCE prices 2022-06: +0.59% m/m; PCE spending 2022-06: +1.07% m/m,,0.9514,0.4389,2.85,2.89,4,6,5,1.45,growth news,,first print
 2022-08-10,cpi,data release,no,2022-08-10,2022-08-09,CPI 2022-07: -0.02% m/m; Core CPI 2022-07: +0.31% m/m,,-0.0193,-0.7402,3.28,3.23,-5,-5,-4,2.36,easing or cooling inflation,,first print
 2022-08-17,retail_sales,data release,no,2022-08-17,2022-08-16,Retail sales 2022-07: +0.03% m/m,,0.0337,-0.6584,3.25,3.28,3,4,2,-0.91,tightening or inflation news,,first print
-2022-08-26,pce,data release,no,2022-08-26,2022-08-25,PCE prices 2022-07: -0.07% m/m; Core PCE prices 2022-07: +0.08% m/m; PCE spending 2022-07: +0.14% m/m,,-0.0666,-0.6144,3.35,3.37,2,-4,-3,-3.36,tightening or inflation news,,first print
-2022-09-13,cpi,data release,no,2022-09-13,2022-09-12,CPI 2022-08: +0.12% m/m; Core CPI 2022-08: +0.57% m/m,,0.1182,-0.5633,3.58,3.75,17,4,2,-4.28,tightening or inflation news,,first print
+2022-08-26,pce,data release,no,2022-08-26,2022-08-25,PCE prices 2022-07: -0.07% m/m; Core PCE prices 2022-07: +0.08% m/m; PCE spending 2022-07: +0.14% m/m,,-0.0666,-0.6144,3.35,3.37,2,-4,-3,-3.37,tightening or inflation news,,first print
+2022-09-13,cpi,data release,no,2022-09-13,2022-09-12,CPI 2022-08: +0.12% m/m; Core CPI 2022-08: +0.57% m/m,,0.1182,-0.5633,3.58,3.75,17,4,2,-4.29,tightening or inflation news,,first print
 2022-09-15,retail_sales,data release,no,2022-09-15,2022-09-14,Retail sales 2022-08: +0.29% m/m,,0.2922,-0.5152,3.78,3.87,9,-5,-3,-1.03,tightening or inflation news,,first print
 2022-09-21,fomc,scheduled,yes,2022-09-21,2022-09-20,Target 2.25-2.50% to 3.00-3.25%,75,,,3.96,4.02,6,-1,-2,-1.67,tightening or inflation news,,last day of the meeting
 2022-09-30,pce,data release,no,2022-09-30,2022-09-29,PCE prices 2022-08: +0.29% m/m; Core PCE prices 2022-08: +0.56% m/m; PCE spending 2022-08: +0.39% m/m,,0.2853,-0.2307,4.16,4.22,6,-4,-4,-1.42,tightening or inflation news,,first print
 2022-10-13,cpi,data release,no,2022-10-13,2022-10-12,CPI 2022-09: +0.39% m/m; Core CPI 2022-09: +0.58% m/m,,0.386,-0.2775,4.28,4.47,19,6,5,2.42,growth news,,first print
-2022-10-14,retail_sales,data release,no,2022-10-14,2022-10-13,Retail sales 2022-09: -0.00% m/m,,-0.0023,-0.7625,4.47,4.48,1,6,7,-2.44,tightening or inflation news,,first print
+2022-10-14,retail_sales,data release,no,2022-10-14,2022-10-13,Retail sales 2022-09: -0.00% m/m,,-0.0023,-0.7625,4.47,4.48,1,6,7,-2.45,tightening or inflation news,,first print
 2022-10-28,pce,data release,no,2022-10-28,2022-10-27,PCE prices 2022-09: +0.33% m/m; Core PCE prices 2022-09: +0.45% m/m; PCE spending 2022-09: +0.65% m/m,,0.3331,-0.1717,4.3,4.41,11,5,6,2.34,growth news,,first print
 2022-11-02,fomc,scheduled,yes,2022-11-02,2022-11-01,Target 3.00-3.25% to 3.75-4.00%,75,,,4.54,4.61,7,3,2,-2.66,tightening or inflation news,,last day of the meeting
-2022-11-10,cpi,data release,no,2022-11-10,2022-11-09,CPI 2022-10: +0.44% m/m; Core CPI 2022-10: +0.27% m/m,,0.4384,-0.223,4.61,4.34,-27,-6,-3,5.69,easing or cooling inflation,,first print
+2022-11-10,cpi,data release,no,2022-11-10,2022-11-09,CPI 2022-10: +0.44% m/m; Core CPI 2022-10: +0.27% m/m,,0.4384,-0.223,4.61,4.34,-27,-6,-3,5.7,easing or cooling inflation,,first print
 2022-11-16,retail_sales,data release,no,2022-11-16,2022-11-15,Retail sales 2022-10: +1.27% m/m,,1.2721,0.5778,4.37,4.35,-2,-5,-6,-1.01,weaker growth,,first print
 2022-12-01,pce,data release,no,2022-12-01,2022-11-30,PCE prices 2022-10: +0.34% m/m; Core PCE prices 2022-10: +0.22% m/m; PCE spending 2022-10: +0.84% m/m,,0.3351,-0.1735,4.38,4.25,-13,4,2,0,weaker growth,,first print
 2022-12-13,cpi,data release,no,2022-12-13,2022-12-12,CPI 2022-11: +0.10% m/m; Core CPI 2022-11: +0.20% m/m,,0.0963,-0.5295,4.39,4.22,-17,-4,-4,0.68,easing or cooling inflation,,first print
@@ -1985,7 +1985,7 @@ date,event,subtype,in_rates_test,trading_day,prev_trading_day,detail,change_bp,f
 2023-02-15,retail_sales,data release,no,2023-02-15,2023-02-14,Retail sales 2023-01: +2.96% m/m,,2.963,2.48,4.6,4.62,2,6,4,0.52,growth news,,first print
 2023-02-24,pce,data release,no,2023-02-24,2023-02-23,PCE prices 2023-01: +0.62% m/m; Core PCE prices 2023-01: +0.57% m/m; PCE spending 2023-01: +1.76% m/m,,0.6194,0.1887,4.66,4.78,12,-3,-1,-1.06,tightening or inflation news,,first print
 2023-03-14,cpi,data release,no,2023-03-14,2023-03-13,CPI 2023-02: +0.37% m/m; Core CPI 2023-02: +0.45% m/m,,0.37,-0.1448,4.03,4.2,17,9,7,1.74,growth news,,first print
-2023-03-15,retail_sales,data release,no,2023-03-15,2023-03-14,Retail sales 2023-02: -0.40% m/m,,-0.4005,-1.0257,4.2,3.93,-27,-2,-2,-0.77,weaker growth,,first print
+2023-03-15,retail_sales,data release,no,2023-03-15,2023-03-14,Retail sales 2023-02: -0.40% m/m,,-0.4005,-1.0257,4.2,3.93,-27,-2,-2,-0.76,weaker growth,,first print
 2023-03-22,fomc,scheduled,yes,2023-03-22,2023-03-21,Target 4.50-4.75% to 4.75-5.00%,25,,,4.17,3.96,-21,6,5,-1.72,weaker growth,,last day of the meeting
 2023-03-31,pce,data release,no,2023-03-31,2023-03-30,PCE prices 2023-02: +0.26% m/m; Core PCE prices 2023-02: +0.30% m/m; PCE spending 2023-02: +0.15% m/m,,0.263,-0.1726,4.1,4.06,-4,0,-2,1.55,easing or cooling inflation,,first print
 2023-04-12,cpi,data release,no,2023-04-12,2023-04-11,CPI 2023-03: +0.05% m/m; Core CPI 2023-03: +0.38% m/m,,0.053,-0.4333,4.03,3.95,-8,-7,-2,-0.49,weaker growth,,first print
@@ -1995,7 +1995,7 @@ date,event,subtype,in_rates_test,trading_day,prev_trading_day,detail,change_bp,f
 2023-05-03,fomc,scheduled,yes,2023-05-03,2023-05-02,Target 4.75-5.00% to 5.00-5.25%,25,,,3.97,3.89,-8,1,0,-0.55,weaker growth,,last day of the meeting
 2023-05-10,cpi,data release,no,2023-05-10,2023-05-09,CPI 2023-04: +0.37% m/m; Core CPI 2023-04: +0.41% m/m,,0.3678,-0.0391,4.01,3.9,-11,-9,-6,0.45,easing or cooling inflation,,first print
 2023-05-16,retail_sales,data release,no,2023-05-16,2023-05-15,Retail sales 2023-04: +0.42% m/m,,0.4205,0.2154,3.99,4.06,7,-1,0,-0.7,tightening or inflation news,,first print
-2023-05-26,pce,data release,no,2023-05-26,2023-05-25,PCE prices 2023-04: +0.36% m/m; Core PCE prices 2023-04: +0.38% m/m; PCE spending 2023-04: +0.84% m/m,,0.3639,0.0211,4.5,4.54,4,1,-2,1.34,growth news,,first print
+2023-05-26,pce,data release,no,2023-05-26,2023-05-25,PCE prices 2023-04: +0.36% m/m; Core PCE prices 2023-04: +0.38% m/m; PCE spending 2023-04: +0.84% m/m,,0.3639,0.0211,4.5,4.54,4,1,-2,1.35,growth news,,first print
 2023-06-13,cpi,data release,no,2023-06-13,2023-06-12,CPI 2023-05: +0.12% m/m; Core CPI 2023-05: +0.44% m/m,,0.1241,-0.2804,4.55,4.67,12,3,3,0.76,growth news,,first print
 2023-06-14,fomc,scheduled,yes,2023-06-14,2023-06-13,Target 5.00-5.25% to 5.00-5.25%,0,,,4.67,4.74,7,3,1,-0.01,tightening or inflation news,,last day of the meeting
 2023-06-15,retail_sales,data release,no,2023-06-15,2023-06-14,Retail sales 2023-05: +0.34% m/m,,0.3449,0.2374,4.74,4.62,-12,1,0,1.24,easing or cooling inflation,,first print
@@ -2007,7 +2007,7 @@ date,event,subtype,in_rates_test,trading_day,prev_trading_day,detail,change_bp,f
 2023-08-10,cpi,data release,no,2023-08-10,2023-08-09,CPI 2023-07: +0.17% m/m; Core CPI 2023-07: +0.16% m/m,,0.1669,-0.0874,4.79,4.82,3,2,-1,0.03,growth news,,first print
 2023-08-15,retail_sales,data release,no,2023-08-15,2023-08-14,Retail sales 2023-07: +0.73% m/m,,0.7293,0.5922,4.96,4.92,-4,-5,-4,-1.16,weaker growth,,first print
 2023-08-31,pce,data release,no,2023-08-31,2023-08-30,PCE prices 2023-07: +0.21% m/m; Core PCE prices 2023-07: +0.22% m/m; PCE spending 2023-07: +0.79% m/m,,0.2131,-0.0308,4.9,4.85,-5,-1,-2,-0.06,weaker growth,,first print
-2023-09-13,cpi,data release,no,2023-09-13,2023-09-12,CPI 2023-08: +0.63% m/m; Core CPI 2023-08: +0.28% m/m,,0.6312,0.3602,4.98,4.96,-2,1,1,0.05,easing or cooling inflation,,first print
+2023-09-13,cpi,data release,no,2023-09-13,2023-09-12,CPI 2023-08: +0.63% m/m; Core CPI 2023-08: +0.28% m/m,,0.6312,0.3602,4.98,4.96,-2,1,1,0.06,easing or cooling inflation,,first print
 2023-09-14,retail_sales,data release,no,2023-09-14,2023-09-13,Retail sales 2023-08: +0.56% m/m,,0.5606,0.3377,4.96,5,4,-1,-1,0.85,growth news,,first print
 2023-09-20,fomc,scheduled,yes,2023-09-20,2023-09-19,Target 5.25-5.50% to 5.25-5.50%,0,,,5.08,5.12,4,-3,-2,-0.93,tightening or inflation news,,last day of the meeting
 2023-09-29,pce,data release,no,2023-09-29,2023-09-28,PCE prices 2023-08: +0.39% m/m; Core PCE prices 2023-08: +0.14% m/m; PCE spending 2023-08: +0.45% m/m,,0.3943,0.1148,5.04,5.03,-1,-5,-4,-0.25,weaker growth,,first print
@@ -2016,7 +2016,7 @@ date,event,subtype,in_rates_test,trading_day,prev_trading_day,detail,change_bp,f
 2023-10-27,pce,data release,no,2023-10-27,2023-10-26,PCE prices 2023-09: +0.36% m/m; Core PCE prices 2023-09: +0.30% m/m; PCE spending 2023-09: +0.74% m/m,,0.3564,0.0737,5.02,4.99,-3,2,0,-0.5,weaker growth,,first print
 2023-11-01,fomc,scheduled,yes,2023-11-01,2023-10-31,Target 5.25-5.50% to 5.25-5.50%,0,,,5.07,4.95,-12,-4,-1,0.95,easing or cooling inflation,,last day of the meeting
 2023-11-14,cpi,data release,no,2023-11-14,2023-11-13,CPI 2023-10: +0.04% m/m; Core CPI 2023-10: +0.23% m/m,,0.0449,-0.2577,5.02,4.8,-22,-6,-3,2.2,easing or cooling inflation,,first print
-2023-11-15,retail_sales,data release,no,2023-11-15,2023-11-14,Retail sales 2023-10: -0.11% m/m,,-0.1059,-0.4436,4.8,4.9,10,1,3,0.2,growth news,,first print
+2023-11-15,retail_sales,data release,no,2023-11-15,2023-11-14,Retail sales 2023-10: -0.11% m/m,,-0.1059,-0.4436,4.8,4.9,10,1,3,0.21,growth news,,first print
 2023-11-30,pce,data release,no,2023-11-30,2023-11-29,PCE prices 2023-10: +0.05% m/m; Core PCE prices 2023-10: +0.16% m/m; PCE spending 2023-10: +0.22% m/m,,0.0495,-0.2312,4.64,4.73,9,1,2,0.37,growth news,,first print
 2023-12-12,cpi,data release,no,2023-12-12,2023-12-11,CPI 2023-11: +0.10% m/m; Core CPI 2023-11: +0.28% m/m,,0.0969,-0.1687,4.71,4.73,2,-3,-3,0.36,growth news,,first print
 2023-12-13,fomc,scheduled,yes,2023-12-13,2023-12-12,Target 5.25-5.50% to 5.25-5.50%,0,,,4.73,4.46,-27,0,0,1.56,easing or cooling inflation,,last day of the meeting
@@ -2047,110 +2047,112 @@ date,event,subtype,in_rates_test,trading_day,prev_trading_day,detail,change_bp,f
 2024-06-18,retail_sales,data release,no,2024-06-18,2024-06-17,Retail sales 2024-05: +0.09% m/m,,0.0897,-0.1375,4.75,4.69,-6,1,-1,0.22,easing or cooling inflation,,first print
 2024-06-28,pce,data release,no,2024-06-28,2024-06-27,PCE prices 2024-05: -0.01% m/m; Core PCE prices 2024-05: +0.08% m/m; PCE spending 2024-05: +0.25% m/m,,-0.0081,-0.2288,4.7,4.71,1,2,2,-0.33,tightening or inflation news,,first print
 2024-07-11,cpi,data release,no,2024-07-11,2024-07-10,CPI 2024-06: -0.06% m/m; Core CPI 2024-06: +0.06% m/m,,-0.0562,-0.3232,4.62,4.5,-12,-4,-2,-0.58,weaker growth,,first print
-2024-07-16,retail_sales,data release,no,2024-07-16,2024-07-15,Retail sales 2024-06: -0.02% m/m,,-0.0226,-0.2374,4.44,4.43,-1,0,-1,0.84,easing or cooling inflation,,first print
+2024-07-16,retail_sales,data release,no,2024-07-16,2024-07-15,Retail sales 2024-06: -0.02% m/m,,-0.0226,-0.2374,4.44,4.43,-1,0,-1,0.85,easing or cooling inflation,,first print
 2024-07-26,pce,data release,no,2024-07-26,2024-07-25,PCE prices 2024-06: +0.08% m/m; Core PCE prices 2024-06: +0.18% m/m; PCE spending 2024-06: +0.30% m/m,,0.0788,-0.1358,4.41,4.36,-5,0,-1,1.12,easing or cooling inflation,,first print
 2024-07-31,fomc,scheduled,yes,2024-07-31,2024-07-30,Target 5.25-5.50% to 5.25-5.50%,0,,,4.35,4.29,-6,1,-1,1.54,easing or cooling inflation,,last day of the meeting
 2024-08-14,cpi,data release,no,2024-08-14,2024-08-13,CPI 2024-07: +0.15% m/m; Core CPI 2024-07: +0.17% m/m,,0.1549,-0.0899,3.93,3.94,1,-3,-3,0.32,growth news,,first print
 2024-08-15,retail_sales,data release,no,2024-08-15,2024-08-14,Retail sales 2024-07: +0.97% m/m,,0.9683,0.7986,3.94,4.08,14,6,6,1.79,growth news,,first print
 2024-08-30,pce,data release,no,2024-08-30,2024-08-29,PCE prices 2024-07: +0.16% m/m; Core PCE prices 2024-07: +0.16% m/m; PCE spending 2024-07: +0.53% m/m,,0.155,-0.0484,3.87,3.91,4,0,-1,1,growth news,,first print
 2024-09-11,cpi,data release,no,2024-09-11,2024-09-10,CPI 2024-08: +0.19% m/m; Core CPI 2024-08: +0.28% m/m,,0.1872,-0.0533,3.59,3.62,3,4,2,1.06,growth news,,first print
-2024-09-17,retail_sales,data release,no,2024-09-17,2024-09-16,Retail sales 2024-08: +0.05% m/m,,0.0512,-0.1859,3.56,3.59,3,3,3,0.1,growth news,,first print
+2024-09-17,retail_sales,data release,no,2024-09-17,2024-09-16,Retail sales 2024-08: +0.05% m/m,,0.0512,-0.1859,3.56,3.59,3,3,3,0.11,growth news,,first print
 2024-09-18,fomc,scheduled,yes,2024-09-18,2024-09-17,Target 5.25-5.50% to 4.75-5.00%,-50,,,3.59,3.61,2,1,0,-0.23,tightening or inflation news,,last day of the meeting
 2024-09-27,pce,data release,no,2024-09-27,2024-09-26,PCE prices 2024-08: +0.09% m/m; Core PCE prices 2024-08: +0.13% m/m; PCE spending 2024-08: +0.24% m/m,,0.0906,-0.1117,3.6,3.55,-5,0,-1,-0.07,weaker growth,,first print
 2024-10-10,cpi,data release,no,2024-10-10,2024-10-09,CPI 2024-09: +0.18% m/m; Core CPI 2024-09: +0.31% m/m,,0.1799,-0.0337,3.99,3.98,-1,5,4,-0.18,weaker growth,,first print
 2024-10-17,retail_sales,data release,no,2024-10-17,2024-10-16,Retail sales 2024-09: +0.43% m/m,,0.4312,0.2511,3.93,3.96,3,3,3,-0.03,tightening or inflation news,,first print
-2024-10-31,pce,data release,no,2024-10-31,2024-10-30,PCE prices 2024-09: +0.18% m/m; Core PCE prices 2024-09: +0.25% m/m; PCE spending 2024-09: +0.53% m/m,,0.1754,-0.0121,4.15,4.16,1,1,-1,-1.78,tightening or inflation news,,first print
+2024-10-31,pce,data release,no,2024-10-31,2024-10-30,PCE prices 2024-09: +0.18% m/m; Core PCE prices 2024-09: +0.25% m/m; PCE spending 2024-09: +0.53% m/m,,0.1754,-0.0121,4.15,4.16,1,1,-1,-1.77,tightening or inflation news,,first print
 2024-11-07,fomc,scheduled,yes,2024-11-07,2024-11-06,Target 4.75-5.00% to 4.50-4.75%,-25,,,4.27,4.21,-6,-6,-5,0.68,easing or cooling inflation,,last day of the meeting
 2024-11-13,cpi,data release,no,2024-11-13,2024-11-12,CPI 2024-10: +0.24% m/m; Core CPI 2024-10: +0.28% m/m,,0.2441,0.0455,4.34,4.27,-7,-1,0,-0.1,weaker growth,,first print
-2024-11-15,retail_sales,data release,no,2024-11-15,2024-11-14,Retail sales 2024-10: +0.40% m/m,,0.3968,0.2313,4.34,4.31,-3,-1,0,-1.36,weaker growth,,first print
-2024-11-27,pce,data release,no,2024-11-27,2024-11-26,PCE prices 2024-10: +0.24% m/m; Core PCE prices 2024-10: +0.27% m/m; PCE spending 2024-10: +0.36% m/m,,0.238,0.065,4.21,4.19,-2,-1,-2,-0.37,weaker growth,,first print
+2024-11-15,retail_sales,data release,no,2024-11-15,2024-11-14,Retail sales 2024-10: +0.40% m/m,,0.3968,0.2313,4.34,4.31,-3,-1,0,-1.35,weaker growth,,first print
+2024-11-27,pce,data release,no,2024-11-27,2024-11-26,PCE prices 2024-10: +0.24% m/m; Core PCE prices 2024-10: +0.27% m/m; PCE spending 2024-10: +0.36% m/m,,0.238,0.065,4.21,4.19,-2,-1,-2,-0.38,weaker growth,,first print
 2024-12-11,cpi,data release,no,2024-12-11,2024-12-10,CPI 2024-11: +0.31% m/m; Core CPI 2024-11: +0.31% m/m,,0.3129,0.1006,4.15,4.15,0,4,1,0.89,flat,,first print
-2024-12-17,retail_sales,data release,no,2024-12-17,2024-12-16,Retail sales 2024-11: +0.69% m/m,,0.6854,0.4448,4.25,4.25,0,-2,-1,-0.47,flat,,first print
+2024-12-17,retail_sales,data release,no,2024-12-17,2024-12-16,Retail sales 2024-11: +0.69% m/m,,0.6854,0.4448,4.25,4.25,0,-2,-1,-0.48,flat,,first print
 2024-12-18,fomc,scheduled,yes,2024-12-18,2024-12-17,Target 4.50-4.75% to 4.25-4.50%,-25,,,4.25,4.35,10,2,1,-3.15,tightening or inflation news,,last day of the meeting
-2024-12-20,pce,data release,no,2024-12-20,2024-12-19,PCE prices 2024-11: +0.13% m/m; Core PCE prices 2024-11: +0.11% m/m; PCE spending 2024-11: +0.40% m/m,,0.128,-0.0624,4.32,4.3,-2,-1,0,1.09,easing or cooling inflation,,first print
+2024-12-20,pce,data release,no,2024-12-20,2024-12-19,PCE prices 2024-11: +0.13% m/m; Core PCE prices 2024-11: +0.11% m/m; PCE spending 2024-11: +0.40% m/m,,0.128,-0.0624,4.32,4.3,-2,-1,0,1.1,easing or cooling inflation,,first print
 2025-01-15,cpi,data release,no,2025-01-15,2025-01-14,CPI 2024-12: +0.39% m/m; Core CPI 2024-12: +0.23% m/m,,0.3931,0.1681,4.37,4.27,-10,-3,-2,1.93,easing or cooling inflation,,first print
 2025-01-16,retail_sales,data release,no,2025-01-16,2025-01-15,Retail sales 2024-12: +0.45% m/m,,0.4499,0.1109,4.27,4.23,-4,-1,0,-0.17,weaker growth,,first print
 2025-01-29,fomc,scheduled,yes,2025-01-29,2025-01-28,Target 4.25-4.50% to 4.25-4.50%,0,,,4.19,4.21,2,0,-2,-0.4,tightening or inflation news,,last day of the meeting
 2025-01-31,pce,data release,no,2025-01-31,2025-01-30,PCE prices 2024-12: +0.26% m/m; Core PCE prices 2024-12: +0.16% m/m; PCE spending 2024-12: +0.66% m/m,,0.2557,0.0539,4.18,4.22,4,4,4,-0.51,tightening or inflation news,,first print
 2025-02-12,cpi,data release,no,2025-02-12,2025-02-11,CPI 2025-01: +0.47% m/m; Core CPI 2025-01: +0.45% m/m,,0.4669,0.2306,4.29,4.36,7,2,0,-0.29,tightening or inflation news,,first print
-2025-02-14,retail_sales,data release,no,2025-02-14,2025-02-13,Retail sales 2025-01: -0.88% m/m,,-0.8828,-1.2402,4.31,4.26,-5,-2,-1,0.04,easing or cooling inflation,,first print
+2025-02-14,retail_sales,data release,no,2025-02-14,2025-02-13,Retail sales 2025-01: -0.88% m/m,,-0.8828,-1.2402,4.31,4.26,-5,-2,-1,0.03,easing or cooling inflation,,first print
 2025-02-28,pce,data release,no,2025-02-28,2025-02-27,PCE prices 2025-01: +0.33% m/m; Core PCE prices 2025-01: +0.28% m/m; PCE spending 2025-01: -0.15% m/m,,0.3254,0.1108,4.07,3.99,-8,1,1,1.61,easing or cooling inflation,,first print
-2025-03-12,cpi,data release,no,2025-03-12,2025-03-11,CPI 2025-02: +0.22% m/m; Core CPI 2025-02: +0.23% m/m,,0.2159,-0.0307,3.94,4.01,7,3,2,0.53,growth news,,first print
-2025-03-17,retail_sales,data release,no,2025-03-17,2025-03-14,Retail sales 2025-02: +0.20% m/m,,0.1952,-0.1274,4.02,4.06,4,0,-1,0.74,growth news,,first print
+2025-03-12,cpi,data release,no,2025-03-12,2025-03-11,CPI 2025-02: +0.22% m/m; Core CPI 2025-02: +0.23% m/m,,0.2159,-0.0307,3.94,4.01,7,3,2,0.54,growth news,,first print
+2025-03-17,retail_sales,data release,no,2025-03-17,2025-03-14,Retail sales 2025-02: +0.20% m/m,,0.1952,-0.1274,4.02,4.06,4,0,-1,0.76,growth news,,first print
 2025-03-19,fomc,scheduled,yes,2025-03-19,2025-03-18,Target 4.25-4.50% to 4.25-4.50%,0,,,4.04,3.99,-5,4,1,1.22,easing or cooling inflation,,last day of the meeting
-2025-03-28,pce,data release,no,2025-03-28,2025-03-27,PCE prices 2025-02: +0.33% m/m; Core PCE prices 2025-02: +0.37% m/m; PCE spending 2025-02: +0.43% m/m,,0.3283,0.1209,3.97,3.89,-8,-2,-2,-2.05,weaker growth,,first print
-2025-04-10,cpi,data release,no,2025-04-10,2025-04-09,CPI 2025-03: -0.05% m/m; Core CPI 2025-03: +0.06% m/m,,-0.05,-0.2817,3.91,3.84,-7,-13,-8,-3.52,weaker growth,,first print
-2025-04-16,retail_sales,data release,no,2025-04-16,2025-04-15,Retail sales 2025-03: +1.43% m/m,,1.4264,1.1342,3.84,3.77,-7,-2,-2,-2.2,weaker growth,,first print
+2025-03-28,pce,data release,no,2025-03-28,2025-03-27,PCE prices 2025-02: +0.33% m/m; Core PCE prices 2025-02: +0.37% m/m; PCE spending 2025-02: +0.43% m/m,,0.3283,0.1209,3.97,3.89,-8,-2,-2,-2.04,weaker growth,,first print
+2025-04-10,cpi,data release,no,2025-04-10,2025-04-09,CPI 2025-03: -0.05% m/m; Core CPI 2025-03: +0.06% m/m,,-0.05,-0.2817,3.91,3.84,-7,-13,-8,-3.53,weaker growth,,first print
+2025-04-16,retail_sales,data release,no,2025-04-16,2025-04-15,Retail sales 2025-03: +1.43% m/m,,1.4264,1.1342,3.84,3.77,-7,-2,-2,-2.19,weaker growth,,first print
 2025-04-25,retail_sales,revision only,no,2025-04-25,2025-04-24,Advance retail sales,,,,3.77,3.74,-3,-3,-3,0.66,easing or cooling inflation,,revision only (no new month)
-2025-04-30,pce,data release,no,2025-04-30,2025-04-29,PCE prices 2025-03: -0.04% m/m; Core PCE prices 2025-03: +0.03% m/m; PCE spending 2025-03: +0.66% m/m,,-0.0445,-0.266,3.65,3.6,-5,0,0,0.05,easing or cooling inflation,,first print
-2025-05-07,fomc,scheduled,yes,2025-05-07,2025-05-06,Target 4.25-4.50% to 4.25-4.50%,0,,,3.78,3.78,0,-1,-1,0.42,flat,,last day of the meeting
-2025-05-13,cpi,data release,no,2025-05-13,2025-05-12,CPI 2025-04: +0.22% m/m; Core CPI 2025-04: +0.24% m/m,,0.2209,0.0225,3.98,4.02,4,3,3,0.81,growth news,,first print
+2025-04-30,pce,data release,no,2025-04-30,2025-04-29,PCE prices 2025-03: -0.04% m/m; Core PCE prices 2025-03: +0.03% m/m; PCE spending 2025-03: +0.66% m/m,,-0.0445,-0.266,3.65,3.6,-5,0,0,0.04,easing or cooling inflation,,first print
+2025-05-07,fomc,scheduled,yes,2025-05-07,2025-05-06,Target 4.25-4.50% to 4.25-4.50%,0,,,3.78,3.78,0,-1,-1,0.43,flat,,last day of the meeting
+2025-05-13,cpi,data release,no,2025-05-13,2025-05-12,CPI 2025-04: +0.22% m/m; Core CPI 2025-04: +0.24% m/m,,0.2209,0.0225,3.98,4.02,4,3,3,0.82,growth news,,first print
 2025-05-15,retail_sales,data release,no,2025-05-15,2025-05-14,Retail sales 2025-04: +0.06% m/m,,0.0576,-0.3715,4.05,3.96,-9,-3,-3,0.32,easing or cooling inflation,,first print
 2025-05-30,pce,data release,no,2025-05-30,2025-05-29,PCE prices 2025-04: +0.10% m/m; Core PCE prices 2025-04: +0.12% m/m; PCE spending 2025-04: +0.23% m/m,,0.1002,-0.0906,3.92,3.89,-3,1,2,0,weaker growth,,first print
-2025-06-11,cpi,data release,no,2025-06-11,2025-06-10,CPI 2025-05: +0.08% m/m; Core CPI 2025-05: +0.13% m/m,,0.0809,-0.1117,4.01,3.94,-7,-2,-2,-0.3,weaker growth,,first print
-2025-06-17,retail_sales,data release,no,2025-06-17,2025-06-16,Retail sales 2025-05: -0.91% m/m,,-0.9094,-1.319,3.97,3.94,-3,3,1,-0.86,weaker growth,,first print
+2025-06-11,cpi,data release,no,2025-06-11,2025-06-10,CPI 2025-05: +0.08% m/m; Core CPI 2025-05: +0.13% m/m,,0.0809,-0.1117,4.01,3.94,-7,-2,-2,-0.29,weaker growth,,first print
+2025-06-17,retail_sales,data release,no,2025-06-17,2025-06-16,Retail sales 2025-05: -0.91% m/m,,-0.9094,-1.319,3.97,3.94,-3,3,1,-0.85,weaker growth,,first print
 2025-06-18,fomc,scheduled,yes,2025-06-18,2025-06-17,Target 4.25-4.50% to 4.25-4.50%,0,,,3.94,3.94,0,1,0,0.05,flat,,last day of the meeting
 2025-06-27,pce,data release,no,2025-06-27,2025-06-26,PCE prices 2025-05: +0.14% m/m; Core PCE prices 2025-05: +0.18% m/m; PCE spending 2025-05: -0.14% m/m,,0.1358,-0.0454,3.7,3.73,3,2,1,0.48,growth news,,first print
 2025-07-15,cpi,data release,no,2025-07-15,2025-07-14,CPI 2025-06: +0.29% m/m; Core CPI 2025-06: +0.23% m/m,,0.287,0.091,3.9,3.95,5,3,2,-0.5,tightening or inflation news,,first print
 2025-07-17,retail_sales,data release,no,2025-07-17,2025-07-16,Retail sales 2025-06: +0.64% m/m,,0.638,0.3657,3.88,3.91,3,4,2,0.61,growth news,,first print
-2025-07-30,fomc,scheduled,yes,2025-07-30,2025-07-29,Target 4.25-4.50% to 4.25-4.50%,0,,,3.86,3.94,8,0,-1,-0.09,tightening or inflation news,,last day of the meeting
-2025-07-31,pce,data release,no,2025-07-31,2025-07-30,PCE prices 2025-06: +0.28% m/m; Core PCE prices 2025-06: +0.26% m/m; PCE spending 2025-06: +0.34% m/m,,0.2805,0.0813,3.94,3.94,0,-2,-3,-0.32,flat,,first print
-2025-08-12,cpi,data release,no,2025-08-12,2025-08-11,CPI 2025-07: +0.20% m/m; Core CPI 2025-07: +0.32% m/m,,0.1966,-0.0235,3.76,3.72,-4,-3,-2,1.27,easing or cooling inflation,,first print
+2025-07-30,fomc,scheduled,yes,2025-07-30,2025-07-29,Target 4.25-4.50% to 4.25-4.50%,0,,,3.86,3.94,8,0,-1,-0.08,tightening or inflation news,,last day of the meeting
+2025-07-31,pce,data release,no,2025-07-31,2025-07-30,PCE prices 2025-06: +0.28% m/m; Core PCE prices 2025-06: +0.26% m/m; PCE spending 2025-06: +0.34% m/m,,0.2805,0.0813,3.94,3.94,0,-2,-3,-0.31,flat,,first print
+2025-08-12,cpi,data release,no,2025-08-12,2025-08-11,CPI 2025-07: +0.20% m/m; Core CPI 2025-07: +0.32% m/m,,0.1966,-0.0235,3.76,3.72,-4,-3,-2,1.28,easing or cooling inflation,,first print
 2025-08-15,retail_sales,data release,no,2025-08-15,2025-08-14,Retail sales 2025-07: +0.51% m/m,,0.5137,0.1558,3.74,3.75,1,-1,-1,-0.26,tightening or inflation news,,first print
 2025-08-22,fomc,unscheduled_statement,no,2025-08-22,2025-08-21,Target 4.25-4.50% to 4.25-4.50%,0,,,3.79,3.68,-11,4,2,1.72,easing or cooling inflation,,date of the vote
 2025-08-29,pce,data release,no,2025-08-29,2025-08-28,PCE prices 2025-07: +0.20% m/m; Core PCE prices 2025-07: +0.27% m/m; PCE spending 2025-07: +0.53% m/m,,0.1976,-0.0137,3.62,3.59,-3,-2,0,-0.66,weaker growth,,first print
-2025-09-11,cpi,data release,no,2025-09-11,2025-09-10,CPI 2025-08: +0.38% m/m; Core CPI 2025-08: +0.35% m/m,,0.3825,0.1575,3.54,3.52,-2,0,-1,0.89,easing or cooling inflation,,first print
+2025-09-11,cpi,data release,no,2025-09-11,2025-09-10,CPI 2025-08: +0.38% m/m; Core CPI 2025-08: +0.35% m/m,,0.3825,0.1575,3.54,3.52,-2,0,-1,0.9,easing or cooling inflation,,first print
 2025-09-16,retail_sales,data release,no,2025-09-16,2025-09-15,Retail sales 2025-08: +0.63% m/m,,0.6318,0.2948,3.54,3.51,-3,1,0,-0.07,weaker growth,,first print
 2025-09-17,fomc,scheduled,yes,2025-09-17,2025-09-16,Target 4.25-4.50% to 4.00-4.25%,-25,,,3.51,3.52,1,1,1,-0.08,tightening or inflation news,,last day of the meeting
-2025-09-26,pce,data release,no,2025-09-26,2025-09-25,PCE prices 2025-08: +0.26% m/m; Core PCE prices 2025-08: +0.23% m/m; PCE spending 2025-08: +0.62% m/m,,0.2647,0.0508,3.64,3.63,-1,0,0,0.62,easing or cooling inflation,,first print
-2025-10-24,cpi,data release,no,2025-10-24,2025-10-23,CPI 2025-09: +0.31% m/m; Core CPI 2025-09: +0.23% m/m,,0.3105,0.0687,3.48,3.48,0,-2,-1,0.81,flat,,first print
-2025-10-29,fomc,scheduled,yes,2025-10-29,2025-10-28,Target 4.00-4.25% to 3.75-4.00%,-25,,,3.47,3.59,12,1,2,-0.07,tightening or inflation news,,last day of the meeting
-2025-11-25,retail_sales,data release,no,2025-11-25,2025-11-24,Retail sales 2025-09: +0.16% m/m,,0.1638,-0.2479,3.46,3.43,-3,-3,-1,1.06,easing or cooling inflation,,first print
+2025-09-26,pce,data release,no,2025-09-26,2025-09-25,PCE prices 2025-08: +0.26% m/m; Core PCE prices 2025-08: +0.23% m/m; PCE spending 2025-08: +0.62% m/m,,0.2647,0.0508,3.64,3.63,-1,0,0,0.61,easing or cooling inflation,,first print
+2025-10-24,cpi,data release,no,2025-10-24,2025-10-23,CPI 2025-09: +0.31% m/m; Core CPI 2025-09: +0.23% m/m,,0.3105,0.0687,3.48,3.48,0,-2,-1,0.83,flat,,first print
+2025-10-29,fomc,scheduled,yes,2025-10-29,2025-10-28,Target 4.00-4.25% to 3.75-4.00%,-25,,,3.47,3.59,12,1,2,-0.06,tightening or inflation news,,last day of the meeting
+2025-11-25,retail_sales,data release,no,2025-11-25,2025-11-24,Retail sales 2025-09: +0.16% m/m,,0.1638,-0.2479,3.46,3.43,-3,-3,-1,1.05,easing or cooling inflation,,first print
 2025-12-05,pce,data release,no,2025-12-05,2025-12-04,PCE prices 2025-09: +0.27% m/m; Core PCE prices 2025-09: +0.20% m/m; PCE spending 2025-09: +0.31% m/m,,0.2687,0.0432,3.52,3.56,4,1,0,0.2,growth news,,first print
-2025-12-10,fomc,scheduled,yes,2025-12-10,2025-12-09,Target 3.75-4.00% to 3.50-3.75%,-25,,,3.61,3.54,-7,0,-1,0.7,easing or cooling inflation,,last day of the meeting
-2025-12-16,retail_sales,data release,no,2025-12-16,2025-12-15,Retail sales 2025-10: +0.03% m/m,,0.0258,-0.3183,3.51,3.48,-3,-4,-2,-0.23,weaker growth,,first print
-2025-12-18,cpi,data release,no,2025-12-18,2025-12-17,CPI 2025-10: no value; CPI 2025-11: no value; Core CPI 2025-10: no value; Core CPI 2025-11: no value,,,,3.49,3.46,-3,0,0,0.82,easing or cooling inflation,,first print
-2025-12-23,pce,revision only,no,2025-12-23,2025-12-22,Personal income and outlays (PCE),,,,3.44,3.48,4,-1,1,0.34,growth news,,revision only (no new month)
+2025-12-10,fomc,scheduled,yes,2025-12-10,2025-12-09,Target 3.75-4.00% to 3.50-3.75%,-25,,,3.61,3.54,-7,0,-1,0.74,easing or cooling inflation,,last day of the meeting
+2025-12-16,retail_sales,data release,no,2025-12-16,2025-12-15,Retail sales 2025-10: +0.03% m/m,,0.0258,-0.3183,3.51,3.48,-3,-4,-2,-0.22,weaker growth,,first print
+2025-12-18,cpi,data release,no,2025-12-18,2025-12-17,CPI 2025-10: no value; CPI 2025-11: no value; Core CPI 2025-10: no value; Core CPI 2025-11: no value,,,,3.49,3.46,-3,0,0,0.83,easing or cooling inflation,,first print
+2025-12-23,pce,revision only,no,2025-12-23,2025-12-22,Personal income and outlays (PCE),,,,3.44,3.48,4,-1,1,0.33,growth news,,revision only (no new month)
 2026-01-13,cpi,data release,no,2026-01-13,2026-01-12,CPI 2025-12: +0.31% m/m; Core CPI 2025-12: +0.24% m/m,,0.3074,0.0598,3.54,3.53,-1,1,1,-0.19,weaker growth,,first print
 2026-01-14,retail_sales,data release,no,2026-01-14,2026-01-13,Retail sales 2025-11: +0.61% m/m,,0.6142,0.3439,3.53,3.51,-2,-1,-1,-0.49,weaker growth,,first print
 2026-01-22,pce,data release,no,2026-01-22,2026-01-21,PCE prices 2025-10: +0.16% m/m; PCE prices 2025-11: +0.21% m/m; Core PCE prices 2025-10: +0.21% m/m; Core PCE prices 2025-11: +0.16% m/m; PCE spending 2025-10: +0.47% m/m; PCE spending 2025-11: +0.51% m/m,,0.1591,-0.0704,3.6,3.61,1,0,-3,0.62,growth news,,first print
-2026-01-28,fomc,scheduled,yes,2026-01-28,2026-01-27,Target 3.50-3.75% to 3.50-3.75%,0,,,3.53,3.56,3,3,2,-0.08,tightening or inflation news,,last day of the meeting
-2026-02-10,retail_sales,data release,no,2026-02-10,2026-02-09,Retail sales 2025-12: -0.02% m/m,,-0.0161,-0.2863,3.48,3.45,-3,-3,-3,-0.35,weaker growth,,first print
-2026-02-13,cpi,data release,no,2026-02-13,2026-02-12,CPI 2026-01: +0.17% m/m; Core CPI 2026-01: +0.30% m/m,,0.1708,-0.0662,3.47,3.4,-7,-3,-2,0.16,easing or cooling inflation,,first print
-2026-02-20,pce,data release,no,2026-02-20,2026-02-19,PCE prices 2025-12: +0.36% m/m; Core PCE prices 2025-12: +0.36% m/m; PCE spending 2025-12: +0.43% m/m,,0.3558,0.124,3.47,3.48,1,0,-1,0.59,growth news,,first print
-2026-03-06,retail_sales,data release,no,2026-03-06,2026-03-05,Retail sales 2026-01: -0.16% m/m,,-0.1563,-0.3586,3.57,3.56,-1,5,4,-1.35,weaker growth,,first print
-2026-03-11,cpi,data release,no,2026-03-11,2026-03-10,CPI 2026-02: +0.27% m/m; Core CPI 2026-02: +0.22% m/m,,0.267,0.0556,3.57,3.64,7,5,3,-0.06,tightening or inflation news,,first print
+2026-01-28,fomc,scheduled,yes,2026-01-28,2026-01-27,Target 3.50-3.75% to 3.50-3.75%,0,,,3.53,3.56,3,3,2,-0.06,tightening or inflation news,,last day of the meeting
+2026-02-10,retail_sales,data release,no,2026-02-10,2026-02-09,Retail sales 2025-12: -0.02% m/m,,-0.0161,-0.2863,3.48,3.45,-3,-3,-3,-0.36,weaker growth,,first print
+2026-02-13,cpi,data release,no,2026-02-13,2026-02-12,CPI 2026-01: +0.17% m/m; Core CPI 2026-01: +0.30% m/m,,0.1708,-0.0662,3.47,3.4,-7,-3,-2,0.17,easing or cooling inflation,,first print
+2026-02-20,pce,data release,no,2026-02-20,2026-02-19,PCE prices 2025-12: +0.36% m/m; Core PCE prices 2025-12: +0.36% m/m; PCE spending 2025-12: +0.43% m/m,,0.3558,0.124,3.47,3.48,1,0,-1,0.58,growth news,,first print
+2026-03-06,retail_sales,data release,no,2026-03-06,2026-03-05,Retail sales 2026-01: -0.16% m/m,,-0.1563,-0.3586,3.57,3.56,-1,5,4,-1.38,weaker growth,,first print
+2026-03-11,cpi,data release,no,2026-03-11,2026-03-10,CPI 2026-02: +0.27% m/m; Core CPI 2026-02: +0.22% m/m,,0.267,0.0556,3.57,3.64,7,5,3,-0.05,tightening or inflation news,,first print
 2026-03-13,pce,data release,no,2026-03-13,2026-03-12,PCE prices 2026-01: +0.28% m/m; Core PCE prices 2026-01: +0.36% m/m; PCE spending 2026-01: +0.38% m/m,,0.2752,0.0359,3.76,3.73,-3,-2,-2,-0.59,weaker growth,,first print
-2026-03-18,fomc,scheduled,yes,2026-03-18,2026-03-17,Target 3.50-3.75% to 3.50-3.75%,0,,,3.68,3.76,8,4,3,-1.39,tightening or inflation news,,last day of the meeting
-2026-04-01,retail_sales,data release,no,2026-04-01,2026-03-31,Retail sales 2026-02: +0.60% m/m,,0.601,0.3372,3.79,3.81,2,1,1,0.7,growth news,,first print
-2026-04-09,pce,data release,no,2026-04-09,2026-04-08,PCE prices 2026-02: +0.38% m/m; Core PCE prices 2026-02: +0.37% m/m; PCE spending 2026-02: +0.48% m/m,,0.3753,0.1425,3.79,3.78,-1,0,1,0.54,easing or cooling inflation,,first print
-2026-04-10,cpi,data release,no,2026-04-10,2026-04-09,CPI 2026-03: +0.87% m/m; Core CPI 2026-03: +0.20% m/m,,0.8651,0.6496,3.78,3.81,3,2,2,-0.17,tightening or inflation news,,first print
-2026-04-21,retail_sales,data release,no,2026-04-21,2026-04-20,Retail sales 2026-03: +1.66% m/m,,1.6615,1.3352,3.72,3.78,6,3,3,-0.63,tightening or inflation news,,first print
+2026-03-18,fomc,scheduled,yes,2026-03-18,2026-03-17,Target 3.50-3.75% to 3.50-3.75%,0,,,3.68,3.76,8,4,3,-1.37,tightening or inflation news,,last day of the meeting
+2026-04-01,retail_sales,data release,no,2026-04-01,2026-03-31,Retail sales 2026-02: +0.60% m/m,,0.601,0.3372,3.79,3.81,2,1,1,0.72,growth news,,first print
+2026-04-09,pce,data release,no,2026-04-09,2026-04-08,PCE prices 2026-02: +0.38% m/m; Core PCE prices 2026-02: +0.37% m/m; PCE spending 2026-02: +0.48% m/m,,0.3753,0.1425,3.79,3.78,-1,0,1,0.56,easing or cooling inflation,,first print
+2026-04-10,cpi,data release,no,2026-04-10,2026-04-09,CPI 2026-03: +0.87% m/m; Core CPI 2026-03: +0.20% m/m,,0.8651,0.6496,3.78,3.81,3,2,2,-0.15,tightening or inflation news,,first print
+2026-04-21,retail_sales,data release,no,2026-04-21,2026-04-20,Retail sales 2026-03: +1.66% m/m,,1.6615,1.3352,3.72,3.78,6,3,3,-0.64,tightening or inflation news,,first print
 2026-04-29,fomc,scheduled,yes,2026-04-29,2026-04-28,Target 3.50-3.75% to 3.50-3.75%,0,,,3.84,3.92,8,4,2,-0.12,tightening or inflation news,,last day of the meeting
-2026-04-30,pce,data release,no,2026-04-30,2026-04-29,PCE prices 2026-03: +0.66% m/m; Core PCE prices 2026-03: +0.29% m/m; PCE spending 2026-03: +0.90% m/m,,0.6642,0.4313,3.92,3.88,-4,0,0,1.14,easing or cooling inflation,,first print
-2026-05-12,cpi,data release,no,2026-05-12,2026-05-11,CPI 2026-04: +0.64% m/m; Core CPI 2026-04: +0.38% m/m,,0.64,0.3413,3.95,4,5,2,0,-0.2,tightening or inflation news,,first print
-2026-05-14,retail_sales,data release,no,2026-05-14,2026-05-13,Retail sales 2026-04: +0.49% m/m,,0.4931,0.1516,3.98,4,2,-3,0,0.78,growth news,,first print
+2026-04-30,pce,data release,no,2026-04-30,2026-04-29,PCE prices 2026-03: +0.66% m/m; Core PCE prices 2026-03: +0.29% m/m; PCE spending 2026-03: +0.90% m/m,,0.6642,0.4313,3.92,3.88,-4,0,0,1.15,easing or cooling inflation,,first print
+2026-05-12,cpi,data release,no,2026-05-12,2026-05-11,CPI 2026-04: +0.64% m/m; Core CPI 2026-04: +0.38% m/m,,0.64,0.3413,3.95,4,5,2,0,-0.23,tightening or inflation news,,first print
+2026-05-14,retail_sales,data release,no,2026-05-14,2026-05-13,Retail sales 2026-04: +0.49% m/m,,0.4931,0.1516,3.98,4,2,-3,0,0.77,growth news,,first print
 2026-05-28,pce,data release,no,2026-05-28,2026-05-27,PCE prices 2026-04: +0.40% m/m; Core PCE prices 2026-04: +0.24% m/m; PCE spending 2026-04: +0.51% m/m,,0.3996,0.1104,4,3.99,-1,1,0,0.69,easing or cooling inflation,,first print
-2026-06-10,cpi,data release,no,2026-06-10,2026-06-09,CPI 2026-05: +0.47% m/m; Core CPI 2026-05: +0.21% m/m,,0.4729,0.1263,4.13,4.13,0,0,1,-1.6,flat,,first print
-2026-06-17,fomc,scheduled,yes,2026-06-17,2026-06-16,Target 3.50-3.75% to 3.50-3.75%,0,,,4.05,4.2,15,-5,-3,-1.2,tightening or inflation news,retail_sales,last day of the meeting
-2026-06-17,retail_sales,data release,no,2026-06-17,2026-06-16,Retail sales 2026-05: +0.88% m/m,,0.8809,0.488,4.05,4.2,15,-5,-3,-1.2,tightening or inflation news,fomc,first print
-2026-06-25,pce,data release,no,2026-06-25,2026-06-24,PCE prices 2026-05: +0.45% m/m; Core PCE prices 2026-05: +0.32% m/m; PCE spending 2026-05: +0.71% m/m,,0.4498,0.1388,4.11,4.09,-2,4,3,-0.12,weaker growth,,first print
-2026-07-14,cpi,data release,no,2026-07-14,2026-07-13,CPI 2026-06: -0.42% m/m; Core CPI 2026-06: -0.02% m/m,,-0.4225,-0.8064,4.26,4.18,-8,-3,-1,0.39,easing or cooling inflation,,first print
-2026-07-16,retail_sales,data release,no,2026-07-16,2026-07-15,Retail sales 2026-06: +0.22% m/m,,0.2187,-0.3738,4.13,4.16,3,-1,-1,-0.5,tightening or inflation news,,first print
-2026-07-29,fomc,scheduled,yes,2026-07-29,2026-07-28,Target 3.50-3.75% to 3.50-3.75%,0,,,4.26,4.22,-4,8,6,-1.5,weaker growth,,last day of the meeting
-2026-07-30,pce,data release,no,2026-07-30,2026-07-29,PCE prices 2026-06: -0.11% m/m; Core PCE prices 2026-06: +0.13% m/m; PCE spending 2026-06: +0.29% m/m,,-0.1087,-0.4425,4.22,4.23,1,0,1,1.62,growth news,,first print
-2026-08-12,cpi,data release,no,2026-08-12,2026-08-11,CPI 2026-07: +0.07% m/m; Core CPI 2026-07: +0.22% m/m,,0.0737,-0.2426,4.22,4.2,-2,1,-1,0.26,easing or cooling inflation,,first print
-2026-08-14,retail_sales,data release,no,2026-08-14,2026-08-13,Retail sales 2026-07: -0.58% m/m,,-0.582,-1.1294,4.15,4.17,2,3,3,-0.2,tightening or inflation news,,first print
-2026-08-26,pce,data release,no,2026-08-26,2026-08-25,PCE prices 2026-07: +0.16% m/m; Core PCE prices 2026-07: +0.25% m/m; PCE spending 2026-07: +0.16% m/m,,0.1559,-0.1488,4.17,4.19,2,0,0,-0.05,tightening or inflation news,,first print
-2026-09-11,cpi,data release,no,2026-09-11,2026-09-10,CPI 2026-08: +0.40% m/m; Core CPI 2026-08: +0.29% m/m,,0.396,0.0952,4.56,4.63,7,-6,-4,0.85,growth news,,first print
-2026-09-16,fomc,scheduled,yes,2026-09-16,2026-09-15,Target 3.50-3.75% to 3.75-4.00%,25,,,4.67,4.74,7,-6,-5,-0.46,tightening or inflation news,retail_sales,last day of the meeting
-2026-09-16,retail_sales,data release,no,2026-09-16,2026-09-15,Retail sales 2026-08: +1.24% m/m,,1.2407,0.8291,4.67,4.74,7,-6,-5,-0.46,tightening or inflation news,fomc,first print
-2026-09-28,retail_sales,revision only,no,2026-09-28,2026-09-25,Advance retail sales,,,,4.81,4.92,11,-1,0,-0.81,tightening or inflation news,,revision only (no new month)
-2026-09-30,pce,data release,no,2026-09-30,2026-09-29,PCE prices 2026-08: +0.31% m/m; Core PCE prices 2026-08: +0.25% m/m; PCE spending 2026-08: +0.86% m/m,,0.3103,0.0342,4.89,4.88,-1,2,1,-0.25,weaker growth,,first print
-2026-10-14,cpi,data release,no,2026-10-14,2026-10-13,CPI 2026-09: +0.65% m/m; Core CPI 2026-09: +0.33% m/m,,0.6485,0.3429,4.79,4.82,3,3,2,,,,first print
-2026-10-15,retail_sales,data release,no,2026-10-15,2026-10-14,Retail sales 2026-09: +0.77% m/m,,0.7708,0.3171,4.82,4.77,-5,-3,-3,,,,first print
-2026-10-28,fomc,scheduled,yes,2026-10-28,2026-10-27,Target 3.75-4.00% to 3.75-4.00%,0,,,4.7,4.67,-3,4,3,,,,last day of the meeting
-2026-10-29,pce,data release,no,2026-10-29,2026-10-28,PCE prices 2026-09: +0.49% m/m; Core PCE prices 2026-09: +0.32% m/m; PCE spending 2026-09: +0.51% m/m,,0.4908,0.2081,4.67,4.61,-6,-2,-3,,,,first print
+2026-06-10,cpi,data release,no,2026-06-10,2026-06-09,CPI 2026-05: +0.47% m/m; Core CPI 2026-05: +0.21% m/m,,0.4729,0.1263,4.13,4.13,0,0,1,-1.61,flat,,first print
+2026-06-17,fomc,scheduled,yes,2026-06-17,2026-06-16,Target 3.50-3.75% to 3.50-3.75%,0,,,4.05,4.2,15,-5,-3,-1.17,tightening or inflation news,retail_sales,last day of the meeting
+2026-06-17,retail_sales,data release,no,2026-06-17,2026-06-16,Retail sales 2026-05: +0.88% m/m,,0.8809,0.488,4.05,4.2,15,-5,-3,-1.17,tightening or inflation news,fomc,first print
+2026-06-25,pce,data release,no,2026-06-25,2026-06-24,PCE prices 2026-05: +0.45% m/m; Core PCE prices 2026-05: +0.32% m/m; PCE spending 2026-05: +0.71% m/m,,0.4498,0.1388,4.11,4.09,-2,4,3,-0.01,weaker growth,,first print
+2026-07-14,cpi,data release,no,2026-07-14,2026-07-13,CPI 2026-06: -0.42% m/m; Core CPI 2026-06: -0.02% m/m,,-0.4225,-0.8064,4.26,4.18,-8,-3,-1,0.38,easing or cooling inflation,,first print
+2026-07-16,retail_sales,data release,no,2026-07-16,2026-07-15,Retail sales 2026-06: +0.22% m/m,,0.2187,-0.3738,4.13,4.16,3,-1,-1,-0.59,tightening or inflation news,,first print
+2026-07-29,fomc,scheduled,yes,2026-07-29,2026-07-28,Target 3.50-3.75% to 3.50-3.75%,0,,,4.26,4.22,-4,8,6,-1.56,weaker growth,,last day of the meeting
+2026-07-30,pce,data release,no,2026-07-30,2026-07-29,PCE prices 2026-06: -0.11% m/m; Core PCE prices 2026-06: +0.13% m/m; PCE spending 2026-06: +0.29% m/m,,-0.1087,-0.4425,4.22,4.23,1,0,1,1.68,growth news,,first print
+2026-08-12,cpi,data release,no,2026-08-12,2026-08-11,CPI 2026-07: +0.07% m/m; Core CPI 2026-07: +0.22% m/m,,0.0737,-0.2426,4.22,4.2,-2,1,-1,0.42,easing or cooling inflation,,first print
+2026-08-14,retail_sales,data release,no,2026-08-14,2026-08-13,Retail sales 2026-07: -0.58% m/m,,-0.582,-1.1294,4.15,4.17,2,3,3,-0.18,tightening or inflation news,,first print
+2026-08-26,pce,data release,no,2026-08-26,2026-08-25,PCE prices 2026-07: +0.16% m/m; Core PCE prices 2026-07: +0.25% m/m; PCE spending 2026-07: +0.16% m/m,,0.1559,-0.1488,4.17,4.19,2,0,0,-0.02,tightening or inflation news,,first print
+2026-09-11,cpi,data release,no,2026-09-11,2026-09-10,CPI 2026-08: +0.40% m/m; Core CPI 2026-08: +0.29% m/m,,0.396,0.0952,4.56,4.63,7,-6,-4,0.87,growth news,,first print
+2026-09-16,fomc,scheduled,yes,2026-09-16,2026-09-15,Target 3.50-3.75% to 3.75-4.00%,25,,,4.67,4.74,7,-6,-5,-0.34,tightening or inflation news,retail_sales,last day of the meeting
+2026-09-16,retail_sales,data release,no,2026-09-16,2026-09-15,Retail sales 2026-08: +1.24% m/m,,1.2407,0.8291,4.67,4.74,7,-6,-5,-0.34,tightening or inflation news,fomc,first print
+2026-09-28,retail_sales,revision only,no,2026-09-28,2026-09-25,Advance retail sales,,,,4.81,4.92,11,-1,0,-0.84,tightening or inflation news,,revision only (no new month)
+2026-09-30,pce,data release,no,2026-09-30,2026-09-29,PCE prices 2026-08: +0.31% m/m; Core PCE prices 2026-08: +0.25% m/m; PCE spending 2026-08: +0.86% m/m,,0.3103,0.0342,4.89,4.88,-1,2,1,-0.24,weaker growth,,first print
+2026-10-14,cpi,data release,no,2026-10-14,2026-10-13,CPI 2026-09: +0.65% m/m; Core CPI 2026-09: +0.33% m/m,,0.6485,0.3429,4.79,4.82,3,3,2,-1.21,tightening or inflation news,,first print
+2026-10-15,retail_sales,data release,no,2026-10-15,2026-10-14,Retail sales 2026-09: +0.77% m/m,,0.7708,0.3171,4.82,4.77,-5,-3,-3,0.41,easing or cooling inflation,,first print
+2026-10-28,fomc,scheduled,yes,2026-10-28,2026-10-27,Target 3.75-4.00% to 3.75-4.00%,0,,,4.7,4.67,-3,4,3,0.27,easing or cooling inflation,,last day of the meeting
+2026-10-29,pce,data release,no,2026-10-29,2026-10-28,PCE prices 2026-09: +0.49% m/m; Core PCE prices 2026-09: +0.32% m/m; PCE spending 2026-09: +0.51% m/m,,0.4908,0.2081,4.67,4.61,-6,-2,-3,-0.29,weaker growth,,first print
 2026-11-10,cpi,data release,no,2026-11-10,2026-11-09,CPI 2026-10: +0.35% m/m; Core CPI 2026-10: +0.30% m/m,,0.3503,0.0093,4.56,4.73,17,0,-2,,,,first print
 2026-11-17,retail_sales,data release,no,2026-11-17,2026-11-16,Retail sales 2026-10: +0.21% m/m,,0.212,-0.3218,4.83,4.8,-3,1,1,,,,first print
 2026-11-25,pce,data release,no,2026-11-25,2026-11-24,PCE prices 2026-10: +0.32% m/m; Core PCE prices 2026-10: +0.29% m/m; PCE spending 2026-10: +0.28% m/m,,0.3175,0.0166,4.63,4.61,-2,2,0,,,,first print
+2026-12-09,fomc,scheduled,yes,2026-12-09,2026-12-08,Target 3.75-4.00% to 4.00-4.25%,25,,,4.83,4.78,-5,1,-2,,,,last day of the meeting
+2026-12-10,cpi,data release,no,2026-12-10,2026-12-09,CPI 2026-11: -0.08% m/m; Core CPI 2026-11: +0.24% m/m,,-0.083,-0.4248,4.78,4.78,0,0,2,,,,first print

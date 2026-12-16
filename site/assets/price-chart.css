@@ -38,8 +38,9 @@ body { margin:0; background:var(--bg); color:var(--ink); font:400 16px/24px var(
 .tiny { margin:0; font-size:12px; line-height:16px; color:var(--ink-3); }
 .small { margin:0; font-size:14px; line-height:20px; color:var(--ink-2); }
 
-/* The chart's height, from the approved design: 340px on desktop, 290px on
-   phones. It is set on the frame itself. TradingView's embed script now puts
+/* The chart's height: 340px, as in the approved design. Phones get the same
+   340px (the design's 290px left the chart line only 90px tall). It is set on
+   the frame itself. TradingView's embed script now puts
    its frame straight into the container (not inside the widget box), so a
    height on the widget box no longer reached it and the frame fell back to
    the browser's 150px default, cutting off the chart and its time-range row.
@@ -58,5 +59,4 @@ body { margin:0; background:var(--bg); color:var(--ink); font:400 16px/24px var(
 @media (max-width:700px) {
   .price-card { padding:16px; gap:12px; }
   .price-card .card-h h3 { font-size:17px; line-height:24px; }
-  .price-chart { --chart-h:290px; }
 }

@@ -8,6 +8,9 @@ a full-page screenshot and fails when it finds:
   - the page scrolls sideways (content wider than the screen);
   - text cut off inside a box that hides its overflow (ellipsis on purpose
     is allowed);
+  - an embed that didn't load, is cut short, or is hard to read: the price
+    text must have at least 3:1 contrast with what shows behind it, and the
+    frame must not show a light box on a dark page (or the reverse);
   - an embed that didn't load or is cut short: the TradingView price chart
     must show its whole widget (name, price, the chart drawn, and the row of
     time-range buttons) inside its frame, at least MIN_PRICE px tall, with
@@ -27,11 +30,13 @@ each problem, and exits 1 if any were found.
 """
 
 import argparse
+import io
 import json
 import sys
 import time
 from pathlib import Path
 
+from PIL import Image
 from playwright.sync_api import sync_playwright
 
 VIEWS = {
@@ -41,9 +46,10 @@ VIEWS = {
               "is_mobile": True, "has_touch": True},
 }
 DEFAULT_PAGES = ["", "stock/AAPL/", "how-it-works/", "sources/", "all/"]
-# The approved design (canvas, stock page): price chart 340 px on desktop,
-# 290 px on phones. Anything shorter is cut off.
-MIN_PRICE = {"desktop": 330, "phone": 280}
+# The price chart is 340 px tall on desktop and phones; anything shorter is
+# cut off.
+MIN_PRICE = {"desktop": 330, "phone": 330}
+MIN_CONTRAST = 3.0  # price text against what shows behind it (WCAG large text)
 MIN_MINI = 60
 EMBED_WAIT = 25  # seconds to wait for TradingView to draw
 
@@ -158,10 +164,49 @@ FRAME_JS = r"""
   const ranges = [...document.querySelectorAll('body *')].filter(el =>
     !el.children.length && /^(1D|1M|3M|1Y|5Y|ALL|All)$/.test((el.innerText || '').trim()));
   const rangesBottom = ranges.length ? Math.round(Math.max(...ranges.map(el => el.getBoundingClientRect().bottom))) : null;
-  return {viewport: H, chart: chartH, lowestText: Math.round(lowest), rangesBottom,
+  // The biggest text (the price): its color, to check against what shows behind.
+  let big = null, bigSize = 0;
+  for (const el of document.querySelectorAll('body *')) {
+    if (el.children.length || !(el.innerText || '').trim()) continue;
+    const s = getComputedStyle(el), f = parseFloat(s.fontSize);
+    if (f > bigSize && el.getBoundingClientRect().height > 1) { big = s.color; bigSize = f; }
+  }
+  return {viewport: H, chart: chartH, lowestText: Math.round(lowest), rangesBottom, priceColor: big,
           text: (document.body.innerText || '').trim().slice(0, 80)};
 }
 """
+
+
+def rgb(css):
+    """'rgb(1, 2, 3)' or 'rgba(1, 2, 3, 0.5)' -> (1, 2, 3)."""
+    nums = css[css.index("(") + 1:css.index(")")].replace("/", ",").split(",")
+    return tuple(round(float(x)) for x in nums[:3])
+
+
+def luminance(c):
+    def ch(v):
+        v /= 255
+        return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+    r, g, b = (ch(x) for x in c)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def contrast(a, b):
+    la, lb = sorted((luminance(a), luminance(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+def backdrop(page):
+    """The most common color in a screenshot of the price chart's frame:
+    what shows behind the widget's text."""
+    shot = page.locator(".price-chart iframe").first.screenshot()
+    img = Image.open(io.BytesIO(shot)).convert("RGB")
+    img.thumbnail((200, 200))
+    counts = {}
+    for px in img.getdata():
+        key = tuple(v // 8 * 8 for v in px)
+        counts[key] = counts.get(key, 0) + 1
+    return max(counts, key=counts.get)
 
 
 def check_embed(page, e, view):
@@ -197,6 +242,20 @@ def check_embed(page, e, view):
     elif m["rangesBottom"] > m["viewport"]:
         out.append({"kind": "embed cut short", "detail": f"{name} {where}: time-range buttons end at "
                     f"{m['rangesBottom']}px, below the {m['viewport']}px frame"})
+    if m.get("priceColor"):
+        bg = backdrop(page)
+        card = page.evaluate("""() => { let el = document.querySelector('.price-chart');
+            for (; el; el = el.parentElement) { const c = getComputedStyle(el).backgroundColor;
+              if (c && !/rgba\\(.*,\\s*0\\)$/.test(c) && c !== 'transparent') return c; }
+            return getComputedStyle(document.body).backgroundColor; }""")
+        e["colors"] = {"price": m["priceColor"], "behind": "rgb%s" % (bg,), "card": card}
+        ratio = contrast(rgb(m["priceColor"]), bg)
+        if ratio < MIN_CONTRAST:
+            out.append({"kind": "hard to read", "detail": f"{name} {where}: price text {m['priceColor']} on "
+                        f"rgb{bg} behind it, contrast {ratio:.1f}:1 (needs {MIN_CONTRAST}:1)"})
+        if abs(luminance(bg) - luminance(rgb(card))) > 0.25:
+            out.append({"kind": "embed doesn't match the page", "detail": f"{name} {where}: frame shows "
+                        f"rgb{bg} behind the chart on a {card} card (a light box on a dark page, or the reverse)"})
     return out
 
 
@@ -268,7 +327,8 @@ def main():
                     for e in entry.get("embeds", []):
                         if e["kind"] == "price":
                             print(f"::notice title=Price chart /{path} {view} {scheme}::shown {e.get('shown')}px, "
-                                  f"frame {e.get('frame')}px, inside {json.dumps(e.get('inside'))}; "
+                                  f"frame {e.get('frame')}px, inside {json.dumps(e.get('inside'))}, "
+                                  f"colors {json.dumps(e.get('colors'))}; "
                                   + " > ".join(reversed(e.get("path", []))))
                     print(f"{'FAIL' if entry['problems'] else 'ok  '} {view:7} {scheme:5} /{path}")
         browser.close()

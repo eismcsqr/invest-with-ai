@@ -9,13 +9,13 @@ words. These checks hold the build to that:
   at least --min-pages of them came out;
 - the home and all-companies pages say "tech" and list exactly the pages built;
 - every stock page has its sections (What can move this stock, Economy,
-  Business outlook, Company), the indexes the list gives it under its name,
+  Business outlook, Product strategy, Financials), the indexes the list gives it under its name,
   and no [bracketed] placeholder text;
 - the first view of a stock page (everything outside the closed "More" parts,
   the price card and the footer) stays at or under --max-words;
 - assets/stocks.json has the same companies as the pages.
 
-    python tests/site_checks.py DIST [--min-pages N] [--max-words 230]
+    python tests/site_checks.py DIST [--min-pages N] [--max-words 440]
 """
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MVP_LIST = ROOT / "config" / "mvp_list.csv"
-SECTIONS = ["What can move this stock", "Economy", "Business outlook", "Company"]
+SECTIONS = ["What can move this stock", "Economy", "Business outlook", "Product strategy", "Financials"]
 
 
 class FirstView(HTMLParser):
@@ -56,7 +56,8 @@ class FirstView(HTMLParser):
         if tag == "main":
             self.in_main = True
         cls = a.get("class") or ""
-        hide = ("hidden" in a or "price-card" in cls or a.get("aria-hidden") == "true")
+        # Chart labels inside an SVG are read as a picture, not as words.
+        hide = ("hidden" in a or "price-card" in cls or a.get("aria-hidden") == "true" or tag == "svg")
         # A closed <details>: only its <summary> shows.
         parent_details = self.stack and self.stack[-1][0] == "details*"
         if tag == "details" and "open" not in a:
@@ -92,7 +93,10 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("dist", type=Path)
     ap.add_argument("--min-pages", type=int, default=70)
-    ap.add_argument("--max-words", type=int, default=230)
+    # The stock page design approved Dec 16 (Business outlook, Product strategy
+    # and Financials, each with its numbers and quotes up front) runs to about
+    # 400 words before anything is opened; the limit keeps pages near it.
+    ap.add_argument("--max-words", type=int, default=440)
     a = ap.parse_args()
     d = a.dist
     with MVP_LIST.open(newline="") as f:

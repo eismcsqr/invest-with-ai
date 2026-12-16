@@ -60,6 +60,7 @@ FACTS_DIR = ROOT / "raw" / "edgar" / "facts"
 
 FACTS_API = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json"
 SUBMISSIONS = "https://data.sec.gov/submissions/CIK{cik}.json"
+SEC_TICKERS = "https://www.sec.gov/files/company_tickers.json"
 ARCHIVE = "https://www.sec.gov/Archives/edgar/data/{cik}/{acc}/{name}"
 INDEX = "https://www.sec.gov/Archives/edgar/data/{cik}/{acc}/index.json"
 
@@ -141,6 +142,8 @@ GENERIC_LINES = {"product", "products", "service", "services", "other", "all oth
                  "professional services", "hardware", "software", "systems", "technology",
                  "goods", "subscription and circulation", "advertising", "royalty", "royalties",
                  "license and subscription", "services and other", "other revenue", "total"}
+NEVER_LINES = {"other", "all other", "corporate", "total", "other revenue", "services and other",
+               "products and services", "product and service", "product", "service"}
 DROP_MEMBERS = re.compile(r"eliminat|intersegment|inter-segment|reconcil|corporate|unallocated|"
                           r"operating segments|total|consolidat", re.I)
 COUNTRIES = {"US": "United States", "CN": "China", "JP": "Japan", "GB": "United Kingdom",
@@ -775,6 +778,12 @@ def name_patterns(name: str) -> list[re.Pattern]:
     if len(first) >= 4:
         forms.append(first)
     seen, out = set(), []
+    if name.lower() in GENERIC_LINES:
+        # A plain word as a line's name ("Services" at Apple): only the
+        # capitalised name counts, so ordinary uses of the word don't.
+        if name.lower() in NEVER_LINES:
+            return []
+        return [re.compile(r"(?<![\w-])" + re.escape(name) + r"(?![\w-])")]
     for f in forms:
         if f and f.lower() not in seen and f.lower() not in GENERIC_LINES:
             seen.add(f.lower())
@@ -800,7 +809,11 @@ def quotable(s: str, allowed_digits: str = "") -> bool:
     return True
 
 
-def direction(s: str) -> str:
+def direction(s: str, line: str = "") -> str:
+    """The direction tag a sentence backs. The line's own name doesn't count
+    ("Data Center" is a name, not a plan to add data centers)."""
+    if line:
+        s = re.sub(re.escape(line), " ", s, flags=re.I)
     for name, _ in DIRECTIONS:
         if DIRECTION_RE[name].search(s):
             return name
@@ -822,7 +835,7 @@ def pick_quote(doc: dict, pats: list[re.Pattern], name: str) -> str | None:
     for s in sentences(doc["text"]):
         if not any(p.search(s) for p in pats) or not quotable(s, name):
             continue
-        score = (3 if direction(s) != SAME_COURSE else 0) + \
+        score = (3 if direction(s, name) != SAME_COURSE else 0) + \
                 (2 if any(rx.search(s) for _, rx in CUSTOMER_RE) else 0) + \
                 (1 if re.search(r"\b(we|our|the company)\b", s, re.I) else 0)
         if score > best_score:
@@ -853,28 +866,26 @@ def strategy(cik: str, fl: list[dict], lines: list[dict], today: dt.date) -> dic
             out["company"] = {"quote": s, "kind": "10-K", "filed": k10["filed"], "url": k10["url"]}
     for ln in lines:
         name = ln["name"]
-        if name.lower() in GENERIC_LINES:
-            continue
         pats = name_patterns(name)
         if not pats:
             continue
         chosen = None
         for doc in current:                       # newest first
             q = pick_quote(doc, pats, name)
-            if q and (direction(q) != SAME_COURSE or chosen is None):
-                if chosen is None or direction(q) != SAME_COURSE:
+            if q and (direction(q, name) != SAME_COURSE or chosen is None):
+                if chosen is None or direction(q, name) != SAME_COURSE:
                     chosen = (doc, q)
-                if direction(q) != SAME_COURSE:
+                if direction(q, name) != SAME_COURSE:
                     break
         if not chosen:
             continue
         doc, q = chosen
-        tag = direction(q)
+        tag = direction(q, name)
         who = serves(k10["text"] if k10 else doc["text"], pats) or serves(doc["text"], pats)
         change, before = "New line this year", None
         if last_year and any(p.search(last_year["text"]) for p in pats):
             lq = pick_quote(last_year, pats, name)
-            if lq and direction(lq) == tag:
+            if lq and direction(lq, name) == tag:
                 change = "Same direction as last year"
             elif lq:
                 change, before = "Shifted since last year", lq
@@ -926,7 +937,15 @@ def main() -> int:
     a = ap.parse_args()
     today = dt.date.fromisoformat(a.asof) if a.asof else dt.datetime.now(dt.timezone.utc).date()
     with MVP_LIST.open(newline="") as f:
-        rows = [r for r in csv.DictReader(f) if r.get("cik")]
+        rows = list(csv.DictReader(f))
+    if any(not r.get("cik") for r in rows):
+        # Newer listings (CoreWeave, Astera Labs) have no CIK in the list yet:
+        # take it from SEC's own ticker file.
+        known = {v["ticker"].upper(): str(v["cik_str"]) for v in (fetch_json(SEC_TICKERS) or {}).values()}
+        for r in rows:
+            if not r.get("cik"):
+                r["cik"] = known.get(r["ticker"].replace(".", "-").upper(), "")
+    rows = [r for r in rows if r.get("cik")]
     if a.tickers:
         want = {t.strip().upper() for t in a.tickers.split(",")}
         rows = [r for r in rows if r["ticker"] in want]
@@ -966,6 +985,9 @@ def main() -> int:
     held += [f"{r['ticker']}: {h}" for r in results for h in (r.get("financials") or {}).get("review", [])]
     errs = [f"{r['ticker']}: {e}" for r in results for e in r["errors"]]
     print("\n".join(summary))
+    if os.environ.get("GITHUB_ACTIONS"):
+        # One notice with the coverage, readable from the run's annotations.
+        print("::notice title=Stock page sections::" + "%0A".join(summary + held[:12] + errs[:12]))
     if held:
         print("Held for a person to check:\n  " + "\n  ".join(held))
     if errs:

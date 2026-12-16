@@ -39,6 +39,7 @@ import stock_view as sv                               # noqa: E402
 from price_chart import card_html, price_symbols, resolve   # noqa: E402
 from stock_mapping import Mapper                      # noqa: E402
 from site_copy import C, say, cap   # noqa: E402
+import sections_view as secv                          # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "raw" / "company_results"
@@ -48,6 +49,8 @@ MVP_LIST = ROOT / "config" / "mvp_list.csv"
 FRED = ROOT / "data" / "fred"
 INDUSTRY_READINGS = ROOT / "results" / "industry_run" / "readings.csv"
 ASSETS = ROOT / "site" / "assets"
+SECTIONS = ROOT / "raw" / "sections"
+SECTION_DATA: dict[str, dict] = {}      # ticker -> its entry in sections_<date>.json
 
 
 def ver(name):
@@ -521,9 +524,15 @@ def summary_line(v: dict, macro: dict, name: str) -> str:
     for x in economy_items(macro):
         if x["confidence"] in SURE and x["effect"]:
             (plus if x["effect"] > 0 else minus).append(sn[x["factor"]])
-    for f in v["cards"]["industry"].get("factors", []):
-        if f["confidence"] in SURE and f["score"] and f["factor"] in sn:
-            (plus if f["score"] > 0 else minus).append(sn[f["factor"]].format(group=gw))
+    sec = v.get("sections")
+    if sec is not None:
+        r, level = secv.outlook_reading(sec.get("outlook") or {})
+        if r and level in SURE:
+            (plus if r > 0 else minus).append(C["sections"]["Summary outlook"])
+    else:
+        for f in v["cards"]["industry"].get("factors", []):
+            if f["confidence"] in SURE and f["score"] and f["factor"] in sn:
+                (plus if f["score"] > 0 else minus).append(sn[f["factor"]].format(group=gw))
     co = v["cards"]["company"]
     if co["state"] == "scored" and co["confidence"] in SURE and co["label"] != "In line with peers":
         (plus if "above" in co["label"].lower() else minus).append(sn["company"])
@@ -547,16 +556,40 @@ def summary_line(v: dict, macro: dict, name: str) -> str:
     return cap(text)
 
 
+def peers_line(c: dict, group: str) -> str:
+    """The Financials part's first line: results vs similar companies, with the peer pill."""
+    if c["state"] == "scored":
+        return (f'<li class="drv {tone(c["label"])}"><div class="top"><span class="name">'
+                f'{E(C["sections"]["Peers name"])}</span>{pill(c["label"])}</div></li>')
+    return (f'<li class="drv none"><div class="top"><span class="name">{E(c["headline"])}</span></div>'
+            f'<p>{E(c["line"])}</p></li>')
+
+
+def sections_parts(v: dict, name: str, group: str, updated: str) -> str:
+    """Business outlook, Product strategy and Financials (design approved Dec 16)."""
+    sec = v.get("sections") or {}
+    co = v["cards"]["company"]
+    compared = company_detail(co, name, group, updated).split("</p>", 1)[1]   # drop the old kicker
+    when = co.get("latest_filing") or (sec.get("strategy") or {}).get("updated", "")
+    tip = (C["sections"]["Financials tip dated"].format(date=nice_date(when)) if when
+           else C["sections"]["Financials tip"])
+    return (secv.outlook_part(sec, name) + "\n" + secv.product_part(sec, name) + "\n"
+            + secv.financials_part(sec, peers_line(co, group), compared, tip))
+
+
 def drivers_card(v: dict, name: str, group: str, updated: str, macro: dict) -> str:
     i = v["cards"]["industry"]
     co = v["cards"]["company"]
     st = C["stock"]
+    if v.get("sections") is not None:
+        rest = sections_parts(v, name, group, updated)
+    else:
+        rest = f"{outlook_part(i)}\n{company_part(co, name, group, updated)}"
     return f"""<section class="card drivers" aria-labelledby="h-drivers">
 <div class="card-h"><h2 id="h-drivers">{E(st["Drivers heading"])}</h2></div>
 <div class="summary"><p>{E(summary_line(v, macro, name))}</p></div>
 {economy_part(v["cards"]["macro"], v["broad_group"], macro, name)}
-{outlook_part(i)}
-{company_part(co, name, group, updated)}
+{rest}
 </section>"""
 
 
@@ -648,6 +681,40 @@ def index_note(entry: dict) -> str:
     return C["stock"]["Index separator"].join(names)
 
 
+def lead_line(v: dict) -> str:
+    """The answer under the name. With the new sections, the business outlook
+    (the company's own filings) stands in for the government industry data."""
+    sec = v.get("sections")
+    if sec is None:
+        return v["answer"]["line"]
+    an = C["answer"]
+    co = v["cards"]["company"]
+    r, level = secv.outlook_reading(sec.get("outlook") or {})
+    company_score = co.get("score") if sv.reaches(co) else None
+    macro_score = v["cards"]["macro"]["score"] if sv.reaches(v["cards"]["macro"]) else None
+    parts = {k: x for k, x in (("company", company_score), ("macro", macro_score),
+                               ("industry", r if level in SURE else None)) if x is not None}
+    moving = {k: x for k, x in parts.items() if sv.sign(x) != 0}
+    if not parts:
+        lean = None
+    elif not moving:
+        lean = an["Neutral"]
+    else:
+        w = sum(sv.WEIGHTS[k] for k in moving)
+        score = sum(sv.WEIGHTS[k] * x for k, x in moving.items()) / w
+        signs = {sv.sign(x) for x in moving.values()}
+        lean = (an["Favorable"] if score > 0 else an["Unfavorable"]) if len(signs) == 1 or abs(score) >= 1.0 \
+            else an["Mixed"]
+    if sv.reaches(co):
+        who = an[co["label"]]
+    else:
+        who = an["Not compared"] if co.get("score") is None else an["Too little data"]
+    cond = C["sections"]["Lead cond: none" if r is None else f"Lead cond: {r}"]
+    if lean is None:
+        return an["Line: not enough"].format(who=who, cond=cond)
+    return an["Line"].format(lean=lean, who=who, cond=cond)
+
+
 def stock_page(v: dict, sp_name: str, updated: str, coming: str, macro: dict,
                entry: dict | None = None) -> str:
     entry = entry or {}
@@ -662,7 +729,7 @@ def stock_page(v: dict, sp_name: str, updated: str, coming: str, macro: dict,
            if MY_LIST else "")
     top = f"""<div class="who"><h1>{E(sp_name)}<small>{E(t)}</small></h1>
 <p class="small">{E(st["Index separator"].join(x for x in (group or st["No industry"], index_note(entry)) if x))}</p>
-<p class="lead">{E(v["answer"]["line"])}</p>{low}
+<p class="lead">{E(lead_line(v))}</p>{low}
 <p class="late" data-updated="{E(updated)}" hidden>{E(st["Late update"].format(date=nice_date(updated)))}</p>
 {add}</div>"""
     body = f"""<p class="crumbs"><a href="../../">{E(st["Breadcrumb home"])}</a> / {E(t)}</p>
@@ -883,6 +950,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--scores", type=Path, help="company results CSV (default: latest in raw/company_results/)")
     ap.add_argument("--coming-up", type=Path, help="coming-up CSV (default: latest in raw/upcoming/)")
+    ap.add_argument("--sections", type=Path, help="sections JSON or its folder (default: latest in raw/sections/)")
     ap.add_argument("--out", type=Path, default=ROOT / "dist")
     # The MVP list has 81 companies (82 pages: Alphabet has two share
     # classes). A few may lack recent filings in a given week.
@@ -899,6 +967,13 @@ def main() -> int:
     sp = {r["ticker"]: r for r in read_csv(MVP_LIST)}
     LATEST.update(latest_numbers())
     OUTLOOK.update(outlook_readings())
+    sec_file = latest(a.sections, "sections_*.json") if a.sections and a.sections.is_dir() else \
+        a.sections or latest(SECTIONS, "sections_*.json")
+    if sec_file and sec_file.exists():
+        SECTION_DATA.update(json.loads(sec_file.read_text(encoding="utf-8")).get("companies", {}))
+        print(f"Stock page sections from {sec_file.name}: {len(SECTION_DATA)} companies")
+    else:
+        print("No stock page sections file: pages keep the older Business outlook and Company parts.")
     symbols = price_symbols()
     m = Mapper()
     links: dict[tuple, dict] = {}
@@ -923,6 +998,8 @@ def main() -> int:
         if key not in links:
             links[key] = m.link(*key)
         v = sv.build_view(c, links[key], resolve(t, c.get("exchange"), symbols))
+        if SECTION_DATA:
+            v["sections"] = SECTION_DATA.get(t) or SECTION_DATA.get(t.replace("-", ".")) or {}
         name = sp[t]["name"]
         updated = c.get("asof") or scores.stem.rsplit("_", 1)[-1]
         macro = {x["factor"]: x for x in links[key]["macro"]}

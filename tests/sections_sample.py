@@ -93,6 +93,8 @@ NOISE = [
     # what the company sells isn't a plan: neither may be picked.
     "Today, the company leads the world in innovation with iPhone, iPad, Mac and Services, and we introduced new ideas.",
     "The Company designs, manufactures and markets smartphones, computers, tablets, wearables and accessories.",
+    # How revenue is booked isn't a plan, even with a direction word in it.
+    "Services revenue is recognized ratably as we satisfy the performance obligation for new customers and businesses.",
     "Revenue grew 12% to $94.9 billion in the quarter.",
     "We may face risks from competition that could adversely affect results.",
     "See Note 3 for more.",
@@ -188,9 +190,9 @@ def instance_xml(kind: str, total: float, start: dt.date, end: dt.date) -> bytes
     latest year and the year before."""
     ctx, facts = [], []
 
-    def context(cid, s, e, axis=None, member=None):
+    def context(cid, s, e, axis=None, member=None, extra=""):
         dims = (f'<xbrli:segment><xbrldi:explicitMember dimension="{axis}">{member}</xbrldi:explicitMember>'
-                '</xbrli:segment>') if axis else ""
+                f'{extra}</xbrli:segment>') if axis else ""
         ctx.append(f'<xbrli:context id="{cid}"><xbrli:entity><xbrli:identifier scheme="x">1</xbrli:identifier>'
                    f'{dims}</xbrli:entity><xbrli:period><xbrli:startDate>{s}</xbrli:startDate>'
                    f'<xbrli:endDate>{e}</xbrli:endDate></xbrli:period></xbrli:context>')
@@ -201,9 +203,22 @@ def instance_xml(kind: str, total: float, start: dt.date, end: dt.date) -> bytes
         facts.append(f'<us-gaap:Revenues contextRef="T_{yr}" unitRef="usd" decimals="-6">{size:.0f}</us-gaap:Revenues>')
         for i, (name, share) in enumerate(LINES[kind]):
             mem = "x:" + name.replace(",", "").replace(" ", "") + "Member"
-            context(f"L{i}_{yr}", s, e, "srt:ProductOrServiceAxis", mem)
+            if kind == "nvidia":
+                # Segment revenue with a second axis marking it as an operating
+                # segment, as newer filings (Alphabet, Intel) tag it.
+                context(f"L{i}_{yr}", s, e, "us-gaap:StatementBusinessSegmentsAxis", mem,
+                        '<xbrldi:explicitMember dimension="srt:ConsolidationItemsAxis">'
+                        'srt:OperatingSegmentsMember</xbrldi:explicitMember>')
+            else:
+                context(f"L{i}_{yr}", s, e, "srt:ProductOrServiceAxis", mem)
             v = size * share * (1.0 if yr == "now" else 1 + 0.02 * (i - 2))
             facts.append(f'<us-gaap:Revenues contextRef="L{i}_{yr}" unitRef="usd" decimals="-6">{v:.0f}</us-gaap:Revenues>')
+        if kind == "places":
+            # The company's own axis for what it sells (Analog Devices' end markets).
+            for i, (name, share) in enumerate([("Grocery", 0.6), ("General Merchandise", 0.4)]):
+                context(f"P{i}_{yr}", s, e, "x:RevenueByProductCategoryAxis", f"x:{name.replace(' ', '')}Member")
+                facts.append(f'<us-gaap:Revenues contextRef="P{i}_{yr}" unitRef="usd" decimals="-6">'
+                             f'{size * share:.0f}</us-gaap:Revenues>')
         for i, (code, share) in enumerate(REGIONS):
             mem = ("country:" + code) if len(code) == 2 else "x:" + code
             context(f"R{i}_{yr}", s, e, "srt:StatementGeographicalAxis", mem)
@@ -330,7 +345,8 @@ def check(by: dict, asof: dt.date) -> list[str]:
     want("Products" not in names, "AAPL subtotal member Products dropped")
     want(not (by["CRM"]["segments"] or {}).get("lines"), "CRM lines that add to 85% are left out")
     wseg = by["WMT"]["segments"]
-    want(not wseg.get("lines") and wseg.get("regions"), "WMT segments that are places count as regions")
+    want(wseg.get("regions") and not any(ss.GEO.search(r["name"]) for r in (wseg.get("lines") or {}).get("rows", [])),
+         "WMT segments that are places count as regions, not lines")
 
     cb = by["CRM"]["outlook"]["booked"]
     want(cb and cb.get("review") and by["CRM"]["outlook"]["held"], "CRM booked jump over 30 points is held")
@@ -352,6 +368,22 @@ def check(by: dict, asof: dt.date) -> list[str]:
         want(not any(ch.isdigit() for ch in x["quote"].replace(x["name"], "")) and "$" not in x["quote"],
              f"AAPL {x['name']} quote has no numbers")
     want(st["push"] and st["push"]["tag"] != "Same course", "AAPL main push has a direction")
+    want(not any("recognized" in x["quote"] for x in st["lines"]), "AAPL accounting sentences aren't quoted")
+    nv = by["NVDA"]["segments"].get("lines") or {}
+    want([r["name"] for r in nv.get("rows", [])][:1] == ["Data Center"],
+         "NVDA segment lines read when tagged with the operating-segment axis too")
+    wl = by["WMT"]["segments"].get("lines") or {}
+    want([r["name"] for r in wl.get("rows", [])] == ["Grocery", "General Merchandise"],
+         f"WMT lines from the company's own product axis: {wl.get('rows')}")
+    for raw, nice in [("United States (2)", "United States"), ("Mission Critical Networks (MCN)",
+                      "Mission Critical Networks"), ("Europe, the Middle East, and Africa (“EMEA”)",
+                      "Europe, the Middle East, and Africa"), ("Microsoft Three Six Five Cloud", "Microsoft 365 Cloud"),
+                      ("UNITED STATES", "United States"), ("KOREA, REPUBLIC OF", "South Korea"), ("XBOX", "XBOX"),
+                      ("Non Us", "Outside the US")]:
+        want(ss.clean_name(raw) == nice, f"name {raw!r} shown as {nice!r}, got {ss.clean_name(raw)!r}")
+    # Three levels on one axis: the most detailed members that add up.
+    v = {"a1": 10, "a2": 20, "A": 30, "a3": 30, "AA": 60, "b1": 15, "b2": 25, "B": 40}
+    want(set(ss.adds_up(v, 100) or {}) == {"a1", "a2", "a3", "b1", "b2"}, "nested subtotals dropped")
     qs = [x["quote"] for x in st["lines"]]
     want(len(qs) == len(set(qs)), "AAPL no two lines share a quote")
     want(not any(q.startswith(("Today,", "The Company designs")) for q in qs),

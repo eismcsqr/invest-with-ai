@@ -153,6 +153,15 @@ COUNTRIES = {"US": "United States", "CN": "China", "JP": "Japan", "GB": "United 
 GEO = re.compile(r"\b(americas?|europe\w*|emea|asia|pacific|apac|japan|china|united states|u\.s\.|"
                  r"north america|latin america|international|rest of|other countries|domestic|foreign|"
                  r"middle east|africa|india|taiwan|korea|germany|ireland|singapore|canada|mexico|brazil)\b", re.I)
+# Sentences about how revenue is booked or reported, not where a line is
+# headed ("revenue is recognized ratably...", "we present revenue on a
+# disaggregated basis..."): never a line's quote.
+ACCOUNTING = re.compile(r"\b(recogni[sz]\w*|performance obligations?|disaggregat\w*|classified as|"
+                        r"consists? (primarily )?of|comprised of|includes? revenue|net revenue includes|"
+                        r"derived (primarily )?from|reportable segments?|we report|allocat\w*|standalone selling|"
+                        r"gross (loss|margin) percentage|receivables?|ha(s|ve) been included|units sold|"
+                        r"formerly|invoic\w*|deferred revenue|billings|amortization|true sales|"
+                        r"is (now )?reported|are (now )?reported)\b", re.I)
 HEDGE = re.compile(r"\b(could|might|may|risks?|uncertain\w*|adversely|forward-looking|cannot|"
                    r"compet\w*|lawsuit|litigation|we believe that our|no assurance|seasonal\w*)\b", re.I)
 
@@ -558,14 +567,33 @@ def member_labels(lab_xml: bytes | None) -> dict[str, str]:
     return out
 
 
+KEEP_CAPS = {"XBOX", "DRAM", "NAND", "NOR", "EMEA", "APAC", "APJ", "PSG", "AMG", "ISG", "AWS", "AI",
+             "PCB", "US", "U.S.", "UK", "SAAS", "IT"}
+
+
+def clean_name(name: str) -> str:
+    """A member's name as a person would write it: no footnote marks
+    ("United States (2)"), no spelled-out abbreviations ("(“EMEA”)", "(MCN)"),
+    no shouting ("UNITED STATES"), and Microsoft's "Three Six Five" as 365."""
+    n = re.sub(r"\s*\(\d+\)", "", name)
+    n = re.sub(r"\s*\((?:[“\"][^)”\"]+[”\"]|[A-Z&]{2,6})\)", "", n)
+    n = re.sub(r"\bThree Six Five\b", "365", n)
+    n = re.sub(r"^Non[ -]?U\.?S\.?$", "Outside the US", n, flags=re.I)
+    if n.upper() == "KOREA, REPUBLIC OF":
+        return "South Korea"
+    if n.isupper() and n not in KEEP_CAPS and (" " in n or "," in n or len(n) >= 5):
+        n = " ".join(w if w in KEEP_CAPS else w.capitalize() for w in n.split(" "))
+    return re.sub(r"\s+", " ", n).strip(" ,")
+
+
 def member_name(qname: str, labels: dict[str, str]) -> str:
     prefix, _, name = qname.partition(":")
     lab = labels.get(f"{prefix}_{name}")
     if lab:
-        return lab
+        return clean_name(lab)
     if prefix == "country":
         return COUNTRIES.get(name, name)
-    return camel_words(name)
+    return clean_name(camel_words(name))
 
 
 def segment_tables(instance: bytes, labels: dict[str, str]) -> dict:
@@ -592,6 +620,14 @@ def segment_tables(instance: bytes, labels: dict[str, str]) -> dict:
             elif t == "endDate":
                 end = (c.text or "").strip()
         if start and end:
+            # Newer filings tag segment revenue with a second axis saying it's
+            # an operating segment (Alphabet, Intel): that's the same number.
+            # Only beside another axis: alone it's the segments' sum, which
+            # can differ from the company total.
+            kept = [x for x in dims if not (x[0].endswith("ConsolidationItemsAxis")
+                                            and x[1].endswith("OperatingSegmentsMember"))]
+            if kept:
+                dims = kept
             ctx[el.get("id")] = (d(start), d(end), tuple(dims))
     facts = defaultdict(dict)    # tag -> {(start, end, dims): value}
     for el in root.iter():
@@ -607,7 +643,12 @@ def segment_tables(instance: bytes, labels: dict[str, str]) -> dict:
             continue
     out = {}
     tried: list = []      # what each axis held when it didn't add up, for review
-    for axis in ("srt:ProductOrServiceAxis", "us-gaap:StatementBusinessSegmentsAxis"):
+    single = sorted({dims[0][0] for f in facts.values() for (_, _, dims) in f if len(dims) == 1})
+    # After the standard axes, a company's own axis for products or end
+    # markets (Analog Devices' end markets), never one for channels or places.
+    own = [a for a in single if a not in ("srt:ProductOrServiceAxis", "us-gaap:StatementBusinessSegmentsAxis")
+           and PRODUCT_AXIS.search(a.split(":")[-1]) and not OTHER_AXIS.search(a.split(":")[-1])]
+    for axis in ["srt:ProductOrServiceAxis", "us-gaap:StatementBusinessSegmentsAxis"] + own:
         got = _axis_table(facts, axis, labels, tried)
         if not got:
             continue
@@ -622,10 +663,15 @@ def segment_tables(instance: bytes, labels: dict[str, str]) -> dict:
     out.pop("regions_from_segments", None)
     if tried and not out.get("lines"):
         out["tried"] = tried[:6]
-    axes = sorted({dims[0][0] for f in facts.values() for (_, _, dims) in f if len(dims) == 1})
     if not out.get("lines"):
-        out["axes"] = axes[:12]
+        out["axes"] = single[:12]
     return out
+
+
+PRODUCT_AXIS = re.compile(r"product|endmarket|market|platform|business|service|category|segment|"
+                          r"solution|offering|application", re.I)
+OTHER_AXIS = re.compile(r"geograph|channel|timing|concentration|relatedparty|reclassification|"
+                        r"consolidation|range|legal|restatement|customer|country|region", re.I)
 
 
 def adds_up(vals: dict, total: float) -> dict | None:
@@ -649,6 +695,19 @@ def adds_up(vals: dict, total: float) -> dict | None:
             rest = {m: v for m, v in vals.items() if m not in (a, b)}
             if fits(rest):
                 return rest
+    # Several levels on one axis (Cisco: product groups, then Products and
+    # Services, then...): the most detailed set of members that adds up
+    # exactly, since filed numbers do.
+    if len(ms) <= 14:
+        best = None
+        for mask in range(1, 1 << len(ms)):
+            pick = [ms[i] for i in range(len(ms)) if mask >> i & 1]
+            if len(pick) < 2 or (best and len(pick) < len(best)):
+                continue
+            if abs(sum(vals[m] for m in pick) / total - 1) <= 0.005:
+                best = pick
+        if best:
+            return {m: vals[m] for m in best}
     return None
 
 
@@ -894,6 +953,8 @@ def pick_quote(doc: dict, pats: list[re.Pattern], name: str,
         if sum(1 for p in others if p.search(s)) >= 2:
             continue
         if s.count(",") >= 3 and direction(s, name) == SAME_COURSE:
+            continue
+        if ACCOUNTING.search(s):
             continue
         score = (3 if direction(s, name) != SAME_COURSE else 0) + \
                 (2 if any(rx.search(s) for _, rx in CUSTOMER_RE) else 0) + \

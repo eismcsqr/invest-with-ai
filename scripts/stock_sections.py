@@ -882,10 +882,18 @@ def serves(text: str, pats: list[re.Pattern]) -> list[str]:
     return [w for w, n in sorted(counts.items(), key=lambda kv: -kv[1]) if n][:3]
 
 
-def pick_quote(doc: dict, pats: list[re.Pattern], name: str) -> str | None:
+def pick_quote(doc: dict, pats: list[re.Pattern], name: str,
+               others: list[re.Pattern] = (), used: set = frozenset()) -> str | None:
+    """The sentence that best says where this line is headed. A sentence that
+    lists several lines ("iPhone, iPad, Mac...") or reads as a list of what
+    the company sells isn't about this line, and no two lines share a quote."""
     best, best_score = None, -1
     for s in sentences(doc["text"]):
-        if not any(p.search(s) for p in pats) or not quotable(s, name):
+        if s in used or not any(p.search(s) for p in pats) or not quotable(s, name):
+            continue
+        if sum(1 for p in others if p.search(s)) >= 2:
+            continue
+        if s.count(",") >= 3 and direction(s, name) == SAME_COURSE:
             continue
         score = (3 if direction(s, name) != SAME_COURSE else 0) + \
                 (2 if any(rx.search(s) for _, rx in CUSTOMER_RE) else 0) + \
@@ -916,14 +924,17 @@ def strategy(cik: str, fl: list[dict], lines: list[dict], today: dt.date) -> dic
         s = company_line(k10)
         if s:
             out["company"] = {"quote": s, "kind": "10-K", "filed": k10["filed"], "url": k10["url"]}
+    used: set[str] = set()
+    all_pats = {ln["name"]: name_patterns(ln["name"]) for ln in lines}
     for ln in lines:
         name = ln["name"]
-        pats = name_patterns(name)
+        pats = all_pats[name]
         if not pats:
             continue
+        others = [p for n, ps in all_pats.items() if n != name for p in ps[:1]]
         chosen = None
         for doc in current:                       # newest first
-            q = pick_quote(doc, pats, name)
+            q = pick_quote(doc, pats, name, others, used)
             if q and (direction(q, name) != SAME_COURSE or chosen is None):
                 if chosen is None or direction(q, name) != SAME_COURSE:
                     chosen = (doc, q)
@@ -932,11 +943,12 @@ def strategy(cik: str, fl: list[dict], lines: list[dict], today: dt.date) -> dic
         if not chosen:
             continue
         doc, q = chosen
+        used.add(q)
         tag = direction(q, name)
         who = serves(k10["text"] if k10 else doc["text"], pats) or serves(doc["text"], pats)
         change, before = "New line this year", None
         if last_year and any(p.search(last_year["text"]) for p in pats):
-            lq = pick_quote(last_year, pats, name)
+            lq = pick_quote(last_year, pats, name, others)
             if lq and direction(lq, name) == tag:
                 change = "Same direction as last year"
             elif lq:

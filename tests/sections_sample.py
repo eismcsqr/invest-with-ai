@@ -89,6 +89,10 @@ LAST_YEAR_TEXT = {
     "Intelligent Cloud": "Intelligent Cloud is adding capacity in our data centers for enterprises worldwide.",
 }
 NOISE = [
+    # A sentence naming several lines is about none of them, and a list of
+    # what the company sells isn't a plan: neither may be picked.
+    "Today, the company leads the world in innovation with iPhone, iPad, Mac and Services, and we introduced new ideas.",
+    "The Company designs, manufactures and markets smartphones, computers, tablets, wearables and accessories.",
     "Revenue grew 12% to $94.9 billion in the quarter.",
     "We may face risks from competition that could adversely affect results.",
     "See Note 3 for more.",
@@ -348,6 +352,10 @@ def check(by: dict, asof: dt.date) -> list[str]:
         want(not any(ch.isdigit() for ch in x["quote"].replace(x["name"], "")) and "$" not in x["quote"],
              f"AAPL {x['name']} quote has no numbers")
     want(st["push"] and st["push"]["tag"] != "Same course", "AAPL main push has a direction")
+    qs = [x["quote"] for x in st["lines"]]
+    want(len(qs) == len(set(qs)), "AAPL no two lines share a quote")
+    want(not any(q.startswith(("Today,", "The Company designs")) for q in qs),
+         "AAPL list sentences and the business description aren't quoted for a line")
     want(not by["WMT"]["strategy"]["lines"], "WMT has no business lines, so no product cards")
     return bad
 

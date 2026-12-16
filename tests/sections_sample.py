@@ -41,15 +41,18 @@ SHAPES = {
     "NVDA": (2011, 4.0, 0.33, 0.25, 0.6, {"inventory": True, "split": 2024, "lines": "nvidia"}),
     "MSFT": (2011, 70.0, 0.10, 0.38, 8.4, {"rpo": 0.18, "lines": "microsoft"}),
     "CRM": (2011, 2.3, 0.24, 0.10, 0.9, {"rpo": 0.62, "lines": "bad_sum"}),   # booked jump: held
-    "WMT": (2011, 440.0, 0.03, 0.045, 3.3, {"inventory": True}),
+    "WMT": (2011, 440.0, 0.03, 0.045, 3.3, {"inventory": True, "lines": "places"}),
     "CRWV": (2023, 0.23, 1.60, -0.05, 0.45, {"rpo": 1.5}),                     # short history
 }
 NO_DATA = {"ALAB"}
 LAST_FY = 2025        # fiscal years end Dec 31; Q1 to Q3 2026 are filed too
 
 LINES = {
+    # "Products" is a subtotal on the same axis, as in Apple's filings: it must be dropped.
     "apple": [("iPhone", 0.51), ("Services", 0.24), ("Mac", 0.08), ("iPad", 0.07),
-              ("Wearables, Home and Accessories", 0.10)],
+              ("Wearables, Home and Accessories", 0.10), ("Products", 0.76)],
+    # Segments that are places, as in Apple's segment note: regions, not lines.
+    "places": [("Americas", 0.43), ("Europe", 0.26), ("Greater China", 0.17), ("Rest of Asia Pacific", 0.14)],
     "nvidia": [("Data Center", 0.88), ("Gaming", 0.08), ("Professional Visualization", 0.02),
                ("Automotive", 0.02)],
     "microsoft": [("Intelligent Cloud", 0.43), ("Productivity and Business Processes", 0.33),
@@ -320,7 +323,10 @@ def check(by: dict, asof: dt.date) -> list[str]:
     want(abs(sum(r["share"] for r in seg["lines"]["rows"]) - 100) < 0.5, "AAPL lines add to 100")
     regions = [r["name"] for r in (seg.get("regions") or {}).get("rows", [])]
     want("United States" in regions and "China" in regions, f"AAPL regions named: {regions}")
+    want("Products" not in names, "AAPL subtotal member Products dropped")
     want(not (by["CRM"]["segments"] or {}).get("lines"), "CRM lines that add to 85% are left out")
+    wseg = by["WMT"]["segments"]
+    want(not wseg.get("lines") and wseg.get("regions"), "WMT segments that are places count as regions")
 
     cb = by["CRM"]["outlook"]["booked"]
     want(cb and cb.get("review") and by["CRM"]["outlook"]["held"], "CRM booked jump over 30 points is held")

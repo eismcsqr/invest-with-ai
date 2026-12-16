@@ -130,6 +130,17 @@ jobs:
           path: dist
           retention-days: 7
 
+      # The sections data behind the pages (public SEC numbers and quotes),
+      # for review beside the preview's screenshots. Never published live.
+      - name: Keep the sections data with the run
+        if: ${{ !cancelled() && steps.build_site.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: sections-data
+          path: raw/sections/sections_*.json
+          if-no-files-found: ignore
+          retention-days: 14
+
   deploy:
     needs: build
     if: github.ref == 'refs/heads/main'
@@ -247,6 +258,14 @@ jobs:
             --page "" --page stock/GOOGL/ --page stock/NVDA/ --page stock/AAPL/ \
             --page stock/MSFT/ --page stock/CRWV/ --page stock/ALAB/ \
             --page how-it-works/ --page sources/ --page all/
+
+      - name: Add the sections data to the screenshots
+        if: always()
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: sections-data
+          path: shots/data
 
       - name: Publish the screenshots
         if: always()

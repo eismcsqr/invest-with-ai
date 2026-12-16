@@ -150,6 +150,9 @@ COUNTRIES = {"US": "United States", "CN": "China", "JP": "Japan", "GB": "United 
              "IE": "Ireland", "TW": "Taiwan", "KR": "South Korea", "DE": "Germany", "IN": "India",
              "SG": "Singapore", "CA": "Canada", "NL": "Netherlands", "FR": "France", "IL": "Israel",
              "HK": "Hong Kong", "MX": "Mexico", "BR": "Brazil", "MY": "Malaysia"}
+GEO = re.compile(r"\b(americas?|europe\w*|emea|asia|pacific|apac|japan|china|united states|u\.s\.|"
+                 r"north america|latin america|international|rest of|other countries|domestic|foreign|"
+                 r"middle east|africa|india|taiwan|korea|germany|ireland|singapore|canada|mexico|brazil)\b", re.I)
 HEDGE = re.compile(r"\b(could|might|may|risks?|uncertain\w*|adversely|forward-looking|cannot|"
                    r"compet\w*|lawsuit|litigation|we believe that our|no assurance|seasonal\w*)\b", re.I)
 
@@ -603,14 +606,50 @@ def segment_tables(instance: bytes, labels: dict[str, str]) -> dict:
         except ValueError:
             continue
     out = {}
-    for kind, axes in (("lines", ("srt:ProductOrServiceAxis", "us-gaap:StatementBusinessSegmentsAxis")),
-                       ("regions", ("srt:StatementGeographicalAxis",))):
-        for axis in axes:
-            got = _axis_table(facts, axis, labels)
-            if got:
-                out[kind] = got
-                break
+    for axis in ("srt:ProductOrServiceAxis", "us-gaap:StatementBusinessSegmentsAxis"):
+        got = _axis_table(facts, axis, labels)
+        if not got:
+            continue
+        if geographic(got["rows"]):
+            out.setdefault("regions_from_segments", got)
+            continue
+        out["lines"] = got
+        break
+    got = _axis_table(facts, "srt:StatementGeographicalAxis", labels)
+    if got or out.get("regions_from_segments"):
+        out["regions"] = got or out["regions_from_segments"]
+    out.pop("regions_from_segments", None)
     return out
+
+
+def adds_up(vals: dict, total: float) -> dict | None:
+    """The members if they add up to the total within 2%. Filings often put
+    a subtotal on the same axis (Apple's "Products" beside iPhone, Mac and
+    iPad); dropping one or two such members that make the rest add up is
+    allowed, keeping at least two."""
+    def fits(d):
+        return len(d) >= 2 and abs(sum(d.values()) / total - 1) <= 0.02
+    if fits(vals):
+        return vals
+    if sum(vals.values()) < total:
+        return None
+    ms = sorted(vals, key=lambda m: -vals[m])
+    for i, a in enumerate(ms):
+        rest = {m: v for m, v in vals.items() if m != a}
+        if fits(rest):
+            return rest
+    for i, a in enumerate(ms):
+        for b in ms[i + 1:]:
+            rest = {m: v for m, v in vals.items() if m not in (a, b)}
+            if fits(rest):
+                return rest
+    return None
+
+
+def geographic(rows: list[dict]) -> bool:
+    """Most of the rows are places (Apple reports its segments as Americas,
+    Europe, Greater China...): those are regions, not business lines."""
+    return sum(1 for r in rows if GEO.search(r["name"])) * 2 > len(rows)
 
 
 def _axis_table(facts: dict, axis: str, labels: dict) -> dict | None:
@@ -631,7 +670,10 @@ def _axis_table(facts: dict, axis: str, labels: dict) -> dict | None:
         for span in spans:
             vals = {m: v for m, v in members[span].items() if not DROP_MEMBERS.search(m)}
             total = totals[span]
-            if total <= 0 or not vals or abs(sum(vals.values()) / total - 1) > 0.02:
+            if total <= 0 or not vals:
+                continue
+            vals = adds_up(vals, total)
+            if not vals:
                 continue
             prior = next(((s, e) for s, e in members
                           if 350 <= days(e, span[1]) <= 380 and abs(days(s, e) - days(*span)) <= 10), None)

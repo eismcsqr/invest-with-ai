@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import csv
 import datetime as dt
+import hashlib
 import html
 import json
 import shutil
@@ -47,6 +48,12 @@ MVP_LIST = ROOT / "config" / "mvp_list.csv"
 FRED = ROOT / "data" / "fred"
 INDUSTRY_READINGS = ROOT / "results" / "industry_run" / "readings.csv"
 ASSETS = ROOT / "site" / "assets"
+
+
+def ver(name):
+    """A short content hash for an asset, added to its address so a browser
+    fetches the new file as soon as it changes (assets are cached an hour)."""
+    return hashlib.sha256((ASSETS / name).read_bytes()).hexdigest()[:10]
 LAUNCH = dt.date(2026, 12, 4)       # "Last updated" on Terms
 PRIVACY_UPDATED = dt.date(2026, 12, 8)   # price tiles on the home page
 MY_LIST = False   # held back until a legal read (fast follow); the page and its text stay ready
@@ -156,8 +163,8 @@ def page(title: str, body: str, depth: int, desc: str = "", root: str | None = N
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{FONTS}">
-<link rel="stylesheet" href="{up}assets/site.css">
-<link rel="stylesheet" href="{up}assets/price-chart.css">
+<link rel="stylesheet" href="{up}assets/site.css?v={ver("site.css")}">
+<link rel="stylesheet" href="{up}assets/price-chart.css?v={ver("price-chart.css")}">
 </head>
 <body data-root="{up}" {msgs}>
 <a class="skip" href="#main">{E(EP["Skip link"])}</a>
@@ -173,8 +180,8 @@ def page(title: str, body: str, depth: int, desc: str = "", root: str | None = N
 <p>{E(FOOTER)}</p>
 <nav aria-label="Legal"><a href="{up}terms/">{E(EP["Footer: terms"])}</a><a href="{up}privacy/">{E(EP["Footer: privacy"])}</a><a href="{up}sources/">{E(EP["Footer: data sources"])}</a><a href="{up}how-it-works/">{E(EP["Footer: how it works"])}</a></nav>
 </div></footer>
-<script src="{up}assets/site.js" defer></script>
-<script src="{up}assets/price-chart.js" defer></script>
+<script src="{up}assets/site.js?v={ver("site.js")}" defer></script>
+<script src="{up}assets/price-chart.js?v={ver("price-chart.js")}" defer></script>
 </body>
 </html>
 """

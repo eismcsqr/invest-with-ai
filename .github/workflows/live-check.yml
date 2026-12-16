@@ -1,0 +1,52 @@
+name: Live check
+
+# One-off: runs the visual check against the live site after PR 43 and PR 45 went live.
+# Lives only on the claude/live-check branch; never merged.
+on:
+  push:
+    branches: ["claude/live-check"]
+    paths: [".github/workflows/live-check.yml"]
+
+permissions:
+  contents: read
+
+env:
+  WRANGLER: wrangler@4.163.0
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Visual check of the live site
+        env:
+          URL: https://invest-with-ai.pages.dev
+          PLAYWRIGHT: "1.49.1"
+        run: |
+          pip install --quiet "playwright==$PLAYWRIGHT" "pillow==11.0.0"
+          python -m playwright install --with-deps chromium > /dev/null
+          curl -fsS "$URL/stock/AAPL/" | grep -c "tradingview" || true
+          python tests/visual_check.py "$URL/" --out shots \
+            --page "" --page stock/GOOGL/ --page stock/NVDA/ --page stock/AAPL/ \
+            --page stock/MSFT/ --page stock/CRWV/ --page stock/ALAB/ \
+            --page how-it-works/ --page sources/ --page all/
+      - name: Publish the screenshots
+        if: always()
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PROJECT: ${{ vars.CF_PAGES_PROJECT || 'invest-with-ai' }}
+        run: |
+          [ -f shots/index.html ] || exit 0
+          printf '/*\n  X-Robots-Tag: noindex\n' > shots/_headers
+          npx --yes "$WRANGLER" pages deploy shots --project-name "$PROJECT" --branch "shots-live" \
+            --commit-hash "$GITHUB_SHA" --commit-message "Live screenshots $GITHUB_RUN_ID"

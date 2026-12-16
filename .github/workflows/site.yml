@@ -41,6 +41,7 @@ on:
       - config/sic48_groups.csv
       - results/stock_mapping/**
       - tests/site_checks.py
+      - tests/visual_check.py
       - .github/workflows/site.yml
 
 permissions:
@@ -159,8 +160,12 @@ jobs:
     needs: build
     if: startsWith(github.ref, 'refs/heads/claude/')
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
       - uses: actions/download-artifact@v4
         with:
           name: site
@@ -171,6 +176,7 @@ jobs:
           node-version: "22"
 
       - name: Publish a preview to Cloudflare Pages
+        id: deploy
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -191,3 +197,51 @@ jobs:
             echo "### Preview"
             grep -Eo 'https://[A-Za-z0-9.-]+\.pages\.dev' deploy.log | sort -u | sed 's/^/- /'
           } >> "$GITHUB_STEP_SUMMARY"
+          # The address of this exact deployment, for the visual check.
+          url=$(grep -Eo 'https://[a-f0-9]{8}\.[A-Za-z0-9.-]+\.pages\.dev' deploy.log | head -1)
+          [ -n "$url" ] || url="https://$name.$PROJECT.pages.dev"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Visual check of the preview (desktop and phone screenshots)
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+          PLAYWRIGHT: "1.49.1"
+        run: |
+          pip install --quiet "playwright==$PLAYWRIGHT"
+          python -m playwright install --with-deps chromium > /dev/null
+          # Wait until the new deployment answers.
+          for i in $(seq 1 30); do curl -fsS -o /dev/null "$URL/" && break; sleep 5; done
+          python tests/visual_check.py "$URL/" --out shots \
+            --page "" --page stock/GOOGL/ --page stock/NVDA/ --page stock/AAPL/ \
+            --page how-it-works/ --page sources/ --page all/
+
+      - name: Publish the screenshots
+        if: always()
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PROJECT: ${{ vars.CF_PAGES_PROJECT || 'invest-with-ai' }}
+          NAME: ${{ steps.deploy.outputs.name }}
+        run: |
+          [ -f shots/index.html ] || exit 0
+          printf '/*\n  X-Robots-Tag: noindex\n' > shots/_headers
+          npx --yes "$WRANGLER" pages deploy shots --project-name "$PROJECT" --branch "shots-$NAME" \
+            --commit-hash "$GITHUB_SHA" --commit-message "Screenshots $GITHUB_RUN_ID" | tee shots.log
+          {
+            echo "### Visual check screenshots"
+            echo "- https://shots-$NAME.$PROJECT.pages.dev/"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-check-preview
+          path: shots
+          if-no-files-found: ignore
+          retention-days: 14

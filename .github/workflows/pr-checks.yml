@@ -16,7 +16,7 @@ permissions:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     env:
       PYTHONDONTWRITEBYTECODE: "1"
     steps:
@@ -52,6 +52,29 @@ jobs:
           test ! -e "$RUNNER_TEMP/dist/my-list"
           if grep -rq -e "my-list/" -e "data-add=" -e "Add to my list" "$RUNNER_TEMP/dist" --include=*.html; then echo "::error::My list is held back but shows on a page"; exit 1; fi
           python -c "import json,sys; d=json.load(open(sys.argv[1])); assert d['stocks']['AAPL']['n']" "$RUNNER_TEMP/dist/assets/stocks.json"
+
+      - name: Visual check (desktop and phone screenshots)
+        run: |
+          # Opens the sample site in a real browser at desktop and phone widths and
+          # fails on sideways scroll, cut-off text, charts that are cut short or
+          # don't load, broken images and empty sections.
+          pip install --quiet "playwright==$PLAYWRIGHT"
+          python -m playwright install --with-deps chromium > /dev/null
+          python -m http.server 8000 --directory "$RUNNER_TEMP/dist" > /dev/null 2>&1 &
+          sleep 2
+          python tests/visual_check.py http://localhost:8000/ --out "$RUNNER_TEMP/shots" \
+            --page "" --page stock/AAPL/ --page stock/CRWV/ --page how-it-works/ --page sources/ --page all/
+        env:
+          PLAYWRIGHT: "1.49.1"
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-check-sample
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Score-test harness on sample data
         run: python tests/score_harness_sample.py "$RUNNER_TEMP/harness"

@@ -38,13 +38,18 @@ body { margin:0; background:var(--bg); color:var(--ink); font:400 16px/24px var(
 .tiny { margin:0; font-size:12px; line-height:16px; color:var(--ink-3); }
 .small { margin:0; font-size:14px; line-height:20px; color:var(--ink-2); }
 
-/* The widget fills its container, so the container sets the height. */
-.price-chart { position:relative; display:flex; flex-direction:column; gap:8px; }
-.price-chart .tradingview-widget-container__widget { height:340px !important; border-radius:12px; overflow:hidden; }
-/* TradingView writes its own height on the widget ("100% - 32px" of a box with no
-   height), which left the chart at the browser's 150px iframe default and cut off
-   its text. The fixed height above wins, and the frame fills it. */
-.price-chart iframe { display:block; border:0; width:100% !important; height:100% !important; }
+/* The chart's height, from the approved design: 340px on desktop, 290px on
+   phones. It is set on the frame itself. TradingView's embed script now puts
+   its frame straight into the container (not inside the widget box), so a
+   height on the widget box no longer reached it and the frame fell back to
+   the browser's 150px default, cutting off the chart and its time-range row.
+   A fixed height on the frame works wherever the script puts it, and any box
+   around the frame grows to fit instead of hiding part of it. */
+.price-chart { --chart-h:340px; position:relative; display:flex; flex-direction:column; gap:8px; }
+.price-chart .tradingview-widget-container__widget { height:auto !important; max-height:none !important; border-radius:12px; overflow:hidden; }
+.price-chart .tradingview-widget-container__widget:empty { display:none; }
+.price-chart div:has(> iframe) { height:auto !important; max-height:none !important; }
+.price-chart iframe { display:block; border:0; border-radius:12px; width:100% !important; height:var(--chart-h) !important; min-height:var(--chart-h) !important; max-height:none !important; }
 /* TradingView's attribution line, kept, in the page's quiet small type. */
 .price-chart .tradingview-widget-copyright { font:400 12px/16px var(--f-body); color:var(--ink-3); }
 .price-chart .tradingview-widget-copyright a { color:var(--ink-2); text-decoration:underline; text-underline-offset:3px; }
@@ -53,5 +58,5 @@ body { margin:0; background:var(--bg); color:var(--ink); font:400 16px/24px var(
 @media (max-width:700px) {
   .price-card { padding:16px; gap:12px; }
   .price-card .card-h h3 { font-size:17px; line-height:24px; }
-  .price-chart .tradingview-widget-container__widget { height:290px !important; }
+  .price-chart { --chart-h:290px; }
 }

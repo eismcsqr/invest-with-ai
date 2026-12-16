@@ -161,7 +161,8 @@ ACCOUNTING = re.compile(r"\b(recogni[sz]\w*|performance obligations?|disaggregat
                         r"derived (primarily )?from|reportable segments?|we report|allocat\w*|standalone selling|"
                         r"gross (loss|margin) percentage|receivables?|ha(s|ve) been included|units sold|"
                         r"formerly|invoic\w*|deferred revenue|billings|amortization|true sales|"
-                        r"is (now )?reported|are (now )?reported)\b", re.I)
+                        r"is (now )?reported|are (now )?reported|reportable|hedg\w*|organized into|leases?|"
+                        r"cost of [\w ]{0,30}revenue|do(es)? not qualify|sold separately|we provide financing)\b", re.I)
 HEDGE = re.compile(r"\b(could|might|may|risks?|uncertain\w*|adversely|forward-looking|cannot|"
                    r"compet\w*|lawsuit|litigation|we believe that our|no assurance|seasonal\w*)\b", re.I)
 
@@ -647,7 +648,8 @@ def segment_tables(instance: bytes, labels: dict[str, str]) -> dict:
     # After the standard axes, a company's own axis for products or end
     # markets (Analog Devices' end markets), never one for channels or places.
     own = [a for a in single if a not in ("srt:ProductOrServiceAxis", "us-gaap:StatementBusinessSegmentsAxis")
-           and PRODUCT_AXIS.search(a.split(":")[-1]) and not OTHER_AXIS.search(a.split(":")[-1])]
+           and PRODUCT_AXIS.search(a.split(":")[-1])
+           and not OTHER_AXIS.search(re.sub("ContractWithCustomer", "", a.split(":")[-1]))]
     for axis in ["srt:ProductOrServiceAxis", "us-gaap:StatementBusinessSegmentsAxis"] + own:
         got = _axis_table(facts, axis, labels, tried)
         if not got:
@@ -717,27 +719,46 @@ def geographic(rows: list[dict]) -> bool:
     return sum(1 for r in rows if GEO.search(r["name"])) * 2 > len(rows)
 
 
+OTHER_MEMBER = "_other"
+
+
 def _axis_table(facts: dict, axis: str, labels: dict, tried: list | None = None) -> dict | None:
     for tag in TAGS["revenue"]:
         f = facts.get(tag)
         if not f:
             continue
         totals = {(s, e): v for (s, e, dims), v in f.items() if not dims}
+        # The total can be filed under another revenue tag than the members
+        # (Alphabet and Netflix: "Revenues" total, members as contract revenue).
+        for other in TAGS["revenue"]:
+            for (s, e, dims), v in facts.get(other, {}).items():
+                if not dims:
+                    totals.setdefault((s, e), v)
         members = defaultdict(dict)      # (s, e) -> {member: value}
         for (s, e, dims), v in f.items():
             if len(dims) == 1 and dims[0][0] == axis and dims[0][1] != "typed":
                 members[(s, e)][dims[0][1]] = v
         if not members:
             continue
-        latest_end = max(e for _, e in members)
-        spans = sorted(((s, e) for s, e in members if e == latest_end and (s, e) in totals),
+        with_total = [(s, e) for s, e in members if (s, e) in totals]
+        if not with_total:
+            continue
+        latest_end = max(e for _, e in with_total)
+        spans = sorted(((s, e) for s, e in with_total if e == latest_end),
                        key=lambda k: days(*k), reverse=True)
         for span in spans:
-            vals = {m: v for m, v in members[span].items() if not DROP_MEMBERS.search(m)}
+            vals = {m: v for m, v in members[span].items()
+                    if not DROP_MEMBERS.search(m) and not DROP_MEMBERS.search(member_name(m, labels))}
             total = totals[span]
             if total <= 0 or not vals:
                 continue
             got = adds_up(vals, total)
+            share = sum(vals.values()) / total
+            if not got and len(vals) >= 2 and 0.9 <= share < 1:
+                # Applied Materials: two segments and a small corporate
+                # remainder. Show the rest as Other rather than nothing.
+                got = dict(vals)
+                got[OTHER_MEMBER] = total - sum(vals.values())
             if not got:
                 if tried is not None:
                     tried.append(f"{axis.split(':')[-1]} {tag} {span[0]}..{span[1]}: {len(vals)} members "
@@ -747,7 +768,14 @@ def _axis_table(facts: dict, axis: str, labels: dict, tried: list | None = None)
             prior = next(((s, e) for s, e in members
                           if 350 <= days(e, span[1]) <= 380 and abs(days(s, e) - days(*span)) <= 10), None)
             rows = []
-            for m, v in sorted(vals.items(), key=lambda kv: -kv[1]):
+            for m, v in sorted(vals.items(), key=lambda kv: (kv[0] == OTHER_MEMBER, -kv[1])):
+                if m == OTHER_MEMBER:
+                    pt = totals.get(prior) if prior else None
+                    pm = [members[prior].get(x) for x in vals if x != OTHER_MEMBER] if prior else [None]
+                    pv = pt - sum(pm) if pt and None not in pm else None
+                    rows.append({"name": "Other", "member": m, "value": v,
+                                 "share": round(v / total * 100, 1), "growth": growth(v, pv)})
+                    continue
                 pv = members[prior].get(m) if prior else None
                 rows.append({"name": member_name(m, labels), "member": m, "value": v,
                              "share": round(v / total * 100, 1), "growth": growth(v, pv)})
@@ -941,6 +969,22 @@ def serves(text: str, pats: list[re.Pattern]) -> list[str]:
     return [w for w, n in sorted(counts.items(), key=lambda kv: -kv[1]) if n][:3]
 
 
+# A product-by-product description ("•Fibre Channel Products: We provide...",
+# "Automotive – manufactures ...") says what a line is, not where it's headed.
+DEFINITION = re.compile(r"^\s*(•|[-*]\s|[A-Z][\w&,/ ]{0,60}\s[–—-]\s|[A-Z][\w&/ ]{0,40}:\s)")
+
+
+def in_list(s: str, pats: list[re.Pattern]) -> bool:
+    """The line's name is one item in a comma list ("..., AWS sales,
+    advertising services, ..."), so the sentence is about everything."""
+    for p in pats:
+        for m in p.finditer(s):
+            before, after = s[max(0, m.start() - 5):m.start()], s[m.end():m.end() + 12]
+            if "," in before[-3:] or re.match(r"[\w ]{0,10},", after) or re.search(r"\band\s*$", before + " "):
+                return True
+    return False
+
+
 def pick_quote(doc: dict, pats: list[re.Pattern], name: str,
                others: list[re.Pattern] = (), used: set = frozenset()) -> str | None:
     """The sentence that best says where this line is headed. A sentence that
@@ -953,6 +997,10 @@ def pick_quote(doc: dict, pats: list[re.Pattern], name: str,
         if sum(1 for p in others if p.search(s)) >= 2:
             continue
         if s.count(",") >= 3 and direction(s, name) == SAME_COURSE:
+            continue
+        if s.count(",") >= 3 and in_list(s, pats):
+            continue
+        if DEFINITION.match(s):
             continue
         if ACCOUNTING.search(s):
             continue

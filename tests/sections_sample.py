@@ -58,7 +58,11 @@ LINES = {
     "microsoft": [("Intelligent Cloud", 0.43), ("Productivity and Business Processes", 0.33),
                   ("More Personal Computing", 0.24)],
     "bad_sum": [("Sales Cloud", 0.30), ("Service Cloud", 0.30), ("Platform", 0.25)],  # adds to 85%
+    # Two segments and a small remainder (Applied Materials), plus a member
+    # whose label is only "Total" (Hewlett Packard Enterprise).
+    "amat": [("Semiconductor Systems", 0.72), ("Applied Global Services", 0.24), ("Extra", 0.10)],
 }
+LABELS = {"Extra": "Total"}
 REGIONS = [("US", 0.45), ("CN", 0.18), ("JP", 0.07), ("RestOfWorldMember", 0.30)]
 
 # Filing text. Sentences meant to be picked carry a direction word; the
@@ -96,6 +100,11 @@ NOISE = [
     # How revenue is booked isn't a plan, even with a direction word in it.
     "Services revenue is recognized ratably as we satisfy the performance obligation for new customers and businesses.",
     "Revenue grew 12% to $94.9 billion in the quarter.",
+    # A line named as one item of a list, a product definition, and a hedging
+    # note: none says where the line is headed, though each has a direction word.
+    "Net sales include fees, which include commissions and shipping fees, Mac sales, advertising, and new subscriptions.",
+    "•iPad: We introduced a new range of tablets for students and new customers.",
+    "Management uses the adjustment for hedged exposures for the iPhone segment to reflect new programs.",
     "We may face risks from competition that could adversely affect results.",
     "See Note 3 for more.",
     "These results could change.",
@@ -214,16 +223,20 @@ def instance_xml(kind: str, total: float, start: dt.date, end: dt.date) -> bytes
             v = size * share * (1.0 if yr == "now" else 1 + 0.02 * (i - 2))
             facts.append(f'<us-gaap:Revenues contextRef="L{i}_{yr}" unitRef="usd" decimals="-6">{v:.0f}</us-gaap:Revenues>')
         if kind == "places":
-            # The company's own axis for what it sells (Analog Devices' end markets).
+            # The company's own axis for what it sells, named as Analog Devices names its
+            # end-market axis (the word Customer in it doesn't make it a customer axis).
             for i, (name, share) in enumerate([("Grocery", 0.6), ("General Merchandise", 0.4)]):
-                context(f"P{i}_{yr}", s, e, "x:RevenueByProductCategoryAxis", f"x:{name.replace(' ', '')}Member")
+                context(f"P{i}_{yr}", s, e, "x:RevenueFromContractWithCustomerEndMarketAxis", f"x:{name.replace(' ', '')}Member")
                 facts.append(f'<us-gaap:Revenues contextRef="P{i}_{yr}" unitRef="usd" decimals="-6">'
                              f'{size * share:.0f}</us-gaap:Revenues>')
         for i, (code, share) in enumerate(REGIONS):
             mem = ("country:" + code) if len(code) == 2 else "x:" + code
             context(f"R{i}_{yr}", s, e, "srt:StatementGeographicalAxis", mem)
-            facts.append(f'<us-gaap:Revenues contextRef="R{i}_{yr}" unitRef="usd" decimals="-6">'
-                         f'{size * share:.0f}</us-gaap:Revenues>')
+            # Microsoft here files regions as contract revenue beside a
+            # "Revenues" total, as Alphabet and Netflix do.
+            rt = "RevenueFromContractWithCustomerExcludingAssessedTax" if kind == "microsoft" else "Revenues"
+            facts.append(f'<us-gaap:{rt} contextRef="R{i}_{yr}" unitRef="usd" decimals="-6">'
+                         f'{size * share:.0f}</us-gaap:{rt}>')
     return ('<?xml version="1.0"?><xbrli:xbrl xmlns:xbrli="http://www.xbrl.org/2003/instance" '
             'xmlns:xbrldi="http://xbrl.org/2006/xbrldi" xmlns:us-gaap="http://fasb.org/us-gaap/2025" '
             'xmlns:srt="http://fasb.org/srt/2025" xmlns:country="http://xbrl.sec.gov/country/2025" '
@@ -237,7 +250,7 @@ def lab_xml(kind: str) -> bytes:
         mem = "x_" + name.replace(",", "").replace(" ", "") + "Member"
         rows.append(f'<link:loc xlink:type="locator" xlink:href="x.xsd#{mem}" xlink:label="loc_{mem}"/>'
                     f'<link:label xlink:type="resource" xlink:label="lab_{mem}" '
-                    f'xlink:role="http://www.xbrl.org/2003/role/terseLabel">{name} [Member]</link:label>'
+                    f'xlink:role="http://www.xbrl.org/2003/role/terseLabel">{LABELS.get(name, name)} [Member]</link:label>'
                     f'<link:labelArc xlink:type="arc" xlink:from="loc_{mem}" xlink:to="lab_{mem}"/>')
     return ('<?xml version="1.0"?><link:linkbase xmlns:link="http://www.xbrl.org/2003/linkbase" '
             'xmlns:xlink="http://www.w3.org/1999/xlink"><link:labelLink>' + "".join(rows)
@@ -389,6 +402,17 @@ def check(by: dict, asof: dt.date) -> list[str]:
     want(not any(q.startswith(("Today,", "The Company designs")) for q in qs),
          "AAPL list sentences and the business description aren't quoted for a line")
     want(not by["WMT"]["strategy"]["lines"], "WMT has no business lines, so no product cards")
+    want(not any(q.startswith("•") or "hedged" in q or "commissions" in q for q in qs),
+         "AAPL list items, product definitions and hedging notes aren't quoted")
+    mr = [r["name"] for r in (by["MSFT"]["segments"].get("regions") or {}).get("rows", [])]
+    want("United States" in mr, f"MSFT regions read when filed under another revenue tag than the total: {mr}")
+    am = ss.segment_tables(instance_xml("amat", 30e9, dt.date(2025, 1, 1), dt.date(2025, 12, 31)),
+                           ss.member_labels(lab_xml("amat")))
+    an = [r["name"] for r in (am.get("lines") or {}).get("rows", [])]
+    want(an == ["Semiconductor Systems", "Applied Global Services", "Other"],
+         f"Two segments covering 96% show with the rest as Other, and a member labeled Total is dropped: {an}")
+    oth = next((r for r in am["lines"]["rows"] if r["name"] == "Other"), {}) if an else {}
+    want(abs(oth.get("share", 0) - 4) < 0.5, f"Other is the remainder: {oth}")
     return bad
 
 

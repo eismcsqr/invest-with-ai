@@ -125,7 +125,7 @@ jobs:
         run: python tests/sections_check.py dist raw/sections --min-financials 0.9
 
       - name: Keep the built site with the run
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: site
           path: dist
@@ -135,7 +135,7 @@ jobs:
       # for review beside the preview's screenshots. Never published live.
       - name: Keep the sections data with the run
         if: ${{ !cancelled() && steps.build_site.outcome == 'success' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sections-data
           path: raw/sections/sections_*.json
@@ -292,7 +292,7 @@ jobs:
 
       - name: Keep the screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: visual-check-preview
           path: shots

@@ -109,6 +109,7 @@ jobs:
         run: python scripts/stock_sections.py
 
       - name: Build site
+        id: build_site
         run: python scripts/build_site.py --out dist
 
       # MVP list only, every section on every page, the indexes under each
@@ -119,6 +120,7 @@ jobs:
       # The new sections against their data: numbers present, quotes word for
       # word from dated filings on sec.gov, chart bars matching each period.
       - name: Check the stock page sections
+        if: ${{ !cancelled() && steps.build_site.outcome == 'success' }}
         run: python tests/sections_check.py dist raw/sections --min-financials 0.9
 
       - name: Keep the built site with the run

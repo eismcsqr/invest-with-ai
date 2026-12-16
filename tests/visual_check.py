@@ -17,7 +17,15 @@ a full-page screenshot and fails when it finds:
     no box around it hiding part of it; home-page mini charts must show at
     least MIN_MINI px;
   - a broken image;
-  - an empty card or section (no text and nothing drawn in it).
+  - an empty card or section (no text and nothing drawn in it);
+  - on stock pages with the Financials period switch: a period (8 quarters,
+    5 years, Max) whose three charts don't show, or show no bars. Each
+    period gets its own screenshot of the Financials part, and the page is
+    checked again with every "More" section opened.
+
+Before the full-page screenshot the page is scrolled to the bottom and back,
+so charts that load only when scrolled into view (the home page's mini
+charts on a phone) have loaded.
 
 Usage:
   python tests/visual_check.py BASE_URL --out DIR [--page PATH ...]
@@ -259,8 +267,62 @@ def check_embed(page, e, view):
     return out
 
 
+def scroll_through(page):
+    """Scroll to the bottom in steps and back, so lazy embeds load."""
+    h = page.evaluate("() => document.documentElement.scrollHeight")
+    step = page.viewport_size["height"] // 2
+    for y in range(0, h + step, step):
+        page.evaluate(f"() => window.scrollTo(0, {y})")
+        time.sleep(0.25)
+    page.evaluate("() => window.scrollTo(0, 0)")
+
+
+PERIOD_JS = r"""
+p => {
+  const box = document.querySelector('.charts[data-period="' + p + '"]');
+  if (!box) return {found: false};
+  const r = box.getBoundingClientRect();
+  const svgs = [...box.querySelectorAll('svg.bars')].map(s => ({
+    h: Math.round(s.getBoundingClientRect().height), bars: s.querySelectorAll('rect.bar').length}));
+  return {found: true, visible: !box.hidden && r.height > 0, svgs: svgs,
+          since: box.textContent.includes('Since FY')};
+}
+"""
+
+
+def check_periods(page, out, slug):
+    """Click each Financials period and check its charts; screenshot each."""
+    found = []
+    buttons = page.locator(".seg [data-period]")
+    for i in range(buttons.count()):
+        b = buttons.nth(i)
+        p = b.get_attribute("data-period")
+        if b.is_disabled():
+            continue
+        b.click()
+        time.sleep(0.3)
+        m = page.evaluate(PERIOD_JS, p)
+        if not m.get("found") or not m.get("visible"):
+            found.append({"kind": "chart missing", "detail": f"Financials, {p}: charts don't show after the click"})
+        else:
+            if len(m["svgs"]) != 3:
+                found.append({"kind": "chart missing", "detail": f"Financials, {p}: {len(m['svgs'])} charts, needs 3"})
+            for j, s in enumerate(m["svgs"]):
+                if s["h"] < 60 or s["bars"] == 0:
+                    found.append({"kind": "chart cut short", "detail": f"Financials, {p}, chart {j + 1}: "
+                                  f"{s['h']}px tall with {s['bars']} bars"})
+            if p == "max" and not m["since"]:
+                found.append({"kind": "missing text", "detail": "Financials, Max: doesn't say since when"})
+        part = page.locator("section.part:has(.seg)").first
+        part.screenshot(path=str(out / f"{slug}-fin-{p}.png"))
+    if buttons.count():
+        page.locator('.seg [data-period="y5"]').first.click()
+    return found
+
+
 def wait_for_embeds(page):
     """Wait until every chart has a frame and TradingView has drawn, or time out."""
+    scroll_through(page)
     end = time.time() + EMBED_WAIT
     while time.time() < end:
         n_box = page.locator(".price-chart[data-symbol], .mini-chart[data-symbol]").count()
@@ -317,6 +379,20 @@ def main():
                         if card.count():
                             card.screenshot(path=str(out / (slug + "-price.png")))
                             entry["price_shot"] = slug + "-price.png"
+                        if page.locator(".seg [data-period]").count():
+                            entry["problems"] += check_periods(page, out, slug)
+                            entry["period_shots"] = [f"{slug}-fin-{p}.png" for p in ("q8", "y5", "max")
+                                                     if (out / f"{slug}-fin-{p}.png").exists()]
+                        if page.locator("details.full").count():
+                            page.evaluate("() => document.querySelectorAll('details').forEach(d => d.open = true)")
+                            time.sleep(0.3)
+                            again = page.evaluate(PAGE_JS)
+                            for pr in again["problems"]:
+                                pr = dict(pr, detail="with More opened: " + pr["detail"])
+                                if pr not in entry["problems"]:
+                                    entry["problems"].append(pr)
+                            page.screenshot(path=str(out / (slug + "-open.png")), full_page=True)
+                            entry["open_shot"] = slug + "-open.png"
                     except Exception as exc:
                         entry["problems"].append({"kind": "page failed", "detail": str(exc).splitlines()[0]})
                     ctx.close()
@@ -338,8 +414,11 @@ def main():
     for r in report:
         bad = "".join(f"<li>{x['kind']}: {x['detail']}</li>" for x in r["problems"])
         shots = f'<a href="{r["shot"]}"><img src="{r["shot"]}" loading="lazy"></a>'
-        if r.get("price_shot"):
-            shots += f'<a href="{r["price_shot"]}"><img src="{r["price_shot"]}" loading="lazy"></a>'
+        for k in ["price_shot", "open_shot"]:
+            if r.get(k):
+                shots += f'<a href="{r[k]}"><img src="{r[k]}" loading="lazy"></a>'
+        for f in r.get("period_shots", []):
+            shots += f'<a href="{f}"><img src="{f}" loading="lazy"></a>'
         rows.append(f'<section><h2>{"FAIL" if r["problems"] else "OK"}: /{r["url"][len(base):]} '
                     f'({r["view"]}, {r["scheme"]})</h2><ul>{bad}</ul>{shots}</section>')
     (out / "index.html").write_text(

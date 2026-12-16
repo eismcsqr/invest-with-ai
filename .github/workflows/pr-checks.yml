@@ -37,7 +37,12 @@ jobs:
       - name: Site builds on sample data
         run: |
           python tests/site_sample.py "$RUNNER_TEMP/sample"
+          # Made-up SEC numbers and filing text for the stock page sections,
+          # with checks on the arithmetic (fourth quarters, year-to-date cash
+          # flow, stock splits, short histories).
+          python tests/sections_sample.py "$RUNNER_TEMP/sections"
           python scripts/build_site.py --scores "$(ls "$RUNNER_TEMP"/sample/company_scores_*.csv)" \
+            --sections "$RUNNER_TEMP/sections" \
             --out "$RUNNER_TEMP/dist" --min-pages 4 --min-scored 3
           test -f "$RUNNER_TEMP/dist/_headers"
           test -f "$RUNNER_TEMP/dist/stock/AAPL/index.html"
@@ -49,6 +54,11 @@ jobs:
           test ! -e "$RUNNER_TEMP/dist/stock/WMT" && test ! -e "$RUNNER_TEMP/dist/stock/TINY"
           # Redesign checks: MVP list only, sections, index names, first-view length.
           python tests/site_checks.py "$RUNNER_TEMP/dist" --min-pages 6
+          # Sections evals: data present, quotes dated and sourced, charts per period.
+          python tests/sections_check.py "$RUNNER_TEMP/dist" "$RUNNER_TEMP/sections" --min-financials 0.6
+          grep -q "Since FY2023" "$RUNNER_TEMP/dist/stock/CRWV/index.html"
+          grep -q "Being checked" "$RUNNER_TEMP/dist/stock/CRM/index.html"
+          grep -q "financial history from SEC filings isn" "$RUNNER_TEMP/dist/stock/ALAB/index.html"
           test ! -e "$RUNNER_TEMP/dist/my-list"
           if grep -rq -e "my-list/" -e "data-add=" -e "Add to my list" "$RUNNER_TEMP/dist" --include=*.html; then echo "::error::My list is held back but shows on a page"; exit 1; fi
           python -c "import json,sys; d=json.load(open(sys.argv[1])); assert d['stocks']['AAPL']['n']" "$RUNNER_TEMP/dist/assets/stocks.json"
@@ -63,7 +73,7 @@ jobs:
           python -m http.server 8000 --directory "$RUNNER_TEMP/dist" > /dev/null 2>&1 &
           sleep 2
           python tests/visual_check.py http://localhost:8000/ --out "$RUNNER_TEMP/shots" \
-            --page "" --page stock/AAPL/ --page stock/CRWV/ --page how-it-works/ --page sources/ --page all/
+            --page "" --page stock/AAPL/ --page stock/CRWV/ --page stock/ALAB/ --page how-it-works/ --page sources/ --page all/
         env:
           PLAYWRIGHT: "1.49.1"
 

@@ -400,11 +400,29 @@
     if (!isNaN(d) && (Date.now() - d.getTime()) / 86400000 > 9) e.hidden = false;
   }
 
+  // Financials period switch (8 quarters, 5 years, Max): shows one of the
+  // three server-drawn chart sets and its table.
+  function periods() {
+    Array.prototype.forEach.call(document.querySelectorAll('.seg [data-period]'), function (b) {
+      b.addEventListener('click', function () {
+        var part = b.closest('.part');
+        var p = b.getAttribute('data-period');
+        Array.prototype.forEach.call(part.querySelectorAll('.seg [data-period]'), function (x) {
+          x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+        });
+        Array.prototype.forEach.call(part.querySelectorAll('.charts[data-period], .fin-table[data-period]'), function (x) {
+          x.hidden = x.getAttribute('data-period') !== p;
+        });
+      });
+    });
+  }
+
   function start() {
     Array.prototype.forEach.call(document.querySelectorAll('form[data-search]'), suggest);
     filter();
     rulers();
     late();
+    periods();
     showCount(readList());
     addButton();
     myListPage();

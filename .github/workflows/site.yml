@@ -37,11 +37,15 @@ on:
       - scripts/site_copy.py
       - scripts/company_measures.py
       - scripts/edgar_fundamentals.py
+      - scripts/stock_sections.py
+      - scripts/sections_view.py
       - config/mvp_list.csv
       - config/sic48_groups.csv
       - results/stock_mapping/**
       - tests/site_checks.py
       - tests/visual_check.py
+      - tests/sections_check.py
+      - tests/sections_review.py
       - .github/workflows/site.yml
 
 permissions:
@@ -88,13 +92,37 @@ jobs:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: python scripts/upcoming_dates.py
 
+      # Filing text and XBRL files don't change once filed; keep them
+      # between runs so a weekly run asks SEC only for what's new.
+      - name: Restore SEC filing cache
+        uses: actions/cache@v4
+        with:
+          path: raw/sections_cache
+          key: sections-${{ github.run_id }}
+          restore-keys: sections-
+
+      # Business outlook, Product strategy and Financials for each stock page,
+      # from SEC's free data only (XBRL numbers, filing text). Reuses the
+      # companyfacts file the scores step left on the runner.
+      - name: Stock page sections (SEC filings)
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python scripts/stock_sections.py
+
       - name: Build site
+        id: build_site
         run: python scripts/build_site.py --out dist
 
       # MVP list only, every section on every page, the indexes under each
-      # name, and the stock page's first view at or under 230 words.
+      # name, and the stock page's first view near the approved design.
       - name: Check the built site
         run: python tests/site_checks.py dist --min-pages 70
+
+      # The new sections against their data: numbers present, quotes word for
+      # word from dated filings on sec.gov, chart bars matching each period.
+      - name: Check the stock page sections
+        if: ${{ !cancelled() && steps.build_site.outcome == 'success' }}
+        run: python tests/sections_check.py dist raw/sections --min-financials 0.9
 
       - name: Keep the built site with the run
         uses: actions/upload-artifact@v4
@@ -102,6 +130,17 @@ jobs:
           name: site
           path: dist
           retention-days: 7
+
+      # The sections data behind the pages (public SEC numbers and quotes),
+      # for review beside the preview's screenshots. Never published live.
+      - name: Keep the sections data with the run
+        if: ${{ !cancelled() && steps.build_site.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: sections-data
+          path: raw/sections/sections_*.json
+          if-no-files-found: ignore
+          retention-days: 14
 
   deploy:
     needs: build
@@ -146,7 +185,7 @@ jobs:
           [ -n "$URL" ] || { echo "No deploy address found in the log."; exit 0; }
           for i in 1 2 3 4 5 6; do
             if curl -fsS "$URL/" | grep -q "Understand any tech stock" && \
-               curl -fsS "$URL/stock/AAPL/" | grep -q "Company vs. peers"; then
+               curl -fsS "$URL/stock/AAPL/" | grep -q "Product strategy"; then
               echo "Site is up at $URL"; exit 0
             fi
             sleep 10
@@ -218,7 +257,21 @@ jobs:
           for i in $(seq 1 30); do curl -fsS -o /dev/null "$URL/" && break; sleep 5; done
           python tests/visual_check.py "$URL/" --out shots \
             --page "" --page stock/GOOGL/ --page stock/NVDA/ --page stock/AAPL/ \
+            --page stock/MSFT/ --page stock/CRWV/ --page stock/ALAB/ \
             --page how-it-works/ --page sources/ --page all/
+
+      - name: Add the sections data to the screenshots
+        if: always()
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: sections-data
+          path: shots/data
+
+      - name: One line per company for review
+        if: always()
+        continue-on-error: true
+        run: python tests/sections_review.py shots/data > shots/review.txt
 
       - name: Publish the screenshots
         if: always()

@@ -161,7 +161,11 @@ def main() -> int:
                 bad.append(f"{who}: the filing text the quote came from wasn't saved")
             elif norm(q) not in norm(src.read_text(encoding="utf-8")):
                 bad.append(f"{who}: quote isn't word for word in its filing")
-            rest = q.replace(x["name"], "") if x["name"] else q
+            # A number that's part of the line's own name ("Data 360") is a
+            # name, not a figure: the same allowance the quote picker makes.
+            rest = q
+            for chunk in re.findall(r"\w*\d[\w.]*", x["name"] or ""):
+                rest = rest.replace(chunk, "")
             if re.search(r"[\d$%]", rest):
                 bad.append(f"{who}: quote carries a number")
             if x.get("tag") is not None:

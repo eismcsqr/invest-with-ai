@@ -75,6 +75,12 @@
   }
 
   // -------------------------------------------------------------- search --
+  // Wording comes from the page (site/copy.json), with a fallback if it's missing.
+  function msg(kind, fallback) {
+    var t = document.body && document.body.getAttribute('data-msg-' + kind);
+    return t || fallback;
+  }
+
   function matches(stocks, q, skip) {
     var nq = norm(q);
     if (!nq) return [];
@@ -121,7 +127,7 @@
           list.appendChild(li);
         });
         if (!hits.length && norm(input.value)) {
-          var none = el('li', 'none', 'No S&P 500 company matches');
+          var none = el('li', 'none', msg('none', 'No S&P 500 company matches'));
           none.setAttribute('role', 'option');
           none.setAttribute('aria-disabled', 'true');
           list.appendChild(none);
@@ -157,7 +163,7 @@
         li.hidden = !hit;
         if (hit) shown += 1;
       });
-      if (count) count.textContent = q ? shown + (shown === 1 ? ' match' : ' matches') : '';
+      if (count) count.textContent = q ? msg(shown === 1 ? 'one' : 'many', '{n} matches').replace('{n}', shown) : '';
     }
     try { var q = new URLSearchParams(window.location.search).get('q'); if (q) box.value = q; } catch (e) { /* old browser */ }
     box.addEventListener('input', run);
@@ -334,7 +340,7 @@
         pick.innerHTML = '';
         if (!norm(aq.value)) { pick.appendChild(el('li', 'tiny', 'Type a company name or ticker.')); return; }
         var hits = matches(d.stocks, aq.value, list);
-        if (!hits.length) { pick.appendChild(el('li', 'tiny', 'No S&P 500 company matches.')); return; }
+        if (!hits.length) { pick.appendChild(el('li', 'tiny', msg('none', 'No S&P 500 company matches.'))); return; }
         hits.forEach(function (t) {
           var li = el('li');
           var b = el('button', 'pick-b');

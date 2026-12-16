@@ -13,8 +13,10 @@ name: Site
 # Optional repository variable:
 #   CF_PAGES_PROJECT        the Pages project name (default: invest-with-ai)
 #
-# Only runs on main publish. Branch runs (claude/**) build and check the site
-# and keep it as a run artifact, without publishing. The build refuses to
+# Only runs on main publish to the live site. Branch runs (claude/**) build
+# and check the site, keep it as a run artifact, and publish it as a Cloudflare
+# Pages preview (its own address, <branch>.<project>.pages.dev), which leaves
+# the live site as it is. The build refuses to
 # publish when too few stock pages or scores come out, so a bad data week
 # leaves the last good site up. Per-company results stay on the runner and
 # are never committed.
@@ -32,11 +34,14 @@ on:
       - scripts/site_scores.py
       - scripts/stock_view.py
       - scripts/price_chart.py
+      - scripts/site_copy.py
       - scripts/company_measures.py
       - scripts/edgar_fundamentals.py
-      - config/sp500.csv
+      - config/mvp_list.csv
       - config/sic48_groups.csv
       - results/stock_mapping/**
+      - tests/site_checks.py
+      - tests/visual_check.py
       - .github/workflows/site.yml
 
 permissions:
@@ -71,7 +76,7 @@ jobs:
           key: sic-${{ github.run_id }}
           restore-keys: sic-
 
-      - name: Company scores (SEC EDGAR, S&P 500)
+      - name: Company scores (SEC EDGAR, MVP list of tech companies)
         env:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
         run: python scripts/site_scores.py
@@ -85,6 +90,11 @@ jobs:
 
       - name: Build site
         run: python scripts/build_site.py --out dist
+
+      # MVP list only, every section on every page, the indexes under each
+      # name, and the stock page's first view at or under 230 words.
+      - name: Check the built site
+        run: python tests/site_checks.py dist --min-pages 70
 
       - name: Keep the built site with the run
         uses: actions/upload-artifact@v4
@@ -135,10 +145,103 @@ jobs:
         run: |
           [ -n "$URL" ] || { echo "No deploy address found in the log."; exit 0; }
           for i in 1 2 3 4 5 6; do
-            if curl -fsS "$URL/" | grep -q "Understand any S&amp;P 500 stock" && \
+            if curl -fsS "$URL/" | grep -q "Understand any tech stock" && \
                curl -fsS "$URL/stock/AAPL/" | grep -q "Company vs. peers"; then
               echo "Site is up at $URL"; exit 0
             fi
             sleep 10
           done
           echo "::error::The published site did not answer as expected at $URL"; exit 1
+
+  # A preview of a claude/** branch for review on desktop and phone. Cloudflare
+  # Pages serves a deploy to any branch other than main at its own preview
+  # address; the live site keeps its last main deploy.
+  preview:
+    needs: build
+    if: startsWith(github.ref, 'refs/heads/claude/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: dist
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Publish a preview to Cloudflare Pages
+        id: deploy
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PROJECT: ${{ vars.CF_PAGES_PROJECT || 'invest-with-ai' }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ] || [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Cloudflare secrets are not available to this run. No preview published."
+            exit 1
+          fi
+          # Preview branch name: letters, digits and dashes only (claude/x -> claude-x).
+          name=$(echo "$BRANCH" | tr '/_.' '---' | tr -cd 'A-Za-z0-9-' | tr 'A-Z' 'a-z')
+          npx --yes "$WRANGLER" pages deploy dist --project-name "$PROJECT" --branch "$name" \
+            --commit-hash "$GITHUB_SHA" --commit-message "Preview $GITHUB_RUN_ID" | tee deploy.log
+          echo "Preview addresses:"
+          grep -Eo 'https://[A-Za-z0-9.-]+\.pages\.dev' deploy.log | sort -u
+          {
+            echo "### Preview"
+            grep -Eo 'https://[A-Za-z0-9.-]+\.pages\.dev' deploy.log | sort -u | sed 's/^/- /'
+          } >> "$GITHUB_STEP_SUMMARY"
+          # The address of this exact deployment, for the visual check.
+          url=$(grep -Eo 'https://[a-f0-9]{8}\.[A-Za-z0-9.-]+\.pages\.dev' deploy.log | head -1)
+          [ -n "$url" ] || url="https://$name.$PROJECT.pages.dev"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Visual check of the preview (desktop and phone screenshots)
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+          PLAYWRIGHT: "1.49.1"
+        run: |
+          pip install --quiet "playwright==$PLAYWRIGHT" "pillow==11.0.0"
+          python -m playwright install --with-deps chromium > /dev/null
+          # Wait until the new deployment answers.
+          for i in $(seq 1 30); do curl -fsS -o /dev/null "$URL/" && break; sleep 5; done
+          python tests/visual_check.py "$URL/" --out shots \
+            --page "" --page stock/GOOGL/ --page stock/NVDA/ --page stock/AAPL/ \
+            --page how-it-works/ --page sources/ --page all/
+
+      - name: Publish the screenshots
+        if: always()
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PROJECT: ${{ vars.CF_PAGES_PROJECT || 'invest-with-ai' }}
+          NAME: ${{ steps.deploy.outputs.name }}
+        run: |
+          [ -f shots/index.html ] || exit 0
+          printf '/*\n  X-Robots-Tag: noindex\n' > shots/_headers
+          npx --yes "$WRANGLER" pages deploy shots --project-name "$PROJECT" --branch "shots-$NAME" \
+            --commit-hash "$GITHUB_SHA" --commit-message "Screenshots $GITHUB_RUN_ID" | tee shots.log
+          {
+            echo "### Visual check screenshots"
+            echo "- https://shots-$NAME.$PROJECT.pages.dev/"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-check-preview
+          path: shots
+          if-no-files-found: ignore
+          retention-days: 14

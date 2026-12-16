@@ -2,7 +2,11 @@
 
 Reads, all on the same runner:
 - the latest company results from scripts/site_scores.py
-  (raw/company_results/company_scores_<date>.csv, S&P 500 rows only);
+  (raw/company_results/company_scores_<date>.csv, MVP list rows only);
+- the MVP list (config/mvp_list.csv): the tech companies in the S&P 500 and
+  Nasdaq-100 that the site covers, with the indexes each is in;
+- the latest economy numbers (data/fred/) and industry readings
+  (results/industry_run/readings.csv) for the stock page's short lines;
 - the economy and industry readings by group (results/stock_mapping/, via
   stock_mapping.Mapper) and the card text from scripts/stock_view.py;
 - the next results date per stock, if the upcoming-dates step ran
@@ -10,19 +14,20 @@ Reads, all on the same runner:
   (data/upcoming/market_dates.csv);
 - TradingView symbols (data/price/price_symbols.csv) for the Price card.
 
-Writes dist/: the home page with search, one page per S&P 500 stock, How it
+Writes dist/: the home page with search, one page per company on the MVP list, How it
 works, Terms, Privacy, Data sources, a 404 page, robots.txt and _headers
 (Cloudflare Pages security headers). The build stops with an error, and so
 publishes nothing, when fewer than --min-pages stock pages or --min-scored
 scored companies come out, so a bad data week leaves the last good site up.
 
-    python scripts/build_site.py [--scores CSV] [--out dist] [--min-pages 400]
+    python scripts/build_site.py [--scores CSV] [--out dist] [--min-pages 70]
 """
 from __future__ import annotations
 
 import argparse
 import csv
 import datetime as dt
+import hashlib
 import html
 import json
 import shutil
@@ -33,13 +38,22 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import stock_view as sv                               # noqa: E402
 from price_chart import card_html, price_symbols, resolve   # noqa: E402
 from stock_mapping import Mapper                      # noqa: E402
+from site_copy import C, say, cap   # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "raw" / "company_results"
 UPCOMING_RAW = ROOT / "raw" / "upcoming"
 MARKET_DATES = ROOT / "data" / "upcoming" / "market_dates.csv"
-SP500 = ROOT / "config" / "sp500.csv"
+MVP_LIST = ROOT / "config" / "mvp_list.csv"
+FRED = ROOT / "data" / "fred"
+INDUSTRY_READINGS = ROOT / "results" / "industry_run" / "readings.csv"
 ASSETS = ROOT / "site" / "assets"
+
+
+def ver(name):
+    """A short content hash for an asset, added to its address so a browser
+    fetches the new file as soon as it changes (assets are cached an hour)."""
+    return hashlib.sha256((ASSETS / name).read_bytes()).hexdigest()[:10]
 LAUNCH = dt.date(2026, 12, 4)       # "Last updated" on Terms
 PRIVACY_UPDATED = dt.date(2026, 12, 8)   # price tiles on the home page
 MY_LIST = False   # held back until a legal read (fast follow); the page and its text stay ready
@@ -59,42 +73,11 @@ OFFICIAL_ICON = ('<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" str
 MODEL_ICON = ('<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" '
               'aria-hidden="true"><circle cx="6" cy="6" r="4.5"/><path d="M6 3.5V6l2 1.5"/></svg>')
 
-FOOTER = ("Invest with AI is an educational tool. Nothing on this site is investment, financial, "
-          "tax or legal advice, or a recommendation to buy, sell or hold any security. Readings "
-          "come from public data and our own models, which can be wrong, late or incomplete. Past "
-          "results don't predict future returns. Do your own research, and consider talking to a "
-          "licensed adviser before you invest.")
-POSITIONING = ("Invest with AI helps you understand how the economy, an industry and a company's "
-               "own results relate to a stock. It's for learning, not a recommendation to buy or "
-               "sell anything.")
-
-# Economy and industry card lines (legal and wording doc, Dec 2).
-ECON_LINES = {
-    "Strong tailwind": "The economy has been clearly helpful for {g} stocks lately.",
-    "Tailwind": "The economy has been somewhat helpful for {g} stocks lately.",
-    "Neutral": "The economy hasn't clearly helped or hurt {g} stocks lately.",
-    "Headwind": "The economy has been somewhat difficult for {g} stocks lately.",
-    "Strong headwind": "The economy has been clearly difficult for {g} stocks lately.",
-}
-IND_LINES = {
-    "Strong tailwind": "Conditions for {g} have been clearly helpful lately.",
-    "Tailwind": "Conditions for {g} have been somewhat helpful lately.",
-    "Neutral": "Conditions for {g} are about normal.",
-    "Headwind": "Conditions for {g} have been somewhat difficult lately.",
-    "Strong headwind": "Conditions for {g} have been clearly difficult lately.",
-    "Not scored": "Not scored yet for {g}.",
-}
-IND_FACTOR_LINES = {   # factor -> (tailwind, neutral, headwind)
-    "Demand cycle": ("Demand is running strong compared with its own history.",
-                     "Demand is about normal for it.",
-                     "Demand is running weak compared with its own history."),
-    "Capacity cycle": ("Running close to full capacity, which has tended to support prices.",
-                       "Capacity use is about normal.",
-                       "A lot of spare capacity, which has tended to weigh on prices."),
-    "Coping with shocks": ("Passing higher costs on to customers better than usual.",
-                           "Passing on costs about as usual.",
-                           "Passing higher costs on less well than usual."),
-}
+# Every visible word comes from site/copy.json (scripts/site_copy.py).
+FOOTER = C["every_page"]["Footer note"]
+POSITIONING = C["every_page"]["Site description"]
+WINDS = ["Strong tailwind", "Tailwind", "Neutral", "Headwind", "Strong headwind"]
+ECON_LINES = {k: C["economy"][k] for k in WINDS}
 CONF_BARS = {"High": 3, "Medium": 2, "Low": 1}
 MARK = {"Well above peers": 5, "Above peers": 4, "In line with peers": 3, "Below peers": 2,
         "Well below peers": 1, "Strong tailwind": 5, "Tailwind": 4, "Neutral": 3,
@@ -112,7 +95,7 @@ def pill(label: str) -> str:
     n = MARK.get(label)
     mark = (f'<span class="mark pos{n}" aria-hidden="true">' + "<i></i>" * 5 + "</span>"
             if n else "")
-    return f'<span class="pill {tone(label)}">{mark}{E(label)}</span>'
+    return f'<span class="pill {tone(label)}">{mark}{E(C["labels"].get(label, label))}</span>'
 
 
 def conf(level: str, reason: str = "") -> str:
@@ -120,7 +103,8 @@ def conf(level: str, reason: str = "") -> str:
         return ""
     bars = f'<span class="bars c{CONF_BARS.get(level, 1)}" aria-hidden="true"><i></i><i></i><i></i></span>'
     extra = f' <span class="muted">· {E(reason)}</span>' if reason else ""
-    return f'<span class="conf">{bars}{E(level)} confidence{extra}</span>'
+    shown = C["labels"].get(f"{level} confidence", f"{level} confidence")
+    return f'<span class="conf">{bars}{E(shown)}{extra}</span>'
 
 
 def signed(x) -> str:
@@ -157,11 +141,14 @@ def page(title: str, body: str, depth: int, desc: str = "", root: str | None = N
     root: an absolute base instead ("/" for the 404 page). search: the header
     search box (the home page has its own, larger one)."""
     up = root if root is not None else "../" * depth
+    EP = C["every_page"]
     d = E(desc or POSITIONING)
+    msgs = (f'data-msg-none="{E(EP["Search: no match"])}" data-msg-one="{E(EP["Filter: one match"])}" '
+            f'data-msg-many="{E(EP["Filter: many matches"])}"')
     hsearch = (f'<form class="hsearch" role="search" action="{up}all/" method="get" data-search>'
-               '<label class="vh" for="hq">Search a company or ticker</label>'
+               f'<label class="vh" for="hq">{E(EP["Search label"])}</label>'
                '<input id="hq" name="q" type="search" autocomplete="off" spellcheck="false" '
-               'placeholder="Search a company or ticker" aria-controls="hq-list" aria-expanded="false">'
+               f'placeholder="{E(EP["Search placeholder"])}" aria-controls="hq-list" aria-expanded="false">'
                '<ul class="suggest" id="hq-list" role="listbox" hidden></ul></form>') if search else ""
     mylist = (f'<a class="mylist-link" href="{up}my-list/">My list<span class="count" data-list-count hidden></span></a>'
               if MY_LIST else "")
@@ -176,25 +163,25 @@ def page(title: str, body: str, depth: int, desc: str = "", root: str | None = N
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{FONTS}">
-<link rel="stylesheet" href="{up}assets/site.css">
-<link rel="stylesheet" href="{up}assets/price-chart.css">
+<link rel="stylesheet" href="{up}assets/site.css?v={ver("site.css")}">
+<link rel="stylesheet" href="{up}assets/price-chart.css?v={ver("price-chart.css")}">
 </head>
-<body data-root="{up}">
-<a class="skip" href="#main">Skip to content</a>
+<body data-root="{up}" {msgs}>
+<a class="skip" href="#main">{E(EP["Skip link"])}</a>
 <header class="site-h"><div class="wrap">
-<a class="brand" href="{up or './'}">{LOGO}Invest with AI</a>
+<a class="brand" href="{up or './'}">{LOGO}{E(EP["Site name"])}</a>
 {hsearch}
-<nav aria-label="Site">{mylist}<a class="wide-only" href="{up}how-it-works/">How it works</a><a class="wide-only" href="{up}sources/">Data sources</a></nav>
+<nav aria-label="Site">{mylist}<a class="wide-only" href="{up}how-it-works/">{E(EP["Nav: how it works"])}</a><a class="wide-only" href="{up}sources/">{E(EP["Nav: data sources"])}</a></nav>
 </div></header>
 <main id="main" class="wrap">
 {body}
 </main>
 <footer class="site-f"><div class="wrap">
 <p>{E(FOOTER)}</p>
-<nav aria-label="Legal"><a href="{up}terms/">Terms of use</a><a href="{up}privacy/">Privacy</a><a href="{up}sources/">Data sources</a><a href="{up}how-it-works/">How it works</a></nav>
+<nav aria-label="Legal"><a href="{up}terms/">{E(EP["Footer: terms"])}</a><a href="{up}privacy/">{E(EP["Footer: privacy"])}</a><a href="{up}sources/">{E(EP["Footer: data sources"])}</a><a href="{up}how-it-works/">{E(EP["Footer: how it works"])}</a></nav>
 </div></footer>
-<script src="{up}assets/site.js" defer></script>
-<script src="{up}assets/price-chart.js" defer></script>
+<script src="{up}assets/site.js?v={ver("site.js")}" defer></script>
+<script src="{up}assets/price-chart.js?v={ver("price-chart.js")}" defer></script>
 </body>
 </html>
 """
@@ -224,16 +211,30 @@ def wind(x) -> str:
     return "Tailwind" if x > 0 else "Headwind" if x < 0 else "Neutral"
 
 
-def drv(name: str, label: str, text: str, confidence: str = "") -> str:
-    p = pill(label) if label else ""
-    return (f'<li class="drv"><div class="top"><span class="name">{E(name)}</span>{p}</div>'
+def nums(strong: str, rest: str) -> str:
+    """A driver's latest number (redesign, Dec 13): the figure, then what it is,
+    when and from whom."""
+    s = f"<strong>{E(strong)}</strong> " if strong else ""
+    return f'<div class="nums"><span>{s}{E(rest)}</span></div>'
+
+
+def drv(name: str, label: str, text: str, confidence: str = "", num: str = "",
+        shown_pill: str = "") -> str:
+    """One driver line. With a latest number (num, from nums()) the line shows
+    that instead of a sentence; the sentence stays behind the part's More link."""
+    p = shown_pill or (pill(label) if label else "")
+    t = tone(label) if label else "none"
+    if num:
+        return f'<li class="drv {t}"><div class="top"><span class="name">{E(name)}</span>{p}</div>{num}</li>'
+    return (f'<li class="drv {t}"><div class="top"><span class="name">{E(name)}</span>{p}</div>'
             f'<p>{E(text)}</p>{conf(confidence)}</li>')
 
 
 def full(kind: str, body: str) -> str:
     """The full reading behind one part, opened in place."""
-    return (f'<details class="full"><summary><span class="see">See the full {kind} reading</span>'
-            f'<span class="hide">Hide the full {kind} reading</span></summary>'
+    st = C["stock"]
+    return (f'<details class="full"><summary><span class="see">{E(st["Read more: " + kind])}</span>'
+            f'<span class="hide">{E(st["Show less"])}</span></summary>'
             f'<div class="full-body">{body}</div></details>')
 
 
@@ -243,109 +244,207 @@ def part(kind: str, title: str, source: str, lines: str, body: str) -> str:
             f'<ul class="drvs">{lines}</ul>{full(kind, body)}</section>')
 
 
+# ------------------------------------------------------ latest numbers --
+# The stock page's first view shows each driver's latest official number
+# (design canvas, approved Dec 13). Read once per build from data/fred/.
+
+def fred(series: str) -> list[tuple[dt.date, float]]:
+    path = FRED / f"{series}.csv"
+    out = []
+    for r in read_csv(path):
+        try:
+            out.append((dt.date.fromisoformat(r["date"]), float(r["value"])))
+        except (KeyError, TypeError, ValueError):
+            continue
+    return out
+
+
+def year_change(rows: list[tuple[dt.date, float]]) -> tuple[float, dt.date] | None:
+    """Percent change over 12 months for a monthly series, at its latest month."""
+    if not rows:
+        return None
+    d, v = rows[-1]
+    by = dict(rows)
+    ago = d.replace(year=d.year - 1)
+    back = by.get(ago)
+    if back is None:
+        # A month the agency never published (Oct 2025, during the shutdown):
+        # use the midpoint of the months either side.
+        before = by.get((ago.replace(day=1) - dt.timedelta(days=1)).replace(day=1))
+        after = by.get((ago.replace(day=28) + dt.timedelta(days=4)).replace(day=1))
+        back = (before + after) / 2 if before and after else None
+    return ((v / back - 1) * 100, d) if back else None
+
+
+def day(d: dt.date) -> str:
+    return f"{d:%b} {d.day}"
+
+
+def fmt_signed(x: float, nd: int = 1) -> str:
+    return f"{x:+.{nd}f}".replace("-", "−")
+
+
+def latest_numbers() -> dict[str, str]:
+    """{economy factor: nums() html}, for the factors with data on hand."""
+    ec = C["economy"]
+    out = {}
+    cpi = year_change(fred("CPIAUCSL"))
+    if cpi:
+        out["inflation"] = nums(f"{cpi[0]:.1f}%".replace("-", "−"),
+                                ec["Latest: inflation"].format(when=f"{cpi[1]:%B}"))
+    dollar = fred("DTWEXBGS")
+    if dollar:
+        d, v = dollar[-1]
+        out["dollar"] = nums(f"{v:.2f}", ec["Latest: dollar"].format(when=day(d)))
+    two = fred("DGS2")
+    if two:
+        d, v = two[-1]
+        out["rates"] = nums(f"{v:.2f}%", ec["Latest: rates"].format(when=day(d)))
+    sales = year_change(fred("RSAFS"))
+    if sales:
+        out["spending"] = nums(fmt_signed(sales[0]) + "%",
+                               ec["Latest: spending"].format(when=f"{sales[1]:%B}"))
+    return out
+
+
+def outlook_readings() -> dict[str, dict[str, dict]]:
+    """{broad group: {"Demand cycle" | "Coping with shocks": row}} for the
+    scored industry readings (the ones the industry score uses)."""
+    out: dict[str, dict[str, dict]] = {}
+    for r in read_csv(INDUSTRY_READINGS):
+        if r.get("scored") == "yes" and r.get("factor") in ("Demand cycle", "Coping with shocks"):
+            for g in (r["group"], r.get("name", "")):   # code (BusEq) and name
+                out.setdefault(g, {})[r["factor"]] = r
+    return out
+
+
+LATEST: dict[str, str] = {}
+OUTLOOK: dict[str, dict[str, dict]] = {}
+
+
+def score_line(score, low, high) -> str:
+    return E(say("economy", "Score line", score=signed(score), low=signed(low), high=signed(high)))
+
+
 def economy_detail(m: dict, group: str) -> str:
     g = sv.industry_words(group)
     lab = m["label"]
-    line = (f"{group} stocks haven't reacted clearly to rates, inflation, spending or the dollar."
+    line = (say("economy", "Detail: no reaction", group=group)
             if m.get("note") else ECON_LINES.get(lab, "").format(g=g))
     rows = "".join(f"<li><p>{E(r['text'])}.</p></li>" for r in m.get("reactions", []))
     return f"""<div class="reading">{pill(lab)}<p class="line">{E(line)}</p>
-<p class="num">{signed(m["score"])} · range {signed(m["low"])} to {signed(m["high"])}</p>{ruler(m["score"], m["low"], m["high"])}
+<p class="num">{score_line(m["score"], m["low"], m["high"])}</p>{ruler(m["score"], m["low"], m["high"])}
 {conf(m["confidence"])}</div>
 <ul class="rows">{rows}</ul>
-<p class="tiny">Based on moves over the last 6 months. A recent tilt, not a forecast.</p>"""
-
-
-SUBJECT = {"rates": "Interest rates are", "inflation": "Inflation is",
-           "spending": "Consumer spending is", "dollar": "The dollar is"}
+<p class="tiny">{E(say("economy", "Detail footnote"))}</p>"""
 
 
 def group_stocks(group: str) -> str:
     """How a broad group reads inside a sentence: "business equipment and tech stocks"."""
-    return "stocks in this group" if group in ("", "Other") else f"{sv.industry_words(group)} stocks"
+    if group in ("", "Other"):
+        return say("economy", "Group fallback")
+    return say("economy", "Group stocks", g=sv.industry_words(group))
 
 
-def cap(s: str) -> str:
-    return s[:1].upper() + s[1:]
+def up_words(f: str) -> str:
+    return C["economy"][f"{f} up"]
 
 
-def economy_part(m: dict, group: str, macro: dict) -> str:
+def gain_or_lag(exposure) -> str:
+    return C["economy"]["Gain" if exposure > 0 else "Lag"]
+
+
+def economy_items(macro: dict) -> list[dict]:
+    """The two economy drivers the stock's group has tended to react to most."""
+    return sorted((x for x in macro.values() if x["exposure"]),
+                  key=lambda x: (-abs(x["effect"]), -abs(x["exposure"])))[:2]
+
+
+def economy_part(m: dict, group: str, macro: dict, name: str) -> str:
     """The two economy drivers the stock's group has tended to react to most,
-    with which way each pulls now."""
+    with which way each pulls now, said for this stock."""
+    ec = C["economy"]
     gs = group_stocks(group)
-    items = sorted((x for x in macro.values() if x["exposure"]),
-                   key=lambda x: (-abs(x["effect"]), -abs(x["exposure"])))[:2]
     lines = []
-    for x in items:
-        now = f"{SUBJECT[x['factor']]} {x['move']}"
-        if x["effect"] > 0:
-            text = f"{now}, which has tended to help {gs}."
-        elif x["effect"] < 0:
-            text = f"{now}, which has tended to weigh on {gs}."
-        else:
-            text = (f"{now}. {cap(gs)} have tended to {'gain' if x['exposure'] > 0 else 'lag'} "
-                    f"when {UP[x['factor']]}.")
-        lines.append(drv(x["name"], wind(x["effect"]), text, x["confidence"]))
+    for x in economy_items(macro):
+        now = f"{ec[x['factor'] + ' now']} {x['move']}"
+        key = ("Driver: helping" if x["effect"] > 0 else "Driver: holding back" if x["effect"] < 0
+               else "Driver: no pull")
+        text = ec[key].format(now=now, group_stocks=gs, Group_stocks=cap(gs), name=name,
+                              gain_or_lag=gain_or_lag(x["exposure"]), up=up_words(x["factor"]))
+        lines.append(drv(x["name"], wind(x["effect"]), text, x["confidence"],
+                         num=LATEST.get(x["factor"], "")))
     if not lines:
-        lines.append(f'<li class="drv"><p>{E(cap(gs))} haven\'t reacted clearly to rates, '
-                     'inflation, spending or the dollar.</p></li>')
-    source = src("Official data", OFFICIAL_ICON, "FRED and the Kenneth R. French Data Library")
-    return part("economy", "Economy", source, "".join(lines), economy_detail(m, group))
+        lines.append(f'<li class="drv none"><p>{E(ec["No clear reaction"].format(Group_stocks=cap(gs), name=name))}</p></li>')
+    source = src(say("stock", "Official data"), OFFICIAL_ICON, "FRED and the Kenneth R. French Data Library")
+    return part("economy", say("stock", "Economy heading"), source, "".join(lines), economy_detail(m, group))
 
 
-def industry_detail(i: dict) -> str:
+def quarter(period: str) -> str:
+    """"2026 Q2" -> "Q2 2026"."""
+    bits = (period or "").split()
+    return f"{bits[1]} {bits[0]}" if len(bits) == 2 and bits[1].startswith("Q") else period or ""
+
+
+def outlook_pill(word: str, reading: int) -> str:
+    t = "pos" if reading > 0 else "neg" if reading < 0 else "neu"
+    return f'<span class="pill {t}">{E(word)}</span>', t
+
+
+def outlook_part(i: dict) -> str:
+    """Business outlook (replaces Industry on the redesign, Dec 13): demand
+    for the company's industry and its pricing power, each with the latest
+    official number. Business lines and regions come later, from the annual
+    report; until then the More link says so instead of showing blanks."""
+    ou = C["outlook"]
     g = i["group"]
-    lab = i["label"]
-    rows = []
-    for f in i.get("factors", []):
-        lines = IND_FACTOR_LINES.get(f["factor"])
-        s = f["score"]
-        text = (lines[0] if s > 0 else lines[2] if s < 0 else lines[1]) if lines else ""
-        rows.append(f'<li><div class="top"><span class="name">{E(f["factor"])}</span>'
-                    f'{conf(f["confidence"])}</div><p>{E(text)}</p></li>')
-    n, total = len(i.get("factors", [])), len(i.get("factors", [])) + len(i.get("not_scored", []))
-    missing = ", ".join(i.get("not_scored", []))
-    foot = f"{n} of {total} factors scored so far." + (f" Not scored yet: {missing}." if missing else "")
-    num = (f'<p class="num">{signed(i["score"])} · range {signed(i["low"])} to {signed(i["high"])}</p>'
-           + ruler(i["score"], i["low"], i["high"])) if i["score"] is not None else ""
-    return f"""<div class="reading">{pill(lab)}<p class="line">{E(IND_LINES.get(lab, "").format(g=g))}</p>
-{num}{conf(i["confidence"])}<p class="tiny">Read for {E(g)}.</p></div>
-<ul class="rows">{"".join(rows)}</ul>
-<p class="tiny">{E(foot)}</p>"""
-
-
-def industry_part(i: dict) -> str:
-    """Only the industry factors we score are shown as drivers."""
-    lines = []
-    for f in i.get("factors", []):
-        texts = IND_FACTOR_LINES.get(f["factor"])
-        s = f["score"]
-        text = (texts[0] if s > 0 else texts[2] if s < 0 else texts[1]) if texts else ""
-        lines.append(drv(f["factor"], wind(s), text, f["confidence"]))
+    gw = sv.industry_words(g)
+    rows = OUTLOOK.get(g, {})
+    lines, notes = [], []
+    for factor, key, unit_key in (("Demand cycle", "Demand", "Demand number"),
+                                  ("Coping with shocks", "Pricing", "Pricing number")):
+        r = rows.get(factor)
+        if not r:
+            continue
+        try:
+            reading, value = int(r["reading"]), float(r["value"])
+        except (TypeError, ValueError):
+            continue
+        p, t = outlook_pill(ou[f"{key}: {reading}"], reading)
+        figure = fmt_signed(value) + ("%" if r.get("unit") == "%" else " pts")
+        lines.append(f'<li class="drv {t}"><div class="top"><span class="name">{E(ou[key + " name"])}</span>'
+                     f'{p}</div>{nums(figure, ou[unit_key])}</li>')
+        notes.append(ou[f"{key} source"].format(g=gw, period=quarter(r.get("latest_period", ""))))
     if not lines:
-        lines.append(f'<li class="drv"><p>{E(IND_LINES["Not scored"].format(g=i["group"]))}</p></li>')
-    source = src("Official data", OFFICIAL_ICON, "BEA, Census Bureau, BLS and Federal Reserve")
-    return part("industry", "Industry", source, "".join(lines), industry_detail(i))
+        lines.append(f'<li class="drv none"><p>{E(ou["Not scored"])}</p></li>')
+    body = (f'<p class="small">{E(ou["Lines coming"])}</p>'
+            + "".join(f'<p class="tiny">{E(n)}</p>' for n in notes)
+            + f'<p class="tiny">{E(ou["Covers all"].format(g=gw))}</p>')
+    st = C["stock"]
+    source = src(st["Outlook source"], OFFICIAL_ICON, st["Outlook source tip"])
+    return part("outlook", st["Industry heading"], source, "".join(lines), body)
 
 
 def company_detail(c: dict, name: str, group: str, updated: str) -> str:
+    co = C["company"]
     ind = sv.industry_words(group)
     if c["state"] == "scored":
         head = (f'{pill(c["label"])}<p class="line">{E(c["headline"])}</p>'
-                f'<p class="num">{signed(c["score"])} · range {signed(c["low"])} to {signed(c["high"])}</p>'
+                f'<p class="num">{score_line(c["score"], c["low"], c["high"])}</p>'
                 f'{ruler(c["score"], c["low"], c["high"])}'
                 f'{conf(c["confidence"], c.get("confidence_short", ""))}')
         if c.get("first_look"):
             head += f'<p class="small">{E(c["first_look"])}</p>'
     else:
         head = f'<p class="line"><strong>{E(c["headline"])}</strong></p><p class="small">{E(c["line"])}</p>'
-    peers = (f'<p class="tiny">Compared with {c["peers"]} {E(ind)} companies, sized by revenue · '
-             f'updated {E(nice_date(updated))}</p>' if c.get("peers") else "")
+    peers = (f'<p class="tiny">{E(co["Peers line"].format(n=c["peers"], industry=ind, date=nice_date(updated)))}</p>'
+             if c.get("peers") else "")
     stale = f'<p class="tiny">{E(c["stale"])}</p>' if c.get("stale") else ""
     rows = []
     for f in c["factors"]:
+        fact = f' {f["fact"]}' if f.get("fact") else ""
         rows.append(f'<li title="{E(f["tip"])}"><div class="top"><span class="name">{E(f["factor"])}</span>'
-                    f'{pill(f["word"])}</div><p>{E(f["line"])}</p></li>')
+                    f'{pill(f["word"])}</div><p>{E(f["line"] + fact)}</p></li>')
     rows.append(f'<li class="muted" title="{E(c["left_out_tip"])}"><p>{E(c["left_out"])}</p></li>')
     stand = [("+", f) for f in c.get("strengths", [])][:2] + [("−", f) for f in c.get("weaknesses", [])][:1]
     if len(stand) < 3:
@@ -355,17 +454,17 @@ def company_detail(c: dict, name: str, group: str, updated: str) -> str:
         stands = "<ul>" + "".join(f"<li>{s} <strong>{E(f['factor'])}:</strong> {E(f['line'])}</li>"
                                   for s, f in stand) + "</ul>"
     else:
-        stands = (f"<p>Nothing stands out: {E(name)} is close to its {E(ind)} peers on each "
-                  "factor we score.</p>")
+        stands = f"<p>{E(co['Nothing stands out'].format(name=name, industry=ind))}</p>"
     sure = ""
     if c.get("confidence"):
-        sure = (f"<p><strong>How sure are we:</strong> {E(c['confidence'])}. {E(c['confidence_full'])} "
-                f"It compares {E(name)} with its peers; it isn't a price forecast.</p>")
+        level = C["labels"].get(f"{c['confidence']} confidence", c["confidence"])
+        sure = (f"<p><strong>{E(co['How sure'])}</strong> "
+                f"{E(co['How sure text'].format(level=level, reason=c['confidence_full'], name=name))}</p>")
     range_p = f'<p>{E(c["range_line"])}</p>' if c.get("range_line") else ""
-    more = f"""<details class="more-d"><summary>More on the company score</summary><div class="more">
-<p><strong>What this is:</strong> how {E(name)} compares with other {E(ind)} companies on growth, profitability and what it does with spare cash, from its SEC filings.</p>
-<p><strong>What it isn't:</strong> a forecast of the share price or of returns, a rating, or a suggestion to buy or sell.</p>
-<div><p><strong>What stands out</strong></p>{stands}</div>
+    more = f"""<details class="more-d"><summary>{E(co["More summary"])}</summary><div class="more">
+<p><strong>{E(co["What this is"])}</strong> {E(co["What this is text"].format(name=name, industry=ind))}</p>
+<p><strong>{E(co["What it isn't"])}</strong> {E(co["What it isn't text"])}</p>
+<div><p><strong>{E(co["What stands out"])}</strong></p>{stands}</div>
 {sure}{range_p}
 <p class="tiny">{E(c["left_out_tip"])}</p></div></details>"""
     return f"""<p class="kicker">{E(c["title"])}</p>
@@ -376,59 +475,114 @@ def company_detail(c: dict, name: str, group: str, updated: str) -> str:
 <p class="disclaimer">{E(c["disclaimer"])}</p>"""
 
 
+def company_text(c: dict) -> str:
+    """The headline, then the filed number behind the first factor it names."""
+    if c["state"] != "scored":
+        return c["headline"]
+    named = [f for f in c["factors"] if f.get("fact") and f["reading"] is not None
+             and (f["reading"] >= 0.5 if c["label"] in ("Above peers", "Well above peers") else
+                  f["reading"] <= -0.5 if c["label"] in ("Below peers", "Well below peers") else True)]
+    named.sort(key=lambda f: -abs(f["reading"]))     # the factor that stands out most
+    return c["headline"] + (" " + named[0]["fact"] if named else "")
+
+
+def short_headline(headline: str, group: str) -> str:
+    """The company headline for the first view: no trailing full stop and no
+    "in <industry>" (the industry is named under the company's name)."""
+    h = headline.rstrip(". ")
+    words = sv.industry_words(group) if group else ""
+    return h.replace(f" in {words}", "") if words else h
+
+
 def company_part(c: dict, name: str, group: str, updated: str) -> str:
+    co = C["company"]
     if c["state"] == "scored":
-        line = drv("Results vs. peers", c["label"], c["headline"], c["confidence"])
+        line = drv(co["Driver name"], c["label"], company_text(c), c["confidence"],
+                   num=nums("", short_headline(c["headline"], group)))
     else:
-        line = (f'<li class="drv"><div class="top"><span class="name">{E(c["headline"])}</span></div>'
+        line = (f'<li class="drv none"><div class="top"><span class="name">{E(c["headline"])}</span></div>'
                 f'<p>{E(c["line"])}</p></li>')
-    tip = f"SEC filings · {nice_date(c['latest_filing'])}" if c.get("latest_filing") else "SEC filings"
-    source = src("Filed data", FILED_ICON, tip)
-    return part("company", "Company", source, line, company_detail(c, name, group, updated))
+    tip = (co["Source tip dated"].format(date=nice_date(c["latest_filing"])) if c.get("latest_filing")
+           else co["Source tip"])
+    source = src(say("stock", "Filed data"), FILED_ICON, tip)
+    return part("company", say("stock", "Company heading"), source, line,
+                company_detail(c, name, group, updated))
+
+
+SURE = ("High", "Medium")      # the summary uses only readings we're at least somewhat sure of
+
+
+def summary_line(v: dict, macro: dict, name: str) -> str:
+    """One or two lines: what is working for and against the stock now, from the
+    drivers shown below it (Medium confidence or better)."""
+    sn = C["summary_names"]
+    gw = sv.industry_words(v["cards"]["industry"]["group"])
+    plus, minus = [], []
+    for x in economy_items(macro):
+        if x["confidence"] in SURE and x["effect"]:
+            (plus if x["effect"] > 0 else minus).append(sn[x["factor"]])
+    for f in v["cards"]["industry"].get("factors", []):
+        if f["confidence"] in SURE and f["score"] and f["factor"] in sn:
+            (plus if f["score"] > 0 else minus).append(sn[f["factor"]].format(group=gw))
+    co = v["cards"]["company"]
+    if co["state"] == "scored" and co["confidence"] in SURE and co["label"] != "In line with peers":
+        (plus if "above" in co["label"].lower() else minus).append(sn["company"])
+
+    def join(xs):
+        return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + sn["Joiner"] + xs[-1]
+
+    def verb(xs):
+        return sn["Is"] if len(xs) == 1 else sn["Are"]
+
+    st = C["stock"]
+    if plus and minus:
+        text = st["Summary: both"].format(plus=join(plus), plus_verb=verb(plus), minus=join(minus),
+                                          minus_verb=verb(minus), name=name)
+    elif plus:
+        text = st["Summary: only helping"].format(plus=join(plus), plus_verb=verb(plus), name=name)
+    elif minus:
+        text = st["Summary: only holding back"].format(minus=join(minus), minus_verb=verb(minus), name=name)
+    else:
+        text = st["Summary: nothing"].format(name=name)
+    return cap(text)
 
 
 def drivers_card(v: dict, name: str, group: str, updated: str, macro: dict) -> str:
     i = v["cards"]["industry"]
-    n, total = len(i.get("factors", [])), len(i.get("factors", [])) + len(i.get("not_scored", []))
+    co = v["cards"]["company"]
+    st = C["stock"]
     return f"""<section class="card drivers" aria-labelledby="h-drivers">
-<div class="card-h"><h2 id="h-drivers">What can move this stock</h2></div>
-<p class="small">The few things most tied to {E(name)}, which way each leans now, and how sure we are.</p>
-{economy_part(v["cards"]["macro"], v["broad_group"], macro)}
-{industry_part(i)}
-{company_part(v["cards"]["company"], name, group, updated)}
-<p class="tiny">Only drivers we've tested are shown. Industry has {n} of {total} factors scored. None of this is a price forecast.</p>
+<div class="card-h"><h2 id="h-drivers">{E(st["Drivers heading"])}</h2></div>
+<div class="summary"><p>{E(summary_line(v, macro, name))}</p></div>
+{economy_part(v["cards"]["macro"], v["broad_group"], macro, name)}
+{outlook_part(i)}
+{company_part(co, name, group, updated)}
 </section>"""
 
 
-# Which economy driver each market date tests, and why it matters.
+# Which economy driver each market date tests.
 EVENT_TESTS = {"Fed decision": ["rates"], "CPI release": ["inflation"],
                "Jobs report": ["spending", "rates"]}
-EVENT_WHY = {
-    "Fed decision": "The Fed sets short-term interest rates, so a surprise here can move rates.",
-    "CPI release": "The CPI report measures inflation, which feeds where rates head next.",
-    "Jobs report": "The jobs report shows hiring and pay, which feed consumer spending and where rates head next.",
-}
-UP = {"rates": "rates rise", "inflation": "inflation runs hot", "spending": "spending runs strong",
-      "dollar": "the dollar strengthens"}
 
 
 def lean_now(item: dict | None) -> str:
     if not item or not item["exposure"]:
         return ""
     e = item["effect"]
-    return "helping now" if e > 0 else "weighing now" if e < 0 else "no clear pull now"
+    cu = C["coming_up"]
+    return cu["Helping now"] if e > 0 else cu["Weighing now"] if e < 0 else cu["No pull now"]
 
 
 def event_lines(ev: str, name: str, group: str, macro: dict, company: dict) -> tuple[str, str]:
     """(what it tests, why it matters) for one date on one stock's page."""
+    cu = C["coming_up"]
     if ev.startswith("Results"):
         lab = company["label"] if company["state"] == "scored" else ""
-        tests = f"Tests results vs. peers{' · ' + lab[0].lower() + lab[1:] if lab else ''}"
-        why = (f"{name}'s results update the growth, profitability and cash numbers we compare "
-               "with peers. The date is our estimate from past filing dates, not one "
-               f"{name} has announced.")
-        return tests, why
+        shown = C["labels"].get(lab, lab)
+        tests = cu["Results tests"] + (f" · {shown[0].lower() + shown[1:]}" if shown else "")
+        return tests, cu["Results why"].format(name=name)
     parts, notes = [], []
+    gs = group_stocks(group)
     for f in EVENT_TESTS.get(ev, []):
         item = macro.get(f)
         if not item:
@@ -436,26 +590,34 @@ def event_lines(ev: str, name: str, group: str, macro: dict, company: dict) -> t
         now = lean_now(item)
         parts.append(item["name"].lower() + (f" ({now})" if now else ""))
         if item["exposure"]:
-            notes.append(f"{cap(group_stocks(group))} have tended to "
-                         f"{'gain' if item['exposure'] > 0 else 'lag'} when {UP[f]}.")
+            notes.append(cu["Tended to"].format(Group_stocks=cap(gs), gain_or_lag=gain_or_lag(item["exposure"]),
+                                                up=up_words(f)))
         else:
-            notes.append(f"{cap(group_stocks(group))} haven't reacted clearly to "
-                         f"{item['name'].lower()} in the past.")
-    tests = "Tests " + " and ".join(parts) if parts else ""
-    why = " ".join([EVENT_WHY.get(ev, "")] + notes).strip()
+            notes.append(cu["No reaction"].format(Group_stocks=cap(gs), driver=item["name"].lower()))
+    tests = cu["Tests"].format(what=" and ".join(parts)) if parts else ""
+    why = " ".join([cu.get(f"{ev} why", "")] + notes).strip()
     return tests, why
+
+
+SHOW_DATES, MORE_DATES = 2, 4     # dates in the first view, and behind "See all dates"
 
 
 def coming_up_card(row: dict | None, market: list[dict], today: dt.date, name: str = "",
                    group: str = "", macro: dict | None = None, company: dict | None = None) -> str:
+    cu = C["coming_up"]
     items = []
     if row:
         for k in (1, 2, 3):
             d, ev = row.get(f"date_{k}"), row.get(f"event_{k}")
             if d and ev:
                 items.append((d, ev))
-    if not items:
-        items = [(m["date"], m["label"]) for m in market if m["date"] >= today.isoformat()][:3]
+    # The redesign (Dec 13) shows the next two dates and keeps the rest one
+    # tap away: the company's own dates plus the market dates, soonest first.
+    seen = set(items)
+    for m in market:
+        if m["date"] >= today.isoformat() and (m["date"], m["label"]) not in seen:
+            items.append((m["date"], m["label"]))
+    items = sorted(items)[:SHOW_DATES + MORE_DATES]
     if not items:
         return ""
     macro = macro or {}
@@ -463,76 +625,94 @@ def coming_up_card(row: dict | None, market: list[dict], today: dt.date, name: s
     lis = []
     for d, ev in items:
         tests, why = event_lines(ev, name, group, macro, company)
-        shown = "Results expected" if ev.startswith("Results") else ev
+        shown = cu["Results expected"] if ev.startswith("Results") else ev
         t = f'<span class="ev-tests">{E(tests)}</span>' if tests else ""
         lis.append(f'<li><details class="ev"><summary><span class="ev-top"><span class="ev-name">'
                    f'{E(shown)}</span><span class="ev-date">{E(nice_date(d))}</span></span>{t}'
                    f'</summary><p class="small">{E(why)}</p></details></li>')
-    note = ('<p class="tiny">An expected results date is our estimate from past filing dates, '
-            'not a date the company has announced.</p>'
+    note = (f'<p class="tiny">{E(cu["Estimate note"])}</p>'
             if any(ev.startswith("Results") for _, ev in items) else "")
+    first, rest = lis[:SHOW_DATES], lis[SHOW_DATES:]
+    more = (f'<details class="all-dates"><summary class="tiny"><span class="see">{E(cu["See all"])}</span>'
+            f'<span class="hide">{E(cu["Show fewer"])}</span></summary>'
+            f'<ul class="events">{"".join(rest)}</ul></details>') if rest else ""
     return f"""<section class="card coming" aria-labelledby="h-up">
-<div class="card-h"><h2 id="h-up">Coming up</h2>{src("Official data", OFFICIAL_ICON, "SEC filings, Federal Reserve and BLS calendars")}</div>
-<p class="small">Each date tests one of the drivers. Tap one for why it matters.</p>
-<ul class="events">{"".join(lis)}</ul>{note}
+<div class="card-h"><h2 id="h-up">{E(cu["Heading"])}</h2>{src(say("stock", "Official data"), OFFICIAL_ICON, cu["Source tip"])}</div>
+<ul class="events">{"".join(first)}</ul>{more}{note}
 </section>"""
 
 
-def stock_page(v: dict, sp_name: str, updated: str, coming: str, macro: dict) -> str:
+def index_note(entry: dict) -> str:
+    """"S&P 500 · Nasdaq-100": the indexes the company is in, from the MVP list."""
+    names = [x.strip() for x in (entry.get("indexes") or "").split(";") if x.strip()]
+    return C["stock"]["Index separator"].join(names)
+
+
+def stock_page(v: dict, sp_name: str, updated: str, coming: str, macro: dict,
+               entry: dict | None = None) -> str:
+    entry = entry or {}
+    st = C["stock"]
     group = v["detailed_group"] if v["detailed_group"] != "(none)" else ""
     t = v["ticker"]
-    title = f"{sp_name} ({t}): what can move it · Invest with AI"
+    title = st["Page title"].format(name=sp_name, ticker=t)
     price = card_html(dict(v, name=sp_name))
+    low = (f'<p class="small low-conf">{E(st["Low confidence list"])}</p>'
+           if entry.get("confidence") == "Low" else "")
     add = (f'<button class="btn" type="button" data-add="{E(t)}" data-name="{E(sp_name)}" hidden>Add to my list</button>'
            if MY_LIST else "")
     top = f"""<div class="who"><h1>{E(sp_name)}<small>{E(t)}</small></h1>
-<p class="small">{E(group or "Industry not classified")} · S&amp;P 500</p>
-<p class="lead">{E(v["answer"]["line"])}</p>
-<p class="late" data-updated="{E(updated)}" hidden>Last updated {E(nice_date(updated))}. This week's update is late.</p>
+<p class="small">{E(st["Index separator"].join(x for x in (group or st["No industry"], index_note(entry)) if x))}</p>
+<p class="lead">{E(v["answer"]["line"])}</p>{low}
+<p class="late" data-updated="{E(updated)}" hidden>{E(st["Late update"].format(date=nice_date(updated)))}</p>
 {add}</div>"""
-    body = f"""<p class="crumbs"><a href="../../">Home</a> / {E(t)}</p>
+    body = f"""<p class="crumbs"><a href="../../">{E(st["Breadcrumb home"])}</a> / {E(t)}</p>
 <div class="stock-top{' no-price' if not price else ''}">{top}{price}</div>
 <!-- Reserved for a possible overall stock score (future release). Build nothing here. -->
 <div class="slot-overall" data-slot="overall-score" aria-hidden="true"></div>
 <div class="stock-body">{drivers_card(v, sp_name, group, updated, macro)}{coming}</div>"""
-    return page(title, body, 2, f"What can move {sp_name}: the economy, its industry and how it "
-                                "compares with its peers, with the dates that test each. For learning only.")
+    return page(title, body, 2, st["Page description"].format(name=sp_name))
 
 
 # ------------------------------------------------------------- other pages --
 
 # Well-known companies on the home page, shown A to Z, never ranked
 # (Simpler Site Wireframes, Dec 3 to 4).
-POPULAR = ["GOOGL", "AMZN", "AAPL", "JPM", "META", "MSFT", "NVDA", "TSLA"]
+POPULAR = ["GOOGL", "AMZN", "AAPL", "AVGO", "META", "MSFT", "NFLX", "NVDA"]   # tech only (Dec 12)
 
 
 def tile(t: str, name: str, symbol: str | None, label: str) -> str:
+    """A home tile: the company's name (the whole tile links to its page), then
+    TradingView's mini chart, which shows the ticker, price and change itself,
+    then the peer word."""
     chart = (f'<div class="tradingview-widget-container mini-chart" data-symbol="{E(symbol)}" '
              'aria-hidden="true"><div class="tradingview-widget-container__widget"></div></div>'
-             if symbol else "")
+             if symbol else f'<span class="t-tk">{E(t)}</span>')
     p = pill(label) if label in MARK else ""
-    return (f'<li class="tile"><a href="stock/{slug(t)}/"><span class="t-name">{E(name)}</span>'
-            f'<span class="t-tk">{E(t)}</span></a>{chart}{p}</li>')
+    return (f'<li class="tile"><a href="stock/{slug(t)}/" aria-label="{E(name)} ({E(t)})">'
+            f'<span class="t-name">{E(name)}</span></a>{chart}{p}</li>')
 
 
 def home_page(stocks: list[tuple[str, str, str]], tiles: list[tuple]) -> str:
+    h = C["home"]
+    EP = C["every_page"]
     n = len(stocks)
     grid = "\n".join(tile(*x) for x in tiles)
     popular = f"""<section class="popular" aria-labelledby="h-pop">
-<div class="row"><h2 id="h-pop">Popular</h2><span class="tiny">A to Z, never ranked</span></div>
+<div class="row"><h2 id="h-pop">{E(h["Popular heading"])}</h2><span class="tiny">{E(h["Popular note"])}</span></div>
 <ul class="tiles">
 {grid}
 </ul>
-<p class="tiny">Prices by TradingView, delayed.</p>
+<p class="tiny">{E(h["Prices note"])}</p>
 </section>""" if tiles else ""
-    body = f"""<section class="hero"><h1>Understand any S&amp;P 500 stock</h1>
+    body = f"""<section class="hero"><h1>{E(h["Heading"])}</h1>
+<p class="intro">{E(h["Intro"])}</p>
 <form class="search big" role="search" action="all/" method="get" data-search>
-<label class="vh" for="q">Search a company or ticker</label>
-<input id="q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search a company or ticker: Apple or AAPL" aria-controls="q-list" aria-expanded="false">
+<label class="vh" for="q">{E(EP["Search label"])}</label>
+<input id="q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="{E(h["Search placeholder"])}" aria-controls="q-list" aria-expanded="false">
 <ul class="suggest" id="q-list" role="listbox" hidden></ul></form></section>
 {popular}
-<p><a class="more-link" href="all/">Browse all {n} companies ›</a></p>{SHARE if MY_LIST else ""}"""
-    return page("Invest with AI: understand any S&P 500 stock", body, 0, search=False)
+<p><a class="more-link" href="all/">{E(h["Browse link"].format(n=n))}</a></p>{SHARE if MY_LIST else ""}"""
+    return page(h["Page title"], body, 0, search=False)
 
 
 SHARE = """
@@ -542,19 +722,20 @@ SHARE = """
 
 
 def all_page(stocks: list[tuple[str, str, str]]) -> str:
+    a = C["all"]
     lis = "\n".join(
         f'<li data-k="{E(sv_norm(t + " " + n))}"><a href="../stock/{slug(t)}/"><span>{E(n)}</span>'
         f'<span>{E(t)}</span></a></li>' for t, n, _ in stocks)
-    body = f"""<p class="crumbs"><a href="../">Home</a> / All companies</p>
-<h1>All {len(stocks)} companies, A to Z</h1>
-<div class="search"><label class="vh" for="q">Filter by name or ticker</label>
-<input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Filter by name or ticker">
+    body = f"""<p class="crumbs"><a href="../">{E(C["stock"]["Breadcrumb home"])}</a> / {E(a["Breadcrumb"])}</p>
+<h1>{E(a["Heading"].format(n=len(stocks)))}</h1>
+<div class="search"><label class="vh" for="q">{E(a["Filter label"])}</label>
+<input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="{E(a["Filter placeholder"])}">
 <p id="q-count" class="tiny" aria-live="polite"></p></div>
-<p class="tiny">Listed by name, never by score.</p>
+<p class="tiny">{E(a["Note"])}</p>
 <ul class="stock-list">
 {lis}
 </ul>"""
-    return page("All companies · Invest with AI", body, 1)
+    return page(a["Page title"], body, 1)
 
 
 def my_list_page() -> str:
@@ -581,29 +762,27 @@ def sv_norm(s: str) -> str:
 
 
 def how_page() -> str:
-    body = f"""<div class="prose"><h1>How it works</h1>
+    h = C["how"]
+    company = "".join(f"<li>{h[k]}</li>" for k in (
+        "Company: what it is", "Company: what it isn't", "Company: peers", "Company: range",
+        "Company: confidence", "Company: left out"))
+    # The how-it-works text may hold <strong> and &amp; (from the copy file), so it isn't escaped.
+    body = f"""<div class="prose"><h1>{E(h["Heading"])}</h1>
 <p>{E(POSITIONING)}</p>
-<h2>What can move a stock</h2>
-<p>Each stock page opens with the few things most tied to the stock: from the economy, its industry and the company's own results compared with its peers. Each says which way it leans now and how sure we are, and opens to its full reading. They're never added into one number. The line at the top sums them up in words, using only readings we're at least fairly sure of (Medium confidence or better).</p>
-<h2>Company vs. peers</h2>
-<ul>
-<li><strong>What it is:</strong> how a company compares with others in its detailed industry group on three factors: growth, profitability and capital use (what it does with spare cash). The score runs from −3 to +3, and the peer word says where it sits, from Well below peers to Well above peers.</li>
-<li><strong>What it isn't:</strong> a forecast of the share price or of returns, a rating, or a suggestion to buy or sell.</li>
-<li><strong>Peers:</strong> every US-listed company in the same detailed group that files with the SEC, sized by revenue; the smallest fifth by revenue isn't used as a peer. The site shows S&amp;P 500 companies only.</li>
-<li><strong>The range:</strong> where the score lands if each factor uses its weakest or strongest measure. A wide range means the measures disagree.</li>
-<li><strong>Confidence:</strong> how much to lean on a reading, from three checks: complete and recent filings, enough peers, and how well this kind of comparison has held up in past data for the industry.</li>
-<li><strong>Not in the Basic score yet:</strong> balance sheet, earnings surprise and owner signals.</li>
-</ul>
-<h2>Economy</h2>
-<p>How the company's group of stocks has tended to react to interest rates, inflation, consumer spending and the US dollar, combined with which way each has moved over the last 6 months. A recent tilt, not a forecast.</p>
-<h2>Industry</h2>
-<p>Conditions for the company's broad industry group (one of 12) compared with that group's own history: demand, capacity use and how well it passes on higher costs. Competition, regulation and technology aren't scored yet.</p>
-<h2>Price and dates</h2>
-<p>The price chart is TradingView's, with delayed quotes, and sits beside the readings, not inside them. Coming up lists the next results date we expect from past filing dates, and the next Fed decision, inflation report and jobs report, and says which driver each one tests.</p>
-{HOW_MY_LIST if MY_LIST else ""}<h2>How often</h2>
-<p>Updated every Saturday from SEC filings and official economic data. No screen states a past return figure.</p>
+<h2>{E(h["What can move a stock heading"])}</h2>
+<p>{h["What can move a stock"]}</p>
+<h2>{E(h["Company heading"])}</h2>
+<ul>{company}</ul>
+<h2>{E(h["Economy heading"])}</h2>
+<p>{h["Economy"]}</p>
+<h2>{E(h["Industry heading"])}</h2>
+<p>{h["Industry"]}</p>
+<h2>{E(h["Price heading"])}</h2>
+<p>{h["Price"]}</p>
+{HOW_MY_LIST if MY_LIST else ""}<h2>{E(h["How often heading"])}</h2>
+<p>{h["How often"]}</p>
 </div>"""
-    return page("How it works · Invest with AI", body, 1)
+    return page(h["Page title"], body, 1)
 
 
 HOW_MY_LIST = """<h2>My list</h2>
@@ -611,69 +790,42 @@ HOW_MY_LIST = """<h2>My list</h2>
 """
 
 
+def legal_page(key: str, updated: dt.date, sections: list[dict]) -> str:
+    c = C[key]
+    d = nice_date(updated.isoformat())
+    lis = "".join(f"<li><strong>{E(x['Heading'])}.</strong> {E(x['Text'])}</li>" for x in sections)
+    body = (f'<div class="prose"><h1>{E(c["Heading"])}</h1><p class="small">'
+            f'{E(c["Last updated"].format(date=d))}</p><ul>{lis}</ul></div>')
+    return page(c["Page title"], body, 1)
+
+
 def terms_page() -> str:
-    d = nice_date(LAUNCH.isoformat())
-    items = [
-        ("Who we are", "Invest with AI (\"we\", \"us\") is an independent educational project. By using this site you agree to these terms. If you don't agree, please don't use it."),
-        ("What the site does", "The site shows how a company compares with others in its industry, and how its industry has tended to react to the economy, using public data and our own models. It's provided for education and general information only."),
-        ("Not advice", "We are not a registered investment adviser or broker-dealer. Nothing on the site is personalized to you, and nothing is a recommendation or an offer to buy or sell any security. We don't know your finances, goals or risk tolerance. Any decision you make is yours."),
-        ("No guarantee", "Scores, ranges and confidence levels are estimates. Data can be wrong, delayed, revised or missing, and our models can be wrong. The site is provided \"as is\" and \"as available\", without warranties of any kind, to the fullest extent the law allows."),
-        ("Third-party data", "Some data and the price chart come from other providers (see Data sources). They belong to those providers and are shown under their terms. We can't guarantee them."),
-        ("Fair use of the site", "Don't copy, scrape, resell or redistribute the site's data or scores in bulk, don't try to break or overload the site, and don't present our readings as your own advice to others."),
-        ("Our content", "The site's text, design, scores and code are ours or our licensors'. You may share links and short quotes with credit."),
-        ("Limit of liability", "To the fullest extent the law allows, we aren't liable for any loss from using the site or relying on it, including investment losses."),
-        ("Changes", "We may change the site or these terms. The date at the top shows the latest version. Continuing to use the site means you accept the changes."),
-        ("Age", "The site is meant for people 18 and over."),
-    ]
-    lis = "".join(f"<li><strong>{E(h)}.</strong> {E(t)}</li>" for h, t in items)
-    body = f'<div class="prose"><h1>Terms of use</h1><p class="small">Last updated {d}</p><ul>{lis}</ul></div>'
-    return page("Terms of use · Invest with AI", body, 1)
+    return legal_page("terms", LAUNCH, C["terms"]["Sections"])
 
 
 def privacy_page() -> str:
-    d = nice_date(PRIVACY_UPDATED.isoformat())
-    items = [
-        ("The short version", "Basic has no accounts and no sign-in. We don't ask for your name or email, we don't use analytics or advertising trackers, and we don't sell personal information."),
-        ("Hosting", "The site is hosted on Cloudflare Pages. Cloudflare keeps short-lived server logs, including IP addresses, to run and protect the site, under its own privacy policy."),
-        ("Price charts and fonts", "The home page and each stock page load prices and charts from TradingView, and every page loads fonts from Google Fonts. Your browser contacts those companies directly, so they receive your IP address and may set cookies, under their own privacy policies."),
-        ("Searches", "Searching for a stock happens in your browser. Nothing you type is sent to us."),
-        *([("My list", "The stocks you add to My list are kept in your browser's local storage and in the page address after the # sign, which browsers don't send to websites. They aren't sent to us. Removing them, or clearing this site's data in your browser, deletes them.")] if MY_LIST else []),
-        ("What we don't do", "No advertising trackers, no selling or sharing personal information for advertising, no profiles of individual visitors."),
-        ("Children", "The site isn't meant for children under 13, and we don't knowingly collect their information."),
-        ("Your choices", "We hold no personal information tied to you, so there is nothing to look up, download or delete."),
-        ("Changes", "We'll update the date above when this policy changes."),
-    ]
-    lis = "".join(f"<li><strong>{E(h)}.</strong> {E(t)}</li>" for h, t in items)
-    body = f'<div class="prose"><h1>Privacy</h1><p class="small">Last updated {d}</p><ul>{lis}</ul></div>'
-    return page("Privacy · Invest with AI", body, 1)
+    sections = list(C["privacy"]["Sections"])
+    if MY_LIST:
+        sections.insert(4, C["privacy"]["My list section (hidden for now)"])
+    return legal_page("privacy", PRIVACY_UPDATED, sections)
 
 
 def sources_page() -> str:
-    rows = [
-        ("SEC EDGAR", "Company financials, filing dates and industry codes; the company list",
-         "Company filings from the U.S. Securities and Exchange Commission's EDGAR system."),
-        ("FRED", "Interest rates, inflation, retail sales, the dollar",
-         "Source: FRED, Federal Reserve Bank of St. Louis."),
-        ("Kenneth R. French Data Library", "Industry groups and industry returns for the economy readings",
-         "Industry definitions and returns from the Kenneth R. French Data Library, Dartmouth."),
-        ("BEA, Census Bureau, BLS, Federal Reserve (G.17)", "Industry demand, factory orders, producer prices, capacity use; release calendars",
-         "U.S. government data from the Bureau of Economic Analysis, Census Bureau, Bureau of Labor Statistics and Federal Reserve Board."),
-        ("Wikipedia", "Which companies are in the S&P 500",
-         "List of S&P 500 companies, Wikipedia, used under CC BY-SA 4.0."),
-        ("TradingView", "The price chart on each stock page", "Price charts by TradingView, with delayed quotes."),
-    ]
-    trs = "".join(f"<tr><td>{E(a)}</td><td>{E(b)}</td><td>{E(c)}</td></tr>" for a, b, c in rows)
-    body = f"""<div class="prose"><h1>Data sources</h1>
-<table><thead><tr><th>Source</th><th>What we use it for</th><th>Credit</th></tr></thead><tbody>{trs}</tbody></table>
-<p>These providers don't endorse Invest with AI. Their data may be delayed, revised or wrong, and how we use it is our own.</p>
-<p class="small">S&amp;P 500 is a trademark of S&amp;P Dow Jones Indices LLC. Invest with AI isn't affiliated with or endorsed by S&amp;P Dow Jones Indices.</p></div>"""
-    return page("Data sources · Invest with AI", body, 1)
+    c = C["sources"]
+    trs = "".join(f"<tr><td>{E(r['Source'])}</td><td>{E(r['Use'])}</td><td>{E(r['Credit'])}</td></tr>"
+                  for r in c["Rows"])
+    body = f"""<div class="prose"><h1>{E(c["Heading"])}</h1>
+<table><thead><tr><th>{E(c["Column: source"])}</th><th>{E(c["Column: use"])}</th><th>{E(c["Column: credit"])}</th></tr></thead><tbody>{trs}</tbody></table>
+<p>{E(c["Not endorsed"])}</p>
+<p class="small">{c["Trademark"]}</p></div>"""
+    return page(c["Page title"], body, 1)
 
 
 def not_found_page() -> str:
-    body = ('<div class="prose"><h1>Page not found</h1><p>That page isn\'t here. '
-            '<a href="/">Find a stock</a> from the home page.</p></div>')
-    return page("Page not found · Invest with AI", body, 0, root="/")
+    c = C["not_found"]
+    body = (f'<div class="prose"><h1>{E(c["Heading"])}</h1><p>{E(c["Text"])} '
+            f'<a href="/">{E(c["Link"])}</a> {E(c["After link"])}</p></div>')
+    return page(c["Page title"], body, 0, root="/")
 
 
 CSP = ("default-src 'self'; script-src 'self' https://s3.tradingview.com; "
@@ -732,8 +884,10 @@ def main() -> int:
     ap.add_argument("--scores", type=Path, help="company results CSV (default: latest in raw/company_results/)")
     ap.add_argument("--coming-up", type=Path, help="coming-up CSV (default: latest in raw/upcoming/)")
     ap.add_argument("--out", type=Path, default=ROOT / "dist")
-    ap.add_argument("--min-pages", type=int, default=400)
-    ap.add_argument("--min-scored", type=int, default=300)
+    # The MVP list has 81 companies (82 pages: Alphabet has two share
+    # classes). A few may lack recent filings in a given week.
+    ap.add_argument("--min-pages", type=int, default=70)
+    ap.add_argument("--min-scored", type=int, default=55)
     a = ap.parse_args()
 
     scores = a.scores or latest(RESULTS, "company_scores_*.csv")
@@ -742,7 +896,9 @@ def main() -> int:
     rows = read_csv(scores)
     coming = {r["ticker"]: r for r in read_csv(a.coming_up or latest(UPCOMING_RAW, "coming_up_*.csv"))}
     market = read_csv(MARKET_DATES)
-    sp = {r["ticker"]: r for r in read_csv(SP500)}
+    sp = {r["ticker"]: r for r in read_csv(MVP_LIST)}
+    LATEST.update(latest_numbers())
+    OUTLOOK.update(outlook_readings())
     symbols = price_symbols()
     m = Mapper()
     links: dict[tuple, dict] = {}
@@ -772,7 +928,7 @@ def main() -> int:
         macro = {x["factor"]: x for x in links[key]["macro"]}
         co = v["cards"]["company"]
         card = coming_up_card(coming.get(t), market, today, name, v["broad_group"], macro, co)
-        write(out, f"stock/{slug(t)}/index.html", stock_page(v, name, updated, card, macro))
+        write(out, f"stock/{slug(t)}/index.html", stock_page(v, name, updated, card, macro, sp[t]))
         listed.append((t, name, v["detailed_group"]))
         index[t] = {"n": name, "g": v["broad_group"],
                     "w": co["label"] if co["state"] == "scored" else "",
@@ -798,8 +954,7 @@ def main() -> int:
     print(f"{pages} stock pages ({scored} with a company score) from {scores.name} -> {out}")
     missing = sorted(set(sp) - {t for t, _, _ in listed})
     if missing:
-        print(f"No page for {len(missing)} S&P 500 tickers: {', '.join(missing[:40])}"
-              + (" ..." if len(missing) > 40 else ""))
+        print(f"No page for {len(missing)} MVP list tickers: {', '.join(missing)}")
     if pages < a.min_pages or scored < a.min_scored:
         print(f"Too few pages ({pages} < {a.min_pages}) or scores ({scored} < {a.min_scored}); "
               "not publishing.", file=sys.stderr)

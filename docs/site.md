@@ -6,10 +6,15 @@ analytics and no server code.
 
 ## What's on it
 
-- **Find a stock** (home): search and an A to Z list of S&P 500 companies.
+- **Find a stock** (home): search and an A to Z list of the tech companies
+  in the S&P 500 and Nasdaq-100 (the MVP list, 81 companies, Dec 12).
   Never ordered by score.
-- **Stock pages** (`/stock/<TICKER>/`): the answer line, then the economy,
-  industry and company cards, the TradingView price chart and Coming up. An
+- **Stock pages** (`/stock/<TICKER>/`): the answer line and the indexes the
+  company is in, then "What can move this stock" with three parts (Economy,
+  Business outlook, Company), each showing its latest number first and the
+  full reading behind a More link, the TradingView price chart, and Coming up
+  (two dates, the rest behind See all dates). Redesign approved Dec 13 on the
+  design canvas; the first view stays at or under 230 words. An
   empty, marked slot above the cards is kept for a possible overall stock
   score; nothing is built in it.
 - **How it works, Terms, Privacy, Data sources** and a 404 page.
@@ -23,7 +28,9 @@ All from free public sources; nothing from Sharadar.
 | Company list | SEC ticker file (NYSE, Nasdaq, Cboe) | `scripts/site_scores.py` |
 | Industry group | SIC code from SEC, mapped to French's 48 groups (`config/sic48_groups.csv`) | `scripts/site_scores.py` |
 | Company vs. peers | SEC EDGAR financials, Basic method (growth, profitability, capital use; peers sized by revenue) | `scripts/site_scores.py`, `scripts/stock_view.py` |
-| S&P 500 list | `config/sp500.csv`, a snapshot of Wikipedia's list (CC BY-SA); refresh by hand when members change | |
+| MVP list | `config/mvp_list.csv`: ticker, name, SEC number, group, indexes (S&P 500, Nasdaq-100), confidence. Built from `config/sp500.csv` and Wikipedia's Nasdaq-100 page (CC BY-SA); refresh by hand when members change. A blank SEC number is filled from SEC's ticker file | `scripts/site_scores.py` |
+| Latest economy numbers | `data/fred/` (CPI, broad dollar index, 2-year yield, retail sales) | `scripts/build_site.py` |
+| Business outlook | `results/industry_run/readings.csv` (BEA output and prices by group) | `scripts/build_site.py` |
 | Economy and industry | committed group readings in `results/stock_mapping/` | weekly macro and industry workflows |
 | Coming up | SEC filing dates, Fed and BLS calendars | `scripts/upcoming_dates.py` |
 | Price chart | TradingView widget, loaded in the visitor's browser | `site/assets/price-chart.js` |
@@ -34,10 +41,25 @@ only the built pages are published.
 ## How it's published
 
 `.github/workflows/site.yml` runs on Saturdays at 20:00 UTC, by hand, and on
-pushes that change the site. On `main` it publishes; on other branches it
-only builds and keeps the result as a run artifact for 7 days. The build
-stops before publishing when fewer than 400 stock pages or 300 company scores
-come out, so the last good site stays up.
+pushes that change the site. On `main` it publishes the live site; on `claude/**` branches it publishes a
+Cloudflare Pages preview at the branch's own address and leaves the live site
+as it is. The build stops before publishing when fewer than 70 stock pages or
+55 company scores come out, so the last good site stays up, and
+`tests/site_checks.py` then checks the pages (MVP list only, sections,
+indexes, first-view length).
+
+**Visual check.** `tests/visual_check.py` opens pages in a real browser
+(Chromium, through Playwright) at desktop (1440 px) and phone (390 px) widths,
+stock pages in the light and dark palettes, saves a screenshot of each, and
+fails on: sideways scroll, text cut off in a box that hides its overflow, the
+TradingView price chart shorter than 330 px, not loaded, missing its chart
+line or time-range buttons, hard to read (price text under 3:1 contrast with
+what shows behind it) or sitting in a light box on a dark page, mini charts
+under 60 px, broken images, and empty cards or sections. PR checks run it on
+the sample site; every preview build runs it on the published preview and
+puts the screenshots at `https://shots-<branch>.<project>.pages.dev/` (and as
+a run artifact). A failure turns the check red, so a UI change can't be
+merged past it.
 
 `.github/workflows/site-check.yml` checks four times a day that the site
 answers and that its data is under 9 days old; a failure emails the

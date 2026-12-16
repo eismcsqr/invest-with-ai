@@ -2,7 +2,7 @@
 
 Builds fake EDGAR-style fundamentals for a few industry groups, scores them
 with the Basic method (scripts/site_scores.py) and writes a company results
-CSV for a handful of real S&P 500 tickers, so scripts/build_site.py can run
+CSV for a handful of real tickers, so scripts/build_site.py can run
 end to end in PR checks. Every number is made up.
 
     python tests/site_sample.py OUT_DIR
@@ -19,14 +19,16 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import company_measures as cm   # noqa: E402
 import site_scores as ss        # noqa: E402
 
-GROUPS = [("Computers", "3571"), ("Retail", "5331"), ("Banking", "6021"),
-          ("Pharmaceutical Products", "2834")]
-SAMPLE = {"AAPL": ("Apple Inc.", "Nasdaq", "3571"), "WMT": ("Walmart", "NYSE", "5331"),
-          "JPM": ("JPMorgan Chase", "NYSE", "6021"), "JNJ": ("Johnson & Johnson", "NYSE", "2834"),
-          "TINY": ("Tiny Example Co", "NYSE", "9999"),
+GROUPS = [("Computers", "3571"), ("Electronic Equipment", "3674"),
+          ("Business Services", "7372"), ("Retail", "5331")]
+# Real tickers from the MVP list (config/mvp_list.csv), plus two that are not
+# on it, which must get no page.
+SAMPLE = {"AAPL": ("Apple Inc.", "Nasdaq", "3571"), "NVDA": ("Nvidia", "Nasdaq", "3674"),
+          "MSFT": ("Microsoft", "Nasdaq", "7372"), "CRM": ("Salesforce", "NYSE", "7372"),
+          "WMT": ("Walmart", "NYSE", "5331"), "TINY": ("Tiny Example Co", "NYSE", "9999"),
           # Unscored states the real run hits: too few peers, and no filings at all.
-          "XOM": ("Exxon Mobil", "NYSE", "9999"), "KO": ("Coca-Cola", "NYSE", "2080")}
-NO_FILINGS = {"KO"}
+          "CRWV": ("CoreWeave", "Nasdaq", "9999"), "ALAB": ("Astera Labs", "Nasdaq", "3674")}
+NO_FILINGS = {"ALAB"}
 
 
 def quarter_ends(asof: dt.date, n: int) -> list[dt.date]:

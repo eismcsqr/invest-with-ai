@@ -16,7 +16,7 @@ permissions:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     env:
       PYTHONDONTWRITEBYTECODE: "1"
     steps:
@@ -42,14 +42,39 @@ jobs:
           test -f "$RUNNER_TEMP/dist/_headers"
           test -f "$RUNNER_TEMP/dist/stock/AAPL/index.html"
           grep -q "predict the share price or future returns" "$RUNNER_TEMP/dist/stock/AAPL/index.html"
-          grep -q "Not compared yet" "$RUNNER_TEMP/dist/stock/XOM/index.html"
-          grep -q "No company reading for" "$RUNNER_TEMP/dist/stock/KO/index.html"
+          grep -q "Not compared yet" "$RUNNER_TEMP/dist/stock/CRWV/index.html"
+          grep -q "No company reading for" "$RUNNER_TEMP/dist/stock/ALAB/index.html"
           grep -q "What can move this stock" "$RUNNER_TEMP/dist/stock/AAPL/index.html"
-          grep -q "Understand any S&amp;P 500 stock" "$RUNNER_TEMP/dist/index.html"
-          grep -q "companies, A to Z" "$RUNNER_TEMP/dist/all/index.html"
+          # Companies not on the MVP list get no page.
+          test ! -e "$RUNNER_TEMP/dist/stock/WMT" && test ! -e "$RUNNER_TEMP/dist/stock/TINY"
+          # Redesign checks: MVP list only, sections, index names, first-view length.
+          python tests/site_checks.py "$RUNNER_TEMP/dist" --min-pages 6
           test ! -e "$RUNNER_TEMP/dist/my-list"
           if grep -rq -e "my-list/" -e "data-add=" -e "Add to my list" "$RUNNER_TEMP/dist" --include=*.html; then echo "::error::My list is held back but shows on a page"; exit 1; fi
           python -c "import json,sys; d=json.load(open(sys.argv[1])); assert d['stocks']['AAPL']['n']" "$RUNNER_TEMP/dist/assets/stocks.json"
+
+      - name: Visual check (desktop and phone screenshots)
+        run: |
+          # Opens the sample site in a real browser at desktop and phone widths and
+          # fails on sideways scroll, cut-off text, charts that are cut short or
+          # don't load, broken images and empty sections.
+          pip install --quiet "playwright==$PLAYWRIGHT" "pillow==11.0.0"
+          python -m playwright install --with-deps chromium > /dev/null
+          python -m http.server 8000 --directory "$RUNNER_TEMP/dist" > /dev/null 2>&1 &
+          sleep 2
+          python tests/visual_check.py http://localhost:8000/ --out "$RUNNER_TEMP/shots" \
+            --page "" --page stock/AAPL/ --page stock/CRWV/ --page how-it-works/ --page sources/ --page all/
+        env:
+          PLAYWRIGHT: "1.49.1"
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-check-sample
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Score-test harness on sample data
         run: python tests/score_harness_sample.py "$RUNNER_TEMP/harness"

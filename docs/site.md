@@ -48,6 +48,19 @@ as it is. The build stops before publishing when fewer than 70 stock pages or
 `tests/site_checks.py` then checks the pages (MVP list only, sections,
 indexes, first-view length).
 
+**Visual check.** `tests/visual_check.py` opens pages in a real browser
+(Chromium, through Playwright) at desktop (1440 px) and phone (390 px) widths,
+stock pages in the light and dark palettes, saves a screenshot of each, and
+fails on: sideways scroll, text cut off in a box that hides its overflow, the
+TradingView price chart shorter than 330 px, not loaded, missing its chart
+line or time-range buttons, hard to read (price text under 3:1 contrast with
+what shows behind it) or sitting in a light box on a dark page, mini charts
+under 60 px, broken images, and empty cards or sections. PR checks run it on
+the sample site; every preview build runs it on the published preview and
+puts the screenshots at `https://shots-<branch>.<project>.pages.dev/` (and as
+a run artifact). A failure turns the check red, so a UI change can't be
+merged past it.
+
 `.github/workflows/site-check.yml` checks four times a day that the site
 answers and that its data is under 9 days old; a failure emails the
 repository's watchers. Pages also say "This week's update is late" by

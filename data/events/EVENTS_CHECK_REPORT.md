@@ -1,8 +1,8 @@
 # Event calendar check report
 
-Run date: 2026-12-05
+Run date: 2026-12-13
 
-**271 Fed decision days for the rates test (1994-02-04 to 2026-10-28), 0 target changes without a decision day, 15 of 15 Fed spot checks and 5 of 5 first-print spot checks pass.**
+**272 Fed decision days for the rates test (1994-02-04 to 2026-12-09), 0 target changes without a decision day, 15 of 15 Fed spot checks and 5 of 5 first-print spot checks pass.**
 
 ## Fed decision days
 
@@ -10,7 +10,7 @@ Parsed 318 meetings, calls and notation votes from the Fed's FOMC pages (1994 on
 
 | Type | Count | With a rate change | In the rates test |
 |---|---|---|---|
-| scheduled | 262 | 83 | yes |
+| scheduled | 263 | 84 | yes |
 | unscheduled rate change | 9 | 9 | yes |
 | unscheduled statement | 8 | 0 | no |
 
@@ -40,7 +40,6 @@ Unscheduled statements with no rate change (kept, but left out of the rates test
 **Schedule check:** the FOMC holds eight scheduled meetings a year. Years with a different count of scheduled decision days (1994 to 2026):
 
 - 2020: 7 scheduled decision days (cancelled: March 17-18 (cancelled) Meeting - 2020)
-- 2026: 7 scheduled decision days (not held yet: December 8-9* 2026)
 
 Meetings on the Fed's pages with no statement, left out as not a decision day (statements follow every meeting since May 1999):
 
@@ -74,7 +73,7 @@ Meetings on the Fed's pages with no statement, left out as not a decision day (s
 
 | Release | Release dates on file | First prints from | First prints | Late first prints | Revision-only dates (no new month) | First-print dates missing from FRED's release calendar |
 |---|---|---|---|---|---|---|
-| Consumer price index | 625 (from 1976-06-22) | 1972-08-22 | 652 | 1 | 20 | 0 |
+| Consumer price index | 626 (from 1976-06-22) | 1972-08-22 | 653 | 1 | 20 | 0 |
 | Personal income and outlays (PCE) | 618 (from 1976-06-16) | 1979-12-18 | 316 | 7 | 16 | 0 |
 | Advance retail sales | 633 (from 1976-06-10) | 2001-07-13 | 305 | 2 | 21 | 0 |
 
@@ -129,8 +128,8 @@ Change in the 2-year Treasury yield from the previous trading day's close to the
 
 | Event | Days with a 2-year move | Average size on event days (bp) | Average size on ordinary days (bp) | Days sharing another event |
 |---|---|---|---|---|
-| Fed decision (rates test) | 271 | 5.3 | 3.6 | 36 |
-| Consumer price index | 605 | 5.2 | 4.7 | 78 |
+| Fed decision (rates test) | 272 | 5.3 | 3.6 | 36 |
+| Consumer price index | 606 | 5.2 | 4.7 | 78 |
 | Personal income and outlays (PCE) | 602 | 4.9 | 4.7 | 18 |
 | Advance retail sales | 612 | 5.6 | 4.7 | 73 |
 
@@ -143,6 +142,6 @@ Examples:
 |---|---|---|---|---|---|
 | 2008-12-16 | cpi | CPI 2008-11: -1.68% m/m; Core CPI 2008-11: +0.02% m/m | -10 | 5.15 | easing or cooling inflation |
 | 2008-12-16 | fomc | Target 1.00% to 0.00-0.25% | -10 | 5.15 | easing or cooling inflation |
-| 2022-06-15 | fomc | Target 0.75-1.00% to 1.50-1.75% | -25 | 1.55 | easing or cooling inflation |
-| 2022-06-15 | retail_sales | Retail sales 2022-05: -0.27% m/m | -25 | 1.55 | easing or cooling inflation |
-| 2022-09-13 | cpi | CPI 2022-08: +0.12% m/m; Core CPI 2022-08: +0.57% m/m | 17 | -4.28 | tightening or inflation news |
+| 2022-06-15 | fomc | Target 0.75-1.00% to 1.50-1.75% | -25 | 1.54 | easing or cooling inflation |
+| 2022-06-15 | retail_sales | Retail sales 2022-05: -0.27% m/m | -25 | 1.54 | easing or cooling inflation |
+| 2022-09-13 | cpi | CPI 2022-08: +0.12% m/m; Core CPI 2022-08: +0.57% m/m | 17 | -4.29 | tightening or inflation news |

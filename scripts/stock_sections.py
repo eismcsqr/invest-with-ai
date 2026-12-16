@@ -606,8 +606,9 @@ def segment_tables(instance: bytes, labels: dict[str, str]) -> dict:
         except ValueError:
             continue
     out = {}
+    tried: list = []      # what each axis held when it didn't add up, for review
     for axis in ("srt:ProductOrServiceAxis", "us-gaap:StatementBusinessSegmentsAxis"):
-        got = _axis_table(facts, axis, labels)
+        got = _axis_table(facts, axis, labels, tried)
         if not got:
             continue
         if geographic(got["rows"]):
@@ -619,6 +620,11 @@ def segment_tables(instance: bytes, labels: dict[str, str]) -> dict:
     if got or out.get("regions_from_segments"):
         out["regions"] = got or out["regions_from_segments"]
     out.pop("regions_from_segments", None)
+    if tried and not out.get("lines"):
+        out["tried"] = tried[:6]
+    axes = sorted({dims[0][0] for f in facts.values() for (_, _, dims) in f if len(dims) == 1})
+    if not out.get("lines"):
+        out["axes"] = axes[:12]
     return out
 
 
@@ -652,7 +658,7 @@ def geographic(rows: list[dict]) -> bool:
     return sum(1 for r in rows if GEO.search(r["name"])) * 2 > len(rows)
 
 
-def _axis_table(facts: dict, axis: str, labels: dict) -> dict | None:
+def _axis_table(facts: dict, axis: str, labels: dict, tried: list | None = None) -> dict | None:
     for tag in TAGS["revenue"]:
         f = facts.get(tag)
         if not f:
@@ -672,9 +678,13 @@ def _axis_table(facts: dict, axis: str, labels: dict) -> dict | None:
             total = totals[span]
             if total <= 0 or not vals:
                 continue
-            vals = adds_up(vals, total)
-            if not vals:
+            got = adds_up(vals, total)
+            if not got:
+                if tried is not None:
+                    tried.append(f"{axis.split(':')[-1]} {tag} {span[0]}..{span[1]}: {len(vals)} members "
+                                 f"sum {sum(vals.values()) / total:.2f} of total")
                 continue
+            vals = got
             prior = next(((s, e) for s, e in members
                           if 350 <= days(e, span[1]) <= 380 and abs(days(s, e) - days(*span)) <= 10), None)
             rows = []

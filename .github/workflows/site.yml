@@ -45,6 +45,7 @@ on:
       - tests/site_checks.py
       - tests/visual_check.py
       - tests/sections_check.py
+      - tests/sections_review.py
       - .github/workflows/site.yml
 
 permissions:
@@ -266,6 +267,11 @@ jobs:
         with:
           name: sections-data
           path: shots/data
+
+      - name: One line per company for review
+        if: always()
+        continue-on-error: true
+        run: python tests/sections_review.py shots/data > shots/review.txt
 
       - name: Publish the screenshots
         if: always()

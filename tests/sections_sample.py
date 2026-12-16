@@ -105,6 +105,8 @@ NOISE = [
     "Net sales include fees, which include commissions and shipping fees, Mac sales, advertising, and new subscriptions.",
     "•iPad: We introduced a new range of tablets for students and new customers.",
     "Management uses the adjustment for hedged exposures for the iPhone segment to reflect new programs.",
+    "For reporting purposes the company comprises two segments: iPhone and new Services offerings.",
+    "It also announced new tools for Gemini, Copilot, and Wearables, Home and Accessories partners.",
     "We may face risks from competition that could adversely affect results.",
     "See Note 3 for more.",
     "These results could change.",
@@ -402,7 +404,8 @@ def check(by: dict, asof: dt.date) -> list[str]:
     want(not any(q.startswith(("Today,", "The Company designs")) for q in qs),
          "AAPL list sentences and the business description aren't quoted for a line")
     want(not by["WMT"]["strategy"]["lines"], "WMT has no business lines, so no product cards")
-    want(not any(q.startswith("•") or "hedged" in q or "commissions" in q for q in qs),
+    want(not any(q.startswith("•") or "hedged" in q or "commissions" in q or "reporting purposes" in q
+                   or "Gemini" in q for q in qs),
          "AAPL list items, product definitions and hedging notes aren't quoted")
     mr = [r["name"] for r in (by["MSFT"]["segments"].get("regions") or {}).get("rows", [])]
     want("United States" in mr, f"MSFT regions read when filed under another revenue tag than the total: {mr}")

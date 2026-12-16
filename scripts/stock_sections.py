@@ -156,12 +156,13 @@ GEO = re.compile(r"\b(americas?|europe\w*|emea|asia|pacific|apac|japan|china|uni
 # Sentences about how revenue is booked or reported, not where a line is
 # headed ("revenue is recognized ratably...", "we present revenue on a
 # disaggregated basis..."): never a line's quote.
-ACCOUNTING = re.compile(r"\b(recogni[sz]\w*|performance obligations?|disaggregat\w*|classified as|"
-                        r"consists? (primarily )?of|comprised of|includes? revenue|net revenue includes|"
+ACCOUNTING = re.compile(r"\b(recogni[sz]\w*|performance obligations?|disaggregat\w*|classified (as|within)|"
+                        r"consists? (primarily )?of|comprised (primarily )?of|comprises|divided into|for reporting purposes|"
+                        r"consolidated financial statements|as a percentage of|purchase orders?|arrangements|includes? revenue|net revenue includes|"
                         r"derived (primarily )?from|reportable segments?|we report|allocat\w*|standalone selling|"
                         r"gross (loss|margin) percentage|receivables?|ha(s|ve) been included|units sold|"
                         r"formerly|invoic\w*|deferred revenue|billings|amortization|true sales|"
-                        r"is (now )?reported|are (now )?reported|reportable|hedg\w*|organized into|leases?|"
+                        r"(is|are|will be) (now )?reported|reportable|hedg\w*|organized into|leases?|"
                         r"cost of [\w ]{0,30}revenue|do(es)? not qualify|sold separately|we provide financing)\b", re.I)
 HEDGE = re.compile(r"\b(could|might|may|risks?|uncertain\w*|adversely|forward-looking|cannot|"
                    r"compet\w*|lawsuit|litigation|we believe that our|no assurance|seasonal\w*)\b", re.I)
@@ -998,7 +999,7 @@ def pick_quote(doc: dict, pats: list[re.Pattern], name: str,
             continue
         if s.count(",") >= 3 and direction(s, name) == SAME_COURSE:
             continue
-        if s.count(",") >= 3 and in_list(s, pats):
+        if s.count(",") >= 2 and in_list(s, pats):
             continue
         if DEFINITION.match(s):
             continue

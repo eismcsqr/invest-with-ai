@@ -162,7 +162,8 @@ ACCOUNTING = re.compile(r"\b(recogni[sz]\w*|performance obligations?|disaggregat
                         r"derived (primarily )?from|reportable segments?|we report|allocat\w*|standalone selling|"
                         r"gross (loss|margin) percentage|receivables?|ha(s|ve) been included|units sold|"
                         r"formerly|invoic\w*|deferred revenue|billings|amortization|true sales|"
-                        r"(is|are|will be) (now )?reported|reportable|hedg\w*|organized into|leases?|"
+                        r"(is|are|will be|has been|have been) (now )?reported|counted as|served as|gains and losses|"
+                        r"interest and other income|financing solutions|reportable|hedg\w*|organized into|leases?|"
                         r"cost of [\w ]{0,30}revenue|do(es)? not qualify|sold separately|we provide financing)\b", re.I)
 HEDGE = re.compile(r"\b(could|might|may|risks?|uncertain\w*|adversely|forward-looking|cannot|"
                    r"compet\w*|lawsuit|litigation|we believe that our|no assurance|seasonal\w*)\b", re.I)

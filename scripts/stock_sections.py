@@ -159,12 +159,13 @@ GEO = re.compile(r"\b(americas?|europe\w*|emea|asia|pacific|apac|japan|china|uni
 ACCOUNTING = re.compile(r"\b(recogni[sz]\w*|performance obligations?|disaggregat\w*|classified (as|within)|"
                         r"consists? (primarily )?of|comprised (primarily )?of|comprises|divided into|for reporting purposes|"
                         r"consolidated financial statements|as a percentage of|purchase orders?|arrangements|includes? revenue|net revenue includes|"
-                        r"derived (primarily )?from|reportable segments?|we report|allocat\w*|standalone selling|"
+                        r"(derived|generated) (primarily )?from|reportable segments?|we report|allocat\w*|standalone selling|"
                         r"gross (loss|margin) percentage|receivables?|ha(s|ve) been included|units sold|"
                         r"formerly|invoic\w*|deferred revenue|billings|amortization|true sales|"
                         r"(is|are|will be|has been|have been) (now )?reported|counted as|served as|gains and losses|"
                         r"interest and other income|financing solutions|reportable|hedg\w*|organized into|leases?|"
                         r"cost of [\w ]{0,30}revenue|do(es)? not qualify|sold separately|we provide financing)\b", re.I)
+PUSH_MIN_SHARE = 10   # percent of revenue a line needs to be called the main push
 HEDGE = re.compile(r"\b(could|might|may|risks?|uncertain\w*|adversely|forward-looking|cannot|"
                    r"compet\w*|lawsuit|litigation|we believe that our|no assurance|seasonal\w*)\b", re.I)
 
@@ -1074,8 +1075,10 @@ def strategy(cik: str, fl: list[dict], lines: list[dict], today: dt.date) -> dic
                              "before_filed": last_year["filed"] if before and last_year else "",
                              "before_url": last_year["url"] if before and last_year else "",
                              "fresh": days(d(doc["filed"]), today) <= FRESH_DAYS})
-    push = next((x for x in out["lines"] if x["fresh"] and x["tag"] != SAME_COURSE), None) or \
-        next((x for x in out["lines"] if x["fresh"]), None)
+    # A line that brings in a sliver of sales (Alphabet's Other Bets) is never
+    # the company's main push, whatever its quote says.
+    big = [x for x in out["lines"] if x["fresh"] and (x.get("share") or 0) >= PUSH_MIN_SHARE]
+    push = next((x for x in big if x["tag"] != SAME_COURSE), None) or (big[0] if big else None)
     out["push"] = {"name": push["name"], "tag": push["tag"]} if push else None
     out["_texts"] = {x["url"]: x["text"] for x in docs}
     return out

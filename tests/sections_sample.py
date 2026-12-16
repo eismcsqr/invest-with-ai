@@ -74,8 +74,10 @@ TEXT = {
     "iPad": "The company launched new iPad models designed for students and education institutions.",
     "Wearables, Home and Accessories": "Wearables, Home and Accessories added new features for health tracking "
                                        "used by consumers around the world.",
-    "Data Center": "We are building out more Data Center capacity with our partners to serve hyperscalers "
-                   "and cloud service providers.",
+    # Data Center stays the course while the small Gaming line launches
+    # something: Gaming must still not be called the main push.
+    "Data Center": "Data Center kept serving hyperscalers and cloud service providers through the same "
+                   "partners.",
     "Gaming": "Gaming launched a next-generation graphics card family aimed at gamers and creators.",
     "Professional Visualization": "Professional Visualization kept serving enterprises with workstation "
                                   "products through the same channel partners.",
@@ -384,6 +386,10 @@ def check(by: dict, asof: dt.date) -> list[str]:
         want(not any(ch.isdigit() for ch in x["quote"].replace(x["name"], "")) and "$" not in x["quote"],
              f"AAPL {x['name']} quote has no numbers")
     want(st["push"] and st["push"]["tag"] != "Same course", "AAPL main push has a direction")
+    for t, c in by.items():
+        p = ((c.get("strategy") or {}).get("push") or {}).get("name")
+        sh = next((x.get("share") or 0 for x in (c.get("strategy") or {}).get("lines", []) if x["name"] == p), None)
+        want(p is None or sh >= 10, f"{t} main push is a line with at least 10% of sales")
     want(not any("recognized" in x["quote"] for x in st["lines"]), "AAPL accounting sentences aren't quoted")
     nv = by["NVDA"]["segments"].get("lines") or {}
     want([r["name"] for r in nv.get("rows", [])][:1] == ["Data Center"],

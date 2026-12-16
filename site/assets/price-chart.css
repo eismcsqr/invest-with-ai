@@ -51,6 +51,12 @@ body { margin:0; background:var(--bg); color:var(--ink); font:400 16px/24px var(
 .price-chart .tradingview-widget-container__widget:empty { display:none; }
 .price-chart div:has(> iframe) { height:auto !important; max-height:none !important; }
 .price-chart iframe { display:block; border:0; border-radius:12px; width:100% !important; height:var(--chart-h) !important; min-height:var(--chart-h) !important; max-height:none !important; }
+/* TradingView's page inside the frame is drawn in the light color scheme. When
+   our page is dark, the browser paints an opaque white box behind a frame whose
+   scheme differs, which left TradingView's light dark-theme text on white.
+   Telling the browser the frame is light keeps it see-through, so the card's
+   own dark surface shows behind the chart. */
+.price-chart iframe, .mini-chart iframe { color-scheme:light; }
 /* TradingView's attribution line, kept, in the page's quiet small type. */
 .price-chart .tradingview-widget-copyright { font:400 12px/16px var(--f-body); color:var(--ink-3); }
 .price-chart .tradingview-widget-copyright a { color:var(--ink-2); text-decoration:underline; text-underline-offset:3px; }

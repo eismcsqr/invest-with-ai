@@ -92,6 +92,9 @@ jobs:
       - name: 12-month score test on sample data
         run: python tests/score_12m_sample.py "$RUNNER_TEMP/score12m"
 
+      - name: Round-two score test on sample data
+        run: python tests/score_inputs_sample.py "$RUNNER_TEMP/scoreinputs"
+
       - name: No raw or per-company files tracked
         run: |
           bad=$(git ls-files | grep -E '^(raw|dist)/|company_scores_|stock_view_[0-9]|coming_up_[0-9]|\.env$|\.pem$' || true)

@@ -80,10 +80,9 @@ def card_html(view: dict) -> str:
     name = html.escape(view.get("name") or symbol.split(":")[1])
     sym = html.escape(symbol)
     return (
-        '<section class="card price-card" aria-labelledby="price-h-' + sym.replace(":", "-") + '">'
+        '<section class="panel price-card" aria-labelledby="price-h-' + sym.replace(":", "-") + '">'
         '<div class="card-h"><h3 id="price-h-' + sym.replace(":", "-") + '">Price</h3>'
-        '<span class="src"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" '
-        'stroke-width="1.3" aria-hidden="true"><path d="M1 9l3-3 2 2 5-5"/></svg>Market data</span></div>'
+        '<span class="src">Market data · TradingView</span></div>'
         '<div class="tradingview-widget-container price-chart" data-symbol="' + sym + '" data-name="' + name + '">'
         '<div class="tradingview-widget-container__widget"></div>'
         '<div class="tradingview-widget-copyright"><a href="' + symbol_url(symbol) + '" '

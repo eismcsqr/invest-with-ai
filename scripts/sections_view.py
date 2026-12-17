@@ -91,8 +91,11 @@ def details(see: str, body: str) -> str:
             f'<div class="full-body">{body}</div></details>')
 
 
-def head(kind: str, title: str, tip: str) -> str:
-    return (f'<div class="part-h"><h3 id="h-{kind}">{E(title)}</h3>{src(tip)}</div>')
+def head(kind: str, title: str, tip: str, label: str = "") -> str:
+    """A section's title row (professional template, Dec 17): the heading with
+    a rule under it and the source on the right."""
+    return (f'<div class="ph"><h2 id="h-{kind}">{E(title)}</h2>'
+            f'<span class="src" title="{E(tip)}">{E(label or S["Filed source"])}</span></div>')
 
 
 def link(text: str, url: str) -> str:
@@ -112,84 +115,63 @@ def outlook_reading(o: dict) -> tuple[int | None, str]:
     return o["reading"], o.get("confidence", "")
 
 
-def outlook_part(sec: dict | None, name: str) -> str:
+def facts_block(sec: dict | None) -> str:
+    """Sales in the latest quarter, and booked sales ahead or stock on hand, as
+    plain facts with no rating (Business and financials, design approved
+    Dec 17: the old Business outlook reading was merged away)."""
     o = (sec or {}).get("outlook") or {}
-    seg = (sec or {}).get("segments") or {}
-    st = (sec or {}).get("strategy") or {}
-    lines = []
+    items = []
     m = o.get("momentum")
     if m:
-        p, t = pill(S[f"Momentum: {m['band']}"], m["band"])
-        lines.append(f'<li class="drv {t}"><div class="top"><span class="name">{E(S["Momentum name"])}</span>{p}</div>'
-                     + nums([(pct(m["latest"]), S["Momentum nums"]), (pts(m["diff"]), S["Momentum pace"])]) + "</li>")
+        items.append((S["Fact sales"], f'<strong>{pct(m["latest"])}</strong> {E(S["Fact sales value"])} '
+                      f'<span class="muted">· {E(S["Fact sales pace"].format(pts=pts(m["diff"])))}</span>'))
     else:
-        lines.append(f'<li class="drv none"><div class="top"><span class="name">{E(S["Momentum name"])}</span></div>'
-                     f'<p>{E(S["No momentum"])}</p></li>')
+        items.append((S["Fact sales"], E(S["No momentum"])))
     b, inv = o.get("booked"), o.get("inventory")
-    second_line = ""
     if b and b.get("review"):
-        lines.append(f'<li class="drv neu"><div class="top"><span class="name">{E(S["Booked name"])}</span>'
-                     f'<span class="pill none">{E(S["Booked held"])}</span></div><p>{E(S["Booked held text"])}</p></li>')
+        items.append((S["Fact booked"], f'<strong>{E(S["Booked held"])}</strong> '
+                      f'<span class="muted">· {E(S["Booked held text"])}</span>'))
     elif b:
-        p, t = pill(S[f"Booked: {b['band']}"], b["band"])
-        lines.append(f'<li class="drv {t}"><div class="top"><span class="name">{E(S["Booked name"])}</span>{p}</div>'
-                     + nums([(pct(b["growth"]), S["Booked nums"]), (pts(b["diff"]), S["Booked vs"])]) + "</li>")
-        second_line = S[f"Line booked: {b['band']}"]
+        items.append((S["Fact booked"], f'<strong>{pct(b["growth"])}</strong> {E(S["Fact booked value"])} '
+                      f'<span class="muted">· {E(S["Fact booked vs"].format(pts=pts(b["diff"])))}</span>'))
     elif inv:
-        p, t = pill(S[f"Stock: {inv['band']}"], inv["band"])
-        lines.append(f'<li class="drv {t}"><div class="top"><span class="name">{E(S["Stock name"])}</span>{p}</div>'
-                     + nums([(f"{inv['days']} days", f"{S['Stock nums']} {inv['days_before']} {S['Stock nums tail']}")])
-                     + "</li>")
-        second_line = S[f"Line stock: {inv['band']}"]
+        items.append((S["Fact stock"], f'<strong>{inv["days"]} days</strong> '
+                      f'{E(S["Fact stock value"].format(before=inv["days_before"]))}'))
+    return ('<dl class="facts">' + "".join(f"<div><dt>{E(k)}</dt><dd>{v}</dd></div>" for k, v in items)
+            + "</dl>")
 
-    body = []
-    if o.get("reading") is not None:
-        r = o["reading"]
-        p, _ = pill(S[f"Reading: {r}"], r)
-        first = S[f"Line momentum: {m['band']}"] if m["band"] or m["latest"] >= 0 else S["Line momentum: 0 down"]
-        text = S["Line join"].format(a=first, b=second_line) if second_line else first + "."
-        if second_line:
-            c_text, bars = (S["Conf agree"], 2) if o.get("agree") else (S["Conf differ"], 1)
-        else:
-            c_text, bars = S["Conf one"], 1
-        body.append(f'<div class="reading">{p}<p class="line">{E(text)}</p>'
-                    f'<span class="conf"><span class="bars c{bars}" aria-hidden="true"><i></i><i></i><i></i></span>'
-                    f'{E(c_text)}</span></div>')
-    rules = [S["Rule momentum"], S["Rule booked"] if b else S["Rule stock"]]
-    body.append('<ul class="rows">' + "".join(f"<li><p>{E(x)}</p></li>" for x in rules) + "</ul>")
 
+def lines_block(sec: dict | None, name: str) -> str:
+    """Where the money comes from: business lines (share of sales, growth) and
+    regions, from the company's segment tables. Quotes stay under Product
+    strategy."""
+    seg = (sec or {}).get("segments") or {}
     rows = ((seg.get("lines") or {}).get("rows")) or []
+    out = []
     if rows:
         span_days = _span_days(seg["lines"])
         growth_h = S["Lines growth year"] if span_days >= 300 else S["Lines growth quarter"]
-        quotes = {x["name"]: x for x in st.get("lines", []) if x.get("fresh")}
-        shown = rows[:5]
+        trs = [f'<tr><td class="n">{E(r["name"])}</td><td class="r">{pct(r["share"], False)}</td>'
+               f'<td class="r">{pct(r["growth"])}</td></tr>' for r in rows[:5]]
         rest = rows[5:]
-        out = [f'<li class="hd"><span>{E(S["Lines business"])}</span><span>{E(S["Lines share"])}</span>'
-               f'<span>{E(growth_h)}</span><span>{E(S["Lines words"].format(name=name))}</span></li>']
-        for r in shown:
-            q = quotes.get(r["name"])
-            words = (f'&ldquo;{E(q["quote"])}&rdquo; ' + link("· " + _from(q), q["url"])) if q else "–"
-            out.append(f'<li><span class="n">{E(r["name"])}</span><span class="d" data-h="{E(S["Lines share"])}">'
-                       f'{pct(r["share"], False)}</span><span class="d" data-h="{E(growth_h)}">{pct(r["growth"])}</span>'
-                       f'<span class="o">{words}</span></li>')
         if rest:
-            share = sum(r["share"] for r in rest)
-            out.append(f'<li><span class="n">{E(S["Lines other"])}</span><span class="d" data-h="{E(S["Lines share"])}">'
-                       f'{pct(share, False)}</span><span class="d" data-h="{E(growth_h)}">–</span><span class="o">–</span></li>')
-        body.append(f'<div class="lines"><h4>{E(S["Lines heading"])}</h4><ul>{"".join(out)}</ul></div>')
+            trs.append(f'<tr><td class="n">{E(S["Lines other"])}</td>'
+                       f'<td class="r">{pct(sum(r["share"] for r in rest), False)}</td><td class="r">–</td></tr>')
+        out.append(f'<p class="kicker">{E(S["Lines kicker"])}</p><div class="tblwrap"><table class="dt"><thead><tr>'
+                   f'<th scope="col">{E(S["Lines business"])}</th><th scope="col" class="r">{E(S["Lines share"])}</th>'
+                   f'<th scope="col" class="r">{E(growth_h)}</th></tr></thead><tbody>{"".join(trs)}</tbody></table></div>')
     else:
-        body.append(f'<p class="small">{E(S["No lines"])}</p>')
+        out.append(f'<p class="kicker">{E(S["Lines kicker"])}</p><p class="small">{E(S["No lines"])}</p>')
     regions = ((seg.get("regions") or {}).get("rows")) or []
     if regions:
         chips = "".join(f"<span>{E(r['name'])} {pct(r['share'], False)}</span>" for r in regions[:6])
-        body.append(f'<div class="where"><b>{E(S["Where"])}</b>{chips}</div>')
-    note = S["Outlook note"].format(name=name)
-    if seg.get("filed"):
-        note += " " + S["Outlook note segments"].format(form=seg.get("form", ""), date=nice(seg["filed"]))
-    body.append(f'<p class="tiny">{E(note)}</p>')
-    return (f'<section class="part" aria-labelledby="h-outlook">{head("outlook", S["Outlook heading"], S["Outlook tip"])}'
-            f'<ul class="drvs">{"".join(lines)}</ul>{details(S["Read more outlook"], "".join(body))}</section>')
+        out.append(f'<p class="where"><b>{E(S["Where"])}</b>{chips}</p>')
+    if rows or regions:
+        note = S["Lines note"].format(name=name)
+        if seg.get("filed"):
+            note += " " + S["Outlook note segments"].format(form=seg.get("form", ""), date=nice(seg["filed"]))
+        out.append(f'<p class="tiny">{E(note + " " + S["Lines note product"])}</p>')
+    return "".join(out)
 
 
 def _span_days(t: dict) -> int:
@@ -217,11 +199,12 @@ def product_part(sec: dict | None, name: str) -> str:
                                                               direction=E(S["Push: " + push["tag"]])) + "</p>")
     else:
         top.append(f'<p class="push">{E(S["No push"].format(name=name))}</p>')
-    cards = []
-    for x in fresh[:4]:
-        cards.append(_card(x))
-    if cards:
-        top.append(f'<ul class="pl">{"".join(cards)}</ul>')
+    rows = [_row(x) for x in fresh[:4]]
+    if rows:
+        top.append(f'<div class="tblwrap"><table class="prod"><thead><tr>'
+                   f'<th scope="col">{E(S["Product column line"])}</th><th scope="col">{E(S["Product column direction"])}</th>'
+                   f'<th scope="col">{E(S["Product column words"].format(name=name))}</th></tr></thead>'
+                   f'<tbody>{"".join(rows)}</tbody></table></div>')
 
     body = []
     co = st.get("company")
@@ -229,30 +212,30 @@ def product_part(sec: dict | None, name: str) -> str:
         body.append(f'<p class="kicker">{E(S["Company words"].format(name=name))}</p>'
                     f'<p>&ldquo;{E(co["quote"])}&rdquo; <span class="muted">'
                     f'{link("· " + S["Company words source"], co["url"])}</span></p>')
-    rows = []
+    more = []
     for x in fresh[4:]:
         who = (S["Serves"].format(who=joined(x["serves"])) + ". ") if x.get("serves") else ""
-        rows.append(f'<li><div class="top"><span class="name">{E(x["name"])}</span><span class="tag">{E(x["tag"])}</span></div>'
+        more.append(f'<li><div class="top"><span class="name">{E(x["name"])}</span><span class="tag">{E(x["tag"])}</span></div>'
                     f'<p>{E(who)}&ldquo;{E(x["quote"])}&rdquo; <span class="muted">{link("· " + _from(x), x["url"])}</span></p></li>')
     for x in fresh:
         if x.get("before"):
-            rows.append(f'<li><div class="top"><span class="name">{E(S["What changed"].format(line=x["name"]))}</span></div>'
+            more.append(f'<li><div class="top"><span class="name">{E(S["What changed"].format(line=x["name"]))}</span></div>'
                         f'<p>{E(S["A year ago"])} &ldquo;{E(x["before"])}&rdquo; '
                         f'<span class="muted">{link("· " + S["From 10-K"].format(date=nice(x.get("before_filed", ""))), x.get("before_url", ""))}</span> '
                         f'{E(S["Now"])} &ldquo;{E(x["quote"])}&rdquo;</p></li>')
-    if rows:
-        body.append(f'<ul class="rows">{"".join(rows)}</ul>')
+    if more:
+        body.append(f'<ul class="rows">{"".join(more)}</ul>')
     body.append(f'<p class="tiny">{E(S["Product rule"])}</p>')
-    return (f'<section class="part" aria-labelledby="h-product">{head("product", S["Product heading"], S["Product tip"])}'
+    return (f'<section class="sec part" id="product" aria-labelledby="h-product">{head("product", S["Product heading"], S["Product tip"])}'
             f'{"".join(top)}{details(S["Read more product"], "".join(body))}</section>')
 
 
-def _card(x: dict) -> str:
-    who = f'<span class="who">{E(S["Serves"].format(who=joined(x["serves"])))}</span>' if x.get("serves") else ""
+def _row(x: dict) -> str:
+    who = f'<span class="fr">{E(S["Serves"].format(who=joined(x["serves"])))}</span>' if x.get("serves") else ""
     change = S.get("Change: " + x.get("change", ""), "") if x.get("change") else ""
     fr = link(_from(x), x["url"]) + (f" · {E(change)}" if change else "")
-    return (f'<li><div class="pt"><span class="pn">{E(x["name"])}</span><span class="tag">{E(x["tag"])}</span></div>'
-            f'{who}<p class="q">&ldquo;{E(x["quote"])}&rdquo;</p><span class="fr">{fr}</span></li>')
+    return (f'<tr><td class="pn">{E(x["name"])}{who}</td><td><span class="tag">{E(x["tag"])}</span></td>'
+            f'<td class="q">&ldquo;{E(x["quote"])}&rdquo;<span class="fr">{fr}</span></td></tr>')
 
 
 # ------------------------------------------------------------ financials --
@@ -446,12 +429,11 @@ def numbers_table(f: dict) -> str:
         (S["Row net"], money(net.get(a["end"])), money(net.get(b["end"])), net_word),
         (S["Shares"], count(sh_a), count(sh_b), sh_word),
     ]
-    out = [f'<li class="hd"><span>{E(S["Measure"])}</span><span>{E(la)}</span><span>{E(lb)}</span>'
-           f'<span>{E(S["Five years"])}</span></li>']
-    for n, x, y, z in rows:
-        out.append(f'<li><span class="n">{E(n)}</span><span class="d" data-h="{E(la)}">{E(x)}</span>'
-                   f'<span class="d" data-h="{E(lb)}">{E(y)}</span><span class="o">{E(z)}</span></li>')
-    return f'<div class="lines"><ul>{"".join(out)}</ul></div>'
+    trs = "".join(f'<tr><td class="n">{E(n)}</td><td class="r">{E(x)}</td><td class="r">{E(y)}</td>'
+                  f'<td class="q">{E(z)}</td></tr>' for n, x, y, z in rows)
+    return (f'<div class="tblwrap"><table class="dt"><thead><tr><th scope="col">{E(S["Measure"])}</th>'
+            f'<th scope="col" class="r">{E(la)}</th><th scope="col" class="r">{E(lb)}</th>'
+            f'<th scope="col">{E(S["Five years"])}</th></tr></thead><tbody>{trs}</tbody></table></div>')
 
 
 def trend_boxes(f: dict) -> str:
@@ -480,10 +462,14 @@ def trend_boxes(f: dict) -> str:
     return f'<div class="trend">{"".join(boxes)}</div>' if boxes else ""
 
 
-def financials_part(sec: dict | None, peers_line: str, compared: str, updated_tip: str) -> str:
+def financials_part(sec: dict | None, peers_line: str, compared: str, updated_tip: str,
+                    name: str = "", src_label: str = "") -> str:
+    """Business and financials (design approved Dec 17): results vs similar
+    companies, the latest sales facts, the period switch with three charts,
+    net cash and shares, and where the money comes from."""
     f = (sec or {}).get("financials") or {}
     sets = period_sets(f) if f else {}
-    top = [f'<ul class="drvs">{peers_line}</ul>']
+    top = [f'<ul class="drvs">{peers_line}</ul>', facts_block(sec)]
     body = []
     if sets:
         btns = "".join(
@@ -496,14 +482,6 @@ def financials_part(sec: dict | None, peers_line: str, compared: str, updated_ti
             if p in sets:
                 top.append(f'<div class="charts" data-period="{p}"{"" if p == shown else " hidden"}>{sets[p]}</div>')
         top.append(trend_boxes(f))
-        q = f.get("quarters", [])
-        if q:
-            yoy = [pct(x["revenue_yoy"]) if x.get("revenue_yoy") is not None else "" for x in q]
-            body.append(f'<p class="kicker">{E(S["Quarterly view"])}</p>'
-                        f'<div class="chart"><h4>{E(S["Quarterly chart"])}</h4>'
-                        f'<span class="ch-s">{E(S["Quarterly chart note"])}</span>'
-                        + bars([x["revenue"] for x in q], [qlabel(x["end"]) for x in q], S["Revenue"], tops=yoy)
-                        + "</div>")
         nt = numbers_table(f)
         if nt:
             body.append(f'<p class="kicker">{E(S["See numbers"])}</p>{nt}')
@@ -512,6 +490,8 @@ def financials_part(sec: dict | None, peers_line: str, compared: str, updated_ti
             body.append(tables + f'<p class="tiny">{E(S["Table note"])}</p>')
     else:
         top.append(f'<p class="small">{E(S["No financials"])}</p>')
+    top.append(lines_block(sec, name))
     body.append(f'<p class="kicker">{E(S["Compared"])}</p>{compared}')
-    return (f'<section class="part" aria-labelledby="h-company">{head("company", S["Financials heading"], updated_tip)}'
+    return (f'<section class="sec part" id="financials" aria-labelledby="h-company">'
+            f'{head("company", S["Financials heading"], updated_tip, src_label)}'
             f'{"".join(top)}{details(S["Read more financials"], "".join(body))}</section>')

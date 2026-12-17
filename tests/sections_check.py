@@ -47,7 +47,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import stock_sections as ss   # noqa: E402
 
-HEADINGS = ["Business outlook", "Product strategy", "Financials"]
+HEADINGS = ["Business and financials", "Product strategy"]
 PERIODS = ("q8", "y5", "max")
 
 

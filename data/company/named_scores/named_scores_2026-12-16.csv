@@ -1,0 +1,12 @@
+ticker,name,on_mvp_list,group,in_tech_groups,latest_filing,stock_score,growth,profitability,capital,growth_confidence,profitability_confidence,capital_confidence,confidence,missing,drivers,site_basic_score
+NVDA,NVIDIA CORP,yes,Electronic Equipment,yes,2026-12-09,99,85,83,79,Medium,Medium,Medium,Medium,,Gross margin high vs peers (92); Return on equity high vs peers (92); Revenue growth high vs peers (91),+2.57
+AAPL,Apple Inc.,yes,Computers,yes,2026-11-03,88,52,74,68,Medium,Medium,Medium,Medium,,Operating margin swings (3 years) high vs peers (89); Return on invested capital high vs peers (83); Operating margin high vs peers (72),+0.86
+GOOGL,Alphabet Inc.,yes,Business Services,yes,2026-10-29,86,84,74,33,Medium,Medium,Medium,Medium,,Deferred revenue growth high vs peers (89); Operating margin swings (3 years) high vs peers (87); Return on equity high vs peers (85),+1.29
+META,"Meta Platforms, Inc.",yes,Business Services,yes,2026-10-22,69,81,59,33,Medium,Medium,Medium,Medium,,R&D ÷ revenue high vs peers (90); Revenue growth high vs peers (86); Deferred revenue growth high vs peers (81),+0.86
+ORCL,ORACLE CORP,yes,Business Services,yes,2026-09-11,83,86,74,26,Medium,Medium,Medium,Medium,,Deferred revenue growth high vs peers (93); Change in revenue growth high vs peers (89); Operating margin swings (3 years) high vs peers (88),+1.29
+AVGO,Broadcom Inc.,yes,Electronic Equipment,yes,2026-09-10,90,60,78,60,Medium,Medium,Medium,Medium,,Operating margin high vs peers (92); Return on equity high vs peers (89); Return on invested capital high vs peers (85),+0.86
+MXL,"MAXLINEAR, INC",no,Electronic Equipment,yes,2026-10-22,67,87,47,38,Medium,Medium,Medium,Medium,,Change in revenue growth high vs peers (88); Deferred revenue growth high vs peers (88); Operating margin swings (3 years) low vs peers (16),+0.86
+SITM,SITIME Corp,no,Electronic Equipment,yes,2026-11-05,72,94,47,34,Medium,Medium,Medium,Medium,,Revenue growth high vs peers (95); Change in revenue growth high vs peers (93); Operating margin swings (3 years) low vs peers (10),+0.86
+SNDK,Sandisk Corp,yes,Computers,yes,2026-10-30,99,,79,85,,Medium,Medium,Low,Growth (1 of 3 measures),Return on invested capital high vs peers (99); Operating margin high vs peers (98); Revenue growth high vs peers (97),+2.25
+MU,MICRON TECHNOLOGY INC,yes,Electronic Equipment,yes,2026-10-09,100,98,81,79,Medium,Medium,Medium,Medium,,Operating margin high vs peers (99); Gross margin high vs peers (99); Return on equity high vs peers (99),+2.57
+ANT,"Anthropic, PBC",no,,,,,,,,,,,Low,no EDGAR financial data yet,,

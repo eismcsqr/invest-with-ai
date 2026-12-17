@@ -1,0 +1,94 @@
+name: 12-month score test, round two
+
+# Valuation and Business outlook as new sub-scores of the 0 to 100 stock score
+# (scripts/score_inputs.py). Commits only aggregate test results to
+# data/company/harness_12m/. The named-company rows use licensed prices, so
+# they stay off the repository and out of the log: the file is encrypted to
+# config/results_key.pub (the matching private key is held by the analyst,
+# not in the repository) and kept as a one-day workflow artifact.
+#
+# Needs the SHARADAR_API_KEY repository secret; SEC_USER_AGENT is optional.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "claude/**"
+    paths:
+      - scripts/score_inputs.py
+      - .github/workflows/score-inputs.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: score-inputs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download Sharadar tables
+        env:
+          SHARADAR_API_KEY: ${{ secrets.SHARADAR_API_KEY }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python scripts/fetch_company_data.py
+
+      - name: Round-two score test
+        env:
+          SHARADAR_API_KEY: ${{ secrets.SHARADAR_API_KEY }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python scripts/score_inputs.py
+
+      - name: Encrypt named-company rows
+        if: ${{ !cancelled() }}
+        run: |
+          set -eu
+          mkdir -p sealed
+          for f in raw/private/named_inputs_*.csv; do
+            [ -f "$f" ] || continue
+            k=$(openssl rand -hex 32)
+            printf '%s' "$k" | openssl pkeyutl -encrypt -pubin -inkey config/results_key.pub \
+              -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 \
+              -out "sealed/$(basename "$f").key"
+            openssl enc -aes-256-cbc -pbkdf2 -salt -in "$f" \
+              -out "sealed/$(basename "$f").enc" -pass "pass:$k"
+            rm -f "$f"
+          done
+          ls sealed | wc -l
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: named-sealed
+          path: sealed/
+          retention-days: 1
+          if-no-files-found: ignore
+
+      - name: Commit results
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -d data/company/harness_12m ] && git add data/company/harness_12m
+          if git diff --cached --quiet; then
+            echo "No changes."
+            exit 0
+          fi
+          git commit -m "Update round-two score test results ($(date -u +%Y-%m-%d))"
+          git checkout -- . && git clean -fdq -e raw/ -e sealed/
+          for attempt in 1 2 3; do
+            if git push; then exit 0; fi
+            git pull --rebase
+          done
+          echo "::error::Could not push the results commit."
+          exit 1

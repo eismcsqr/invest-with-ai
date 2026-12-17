@@ -14,8 +14,9 @@ everything here comes from SEC's free data:
 Scores use the Basic method (growth, profitability and capital use; peers
 sized by revenue; no price measures), the same as scripts/basic_score_check.py
 on the claude/basic-score-check branch. Peer ranks use every listed US filer;
-the output keeps only S&P 500 members (config/sp500.csv), which are the pages
-on the site.
+the output keeps only the MVP list (config/mvp_list.csv: tech companies in the
+S&P 500 and Nasdaq-100), which are the pages on the site. A company on the
+list with no SEC number there is matched by ticker in SEC's ticker file.
 
 Writes raw/company_results/company_scores_<date>.csv, which stays on the
 runner: the repository is public and per-company results are not committed.
@@ -47,7 +48,7 @@ import edgar_fundamentals as ef    # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 RAW_EDGAR = ROOT / "raw" / "edgar"
 RESULTS = ROOT / "raw" / "company_results"
-SP500 = ROOT / "config" / "sp500.csv"
+MVP_LIST = ROOT / "config" / "mvp_list.csv"
 SIC48 = ROOT / "config" / "sic48_groups.csv"
 
 TICKERS_EXCHANGE = "https://www.sec.gov/files/company_tickers_exchange.json"
@@ -231,9 +232,22 @@ def info_for(name: str, exchange: str, sic: str, ranges) -> dict:
             "category": "common stock", "name": name, "exchange": exchange}
 
 
-def load_sp500(path: Path = SP500) -> list[dict]:
+def load_mvp_list(path: Path = MVP_LIST) -> list[dict]:
     with path.open(newline="") as f:
         return list(csv.DictReader(f))
+
+
+def fill_ciks(rows: list[dict], listed: dict[str, list[tuple[str, str, str]]]) -> list[str]:
+    """Give list rows with a blank SEC number the one SEC's ticker file has for
+    their ticker. Returns the tickers it could not match."""
+    by_ticker = {t: cik for cik, entries in listed.items() for t, _, _ in entries}
+    unmatched = []
+    for r in rows:
+        if not r.get("cik"):
+            r["cik"] = by_ticker.get(r["ticker"].upper(), "")
+            if not r["cik"]:
+                unmatched.append(r["ticker"])
+    return unmatched
 
 
 # ---------------------------------------------------------------- scoring --
@@ -291,7 +305,11 @@ def main() -> int:
     t0 = time.time()
 
     listed = listed_companies()
-    sp = load_sp500()
+    sp = load_mvp_list()
+    unmatched = fill_ciks(sp, listed)
+    if unmatched:
+        print(f"not in SEC's ticker file: {', '.join(unmatched)}")
+    sp = [r for r in sp if r["cik"]]
     for r in sp:                    # members SEC lists under another exchange label
         listed.setdefault(r["cik"], [(r["ticker"], r["name"], "")])
     ciks = sorted(listed)
@@ -323,7 +341,7 @@ def main() -> int:
     path = a.out / f"company_scores_{today.isoformat()}.csv"
     cm.write_csv(path, header, rows)
     scored = sum(1 for r in rows if r[header.index("score")])
-    print(f"{len(rows)} S&P 500 rows ({scored} scored) -> {path}")
+    print(f"{len(rows)} MVP list rows ({scored} scored) -> {path}")
     if missing:
         print(f"no EDGAR fundamentals for {len(missing)}: {', '.join(missing)}")
     return 0

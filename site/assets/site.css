@@ -2,37 +2,37 @@
    (Visual Design, style guide). price-chart.css loads after this and uses
    the same tokens. */
 :root {
-  --bg:#F3F6F7; --surface:#FFFFFF; --sunk:#E9EEF0;
-  --ink:#13232B; --ink-2:#46575F; --ink-3:#5E6E76;
-  --line:#D5DDE1; --line-strong:#7C8D95;
+  --bg:#FBF8F3; --surface:#FFFFFF; --sunk:#F4EFE7;
+  --ink:#22292D; --ink-2:#4D575C; --ink-3:#656E72;
+  --line:#E8E1D6; --line-strong:#948A7D;
   --accent:#C99A2E; --accent-edge:#6E5210;
   --pos:#2E55C4; --pos-bg:#E6ECFB;
-  --neu:#5E6E76; --neu-bg:#EBEFF1;
+  --neu:#5F686C; --neu-bg:#F0ECE6;
   --neg:#AD4E16; --neg-bg:#FBEDE3;
-  --sh-1:0 1px 2px rgba(19,35,43,.06), 0 1px 1px rgba(19,35,43,.04);
+  --sh-1:0 1px 2px rgba(70,50,25,.04), 0 6px 18px rgba(70,50,25,.05);
   --f-display:"Instrument Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-body:"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --f-data:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg:#0C1417; --surface:#131D21; --sunk:#1A262B;
-  --ink:#E4EBED; --ink-2:#A7B5BB; --ink-3:#8C9BA2;
-  --line:#2A3A41; --line-strong:#5E727A;
+  --bg:#151311; --surface:#1E1B18; --sunk:#27231F;
+  --ink:#EDE8E1; --ink-2:#BDB5AA; --ink-3:#9C948A;
+  --line:#36312B; --line-strong:#776E63;
   --accent:#DDB352; --accent-edge:#DDB352;
   --pos:#8AA6F0; --pos-bg:#1B2747;
-  --neu:#A7B5BB; --neu-bg:#222F35;
+  --neu:#BDB5AA; --neu-bg:#2C2823;
   --neg:#EE9A66; --neg-bg:#3A2418;
   --sh-1:0 1px 2px rgba(0,0,0,.4);
   color-scheme: dark;
 } }
 :root[data-theme="dark"] {
-  --bg:#0C1417; --surface:#131D21; --sunk:#1A262B;
-  --ink:#E4EBED; --ink-2:#A7B5BB; --ink-3:#8C9BA2;
-  --line:#2A3A41; --line-strong:#5E727A;
+  --bg:#151311; --surface:#1E1B18; --sunk:#27231F;
+  --ink:#EDE8E1; --ink-2:#BDB5AA; --ink-3:#9C948A;
+  --line:#36312B; --line-strong:#776E63;
   --accent:#DDB352; --accent-edge:#DDB352;
   --pos:#8AA6F0; --pos-bg:#1B2747;
-  --neu:#A7B5BB; --neu-bg:#222F35;
+  --neu:#BDB5AA; --neu-bg:#2C2823;
   --neg:#EE9A66; --neg-bg:#3A2418;
   --sh-1:0 1px 2px rgba(0,0,0,.4);
   color-scheme: dark;
@@ -195,7 +195,6 @@ details .more ul { margin:0; padding-left:18px; }
 .stock-top.no-price { grid-template-columns:1fr; }
 .stock-top .who { gap:8px; }
 .stock-top .lead { font:500 19px/27px var(--f-display); margin-top:4px; }
-.stock-top .price-card .price-chart .tradingview-widget-container__widget { height:300px; }
 .stock-body { display:grid; grid-template-columns:minmax(0, 1.7fr) minmax(0, 1fr); gap:16px; align-items:start; }
 .part { display:flex; flex-direction:column; gap:8px; border-top:1px solid var(--line); padding-top:16px; }
 .part-h { display:flex; justify-content:space-between; align-items:center; gap:8px; }
@@ -270,7 +269,130 @@ details.ev[open] > summary .ev-tests::after { content:""; }
   .site-h nav { gap:12px; }
   .wide-only { display:none; }
   .hsearch { order:3; flex-basis:100%; max-width:none; }
-  .stock-top .price-card .price-chart .tradingview-widget-container__widget { height:260px; }
   .tile { padding:12px; }
   .mini-chart { height:84px; }
+}
+
+
+/* Warmer look (Dec 9): softer cards, roomier type, sentence-case headings,
+   plain dates, and a short summary of what's moving the stock. Same meaning
+   for color: cobalt helping, rust holding back, warm gray no clear pull. */
+body { font-size:16px; line-height:26px; }
+main.wrap { padding-top:40px; gap:32px; }
+h1 { font-size:34px; line-height:42px; letter-spacing:-.015em; }
+.site-h { background:var(--bg); }
+.site-f { background:var(--sunk); border-top-color:var(--line); }
+.card { border-radius:20px; padding:28px; border-color:var(--line); }
+.tile { border-radius:18px; padding:16px; gap:10px; }
+.tile > a::after { border-radius:18px; }
+.tile:hover { border-color:var(--line-strong); transform:translateY(-1px); transition:transform .15s ease, border-color .15s ease; }
+.search input, .hsearch input { border-radius:14px; border-color:var(--line-strong); }
+.search input { box-shadow:var(--sh-1); }
+.suggest { border-radius:14px; }
+.btn { border-radius:999px; }
+.src { border-radius:999px; padding:2px 8px; }
+.hero { gap:16px; }
+.hero h1 { font-size:40px; line-height:48px; }
+.hero .intro { font-size:18px; line-height:28px; color:var(--ink-2); max-width:620px; }
+.who h1 small { font:500 18px/26px var(--f-body); letter-spacing:.02em; }
+.stock-top .lead { font:500 20px/30px var(--f-display); color:var(--ink); }
+.part { border-top-color:var(--line); padding-top:20px; gap:10px; }
+.part-h h3 { font:600 17px/24px var(--f-display); letter-spacing:0; text-transform:none; color:var(--ink); }
+.drvs { gap:14px; }
+.drv { padding-left:14px; border-left:3px solid var(--line); border-radius:2px; }
+.drv.pos { border-left-color:var(--pos); }
+.drv.neg { border-left-color:var(--neg); }
+.drv.none { border-left-color:transparent; padding-left:0; }
+.drv p { font-size:15px; line-height:24px; }
+.summary { background:var(--sunk); border-radius:14px; padding:14px 16px; display:flex; flex-direction:column; gap:4px; }
+.summary p:first-child { font-size:16px; line-height:25px; color:var(--ink); }
+.full-body { border-radius:14px; }
+details.full > summary { color:var(--ink); }
+.ev-date, .events li span:first-child { font-family:var(--f-body); font-weight:500; }
+.stock-list li a span:last-child { font-family:var(--f-body); letter-spacing:.02em; }
+.suggest .tk, .pick .tk { font-family:var(--f-body); letter-spacing:.02em; }
+.pill { font-size:13px; padding:3px 10px; }
+.note { border-radius:0 12px 12px 0; }
+.prose { gap:18px; }
+.prose p, .prose li { line-height:27px; }
+.mini-chart { height:108px; border-radius:12px; }
+@media (max-width:700px) {
+  h1 { font-size:28px; line-height:36px; }
+  .hero h1 { font-size:30px; line-height:38px; }
+  .hero .intro { font-size:17px; line-height:26px; }
+  .card { padding:20px; border-radius:18px; }
+  .mini-chart { height:92px; }
+}
+
+/* Redesign (design canvas, approved Dec 13): each driver shows its latest
+   number in the first view; the rest of the dates sit behind "See all dates". */
+.nums { display:flex; flex-wrap:wrap; gap:4px 16px; font-size:13px; line-height:18px; color:var(--ink-2); }
+.nums strong { font-family:var(--f-data); font-weight:500; color:var(--ink); }
+details.all-dates { margin-top:4px; }
+details.all-dates > summary { list-style:none; cursor:pointer; text-decoration:underline; text-underline-offset:3px; text-decoration-color:var(--line-strong); }
+details.all-dates > summary::-webkit-details-marker { display:none; }
+details.all-dates > summary .hide, details.all-dates[open] > summary .see { display:none; }
+details.all-dates[open] > summary .hide { display:inline; }
+.low-conf { color:var(--ink-2); }
+
+/* Stock page sections: Business outlook, Product strategy, Financials
+   (design canvas, approved Dec 16; Max added the same day). */
+.lines h4 { font:600 15px/22px var(--f-body); margin:0 0 6px; }
+.lines ul { list-style:none; margin:0; padding:0; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+.lines li { display:grid; grid-template-columns:26% 14% 14% 1fr; gap:12px; padding:8px 12px; border-top:1px solid var(--line); font-size:14px; line-height:20px; }
+.lines li:first-child { border-top:0; }
+.lines li.hd { background:var(--sunk); font-size:12px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-2); }
+.lines .n { font-weight:500; }
+.lines .d { font-family:var(--f-data); }
+.lines .o { overflow-wrap:anywhere; }
+.where { display:flex; flex-wrap:wrap; gap:8px; font-size:13px; line-height:18px; }
+.where b { color:var(--ink-2); padding:4px 0; }
+.where span { background:var(--sunk); border-radius:6px; padding:4px 8px; }
+.seg { display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; font-size:13px; line-height:18px; }
+.seg button { font:inherit; border:0; background:none; padding:4px 12px; color:var(--ink-2); cursor:pointer; }
+.seg button + button { border-left:1px solid var(--line); }
+.seg button[aria-pressed="true"] { background:var(--sunk); color:var(--ink); font-weight:600; }
+.seg button:disabled { color:var(--ink-3); cursor:default; }
+.seg button:focus-visible { outline:2px solid var(--accent-edge); outline-offset:-2px; }
+.fin-top { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin:4px 0 10px; }
+.charts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.charts[hidden], .fin-table[hidden] { display:none; }
+.chart { background:var(--sunk); border-radius:8px; padding:12px; }
+.chart h4 { font:600 13px/18px var(--f-body); margin:0; color:var(--ink-2); }
+.chart .big { font-family:var(--f-data); font-size:15px; line-height:20px; color:var(--ink); }
+.chart svg { display:block; width:100%; height:auto; margin:6px 0 2px; }
+.chart .ch-s { font-size:12px; line-height:16px; color:var(--ink-3); }
+.bars .base { stroke:var(--line-strong); stroke-width:1; }
+.bars .bar { fill:var(--ink-2); opacity:.85; }
+.bars .bar.light { opacity:.4; }
+.bars text { font-size:9px; fill:var(--ink-3); font-family:var(--f-body); }
+.bars .val { fill:var(--ink); }
+.bars .top { font-size:8px; fill:var(--ink-2); }
+.trend { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:12px; }
+.trend div { border:1px solid var(--line); border-radius:8px; padding:10px 12px; font-size:13px; line-height:18px; }
+.trend .spark { display:block; width:100%; height:28px; margin-top:4px; }
+.spark polyline { stroke:var(--ink-2); stroke-width:1.5; vector-effect:non-scaling-stroke; }
+.pl { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.pl li { border:1px solid var(--line); border-radius:8px; padding:12px; display:flex; flex-direction:column; gap:4px; min-width:0; }
+.pl .pt { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+.pl .pn { font-weight:600; font-size:15px; line-height:20px; }
+.tag { display:inline-block; font:500 12px/18px var(--f-body); background:var(--sunk); border-radius:4px; padding:0 8px; color:var(--ink-2); }
+.pl .who { font-size:13px; line-height:18px; color:var(--ink-2); }
+.pl .q { font-size:14px; line-height:20px; margin:0; overflow-wrap:anywhere; }
+.pl .fr, .pl .fr a { font-size:12px; line-height:16px; color:var(--ink-3); }
+.push { font-size:15px; line-height:22px; margin:0 0 10px; }
+.fin-table { overflow-x:auto; margin-top:8px; border:1px solid var(--line); border-radius:8px; }
+.fin-table table { border-collapse:collapse; font-size:13px; line-height:18px; min-width:100%; }
+.fin-table th, .fin-table td { padding:6px 10px; text-align:right; white-space:nowrap; border-top:1px solid var(--line); }
+.fin-table thead th { border-top:0; background:var(--sunk); font-weight:600; color:var(--ink-2); }
+.fin-table th[scope="row"], .fin-table thead th:first-child { text-align:left; position:sticky; left:0; background:var(--surface); }
+.fin-table thead th:first-child { background:var(--sunk); }
+.fin-table td { font-family:var(--f-data); }
+.full-body .chart { margin-bottom:4px; }
+@media (max-width:700px) {
+  .charts, .trend, .pl { grid-template-columns:1fr; }
+  .lines li { grid-template-columns:1fr 1fr; gap:2px 12px; }
+  .lines li.hd { display:none; }
+  .lines li .n, .lines li .o { grid-column:1/-1; }
+  .lines li .d::before { content:attr(data-h) " "; font-family:var(--f-body); color:var(--ink-3); font-size:12px; }
 }

@@ -1004,6 +1004,7 @@ HEADERS = f"""/*
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Strict-Transport-Security: max-age=31536000
   Cross-Origin-Opener-Policy: same-origin
+  X-Robots-Tag: noindex, nofollow
 
 /assets/*
   Cache-Control: public, max-age=3600
@@ -1130,7 +1131,7 @@ def main() -> int:
     write(out, "privacy/index.html", privacy_page())
     write(out, "sources/index.html", sources_page())
     write(out, "404.html", not_found_page())
-    write(out, "robots.txt", "User-agent: *\nAllow: /\n")
+    write(out, "robots.txt", "User-agent: *\nDisallow: /\n")  # private site: no crawling
     write(out, "_headers", HEADERS)
     print(f"{pages} stock pages ({scored} with a company score) from {scores.name} -> {out}")
     missing = sorted(set(sp) - {t for t, _, _ in listed})

@@ -40,6 +40,7 @@ from price_chart import card_html, price_symbols, resolve   # noqa: E402
 from stock_mapping import Mapper                      # noqa: E402
 from site_copy import C, say, cap   # noqa: E402
 import sections_view as secv                          # noqa: E402
+import market_view as mv                              # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "raw" / "company_results"
@@ -50,7 +51,9 @@ FRED = ROOT / "data" / "fred"
 INDUSTRY_READINGS = ROOT / "results" / "industry_run" / "readings.csv"
 ASSETS = ROOT / "site" / "assets"
 SECTIONS = ROOT / "raw" / "sections"
+MARKET = ROOT / "raw" / "market"
 SECTION_DATA: dict[str, dict] = {}      # ticker -> its entry in sections_<date>.json
+MARKET_DATA: dict[str, dict] = {}       # ticker -> its entry in market_<date>.json
 
 
 def ver(name):
@@ -63,8 +66,9 @@ MY_LIST = False   # held back until a legal read (fast follow); the page and its
 LATE_DAYS = 9                       # the page says the update is late after this
 
 E = html.escape
-FONTS = ("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&"
-         "family=Instrument+Sans:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap")
+FONTS = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+SEARCH_ICON = ('<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" '
+               'aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>')
 LOGO = ('<svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="11" width="24" height="6" '
         'rx="3" fill="currentColor" opacity=".18"/><rect x="2" y="11" width="24" height="6" rx="3" '
         'fill="none" stroke="currentColor" stroke-opacity=".5"/><circle cx="18" cy="14" r="4.5" '
@@ -98,7 +102,8 @@ def pill(label: str) -> str:
     n = MARK.get(label)
     mark = (f'<span class="mark pos{n}" aria-hidden="true">' + "<i></i>" * 5 + "</span>"
             if n else "")
-    return f'<span class="pill {tone(label)}">{mark}{E(C["labels"].get(label, label))}</span>'
+    plain = "" if n else " plain"
+    return f'<span class="rd {tone(label)}{plain}">{mark}{E(C["labels"].get(label, label))}</span>'
 
 
 def conf(level: str, reason: str = "") -> str:
@@ -125,9 +130,9 @@ def ruler(score, low, high) -> str:
             'aria-hidden="true"><span class="rng"></span><span class="dot"></span></div>')
 
 
-def src(label: str, icon: str, tip: str = "") -> str:
+def src(label: str, icon: str = "", tip: str = "") -> str:
     t = f' title="{E(tip)}"' if tip else ""
-    return f'<span class="src"{t}>{icon}{E(label)}</span>'
+    return f'<span class="src"{t}>{E(label)}</span>'
 
 
 def nice_date(iso: str) -> str:
@@ -139,7 +144,7 @@ def nice_date(iso: str) -> str:
 
 
 def page(title: str, body: str, depth: int, desc: str = "", root: str | None = None,
-         search: bool = True) -> str:
+         search: bool = True, bleed: bool = False) -> str:
     """One page. depth: how many folders below the site root (relative links);
     root: an absolute base instead ("/" for the 404 page). search: the header
     search box (the home page has its own, larger one)."""
@@ -149,7 +154,7 @@ def page(title: str, body: str, depth: int, desc: str = "", root: str | None = N
     msgs = (f'data-msg-none="{E(EP["Search: no match"])}" data-msg-one="{E(EP["Filter: one match"])}" '
             f'data-msg-many="{E(EP["Filter: many matches"])}"')
     hsearch = (f'<form class="hsearch" role="search" action="{up}all/" method="get" data-search>'
-               f'<label class="vh" for="hq">{E(EP["Search label"])}</label>'
+               f'<label class="vh" for="hq">{E(EP["Search label"])}</label>{SEARCH_ICON}'
                '<input id="hq" name="q" type="search" autocomplete="off" spellcheck="false" '
                f'placeholder="{E(EP["Search placeholder"])}" aria-controls="hq-list" aria-expanded="false">'
                '<ul class="suggest" id="hq-list" role="listbox" hidden></ul></form>') if search else ""
@@ -171,12 +176,13 @@ def page(title: str, body: str, depth: int, desc: str = "", root: str | None = N
 </head>
 <body data-root="{up}" {msgs}>
 <a class="skip" href="#main">{E(EP["Skip link"])}</a>
+<div class="topband"><div class="wrap"><span>{E(EP["Top band: coverage"])}</span><span>{E(EP["Top band: learning"])}</span></div></div>
 <header class="site-h"><div class="wrap">
 <a class="brand" href="{up or './'}">{LOGO}{E(EP["Site name"])}</a>
 {hsearch}
 <nav aria-label="Site">{mylist}<a class="wide-only" href="{up}how-it-works/">{E(EP["Nav: how it works"])}</a><a class="wide-only" href="{up}sources/">{E(EP["Nav: data sources"])}</a></nav>
 </div></header>
-<main id="main" class="wrap">
+<main id="main"{'' if bleed else ' class="wrap"'}>
 {body}
 </main>
 <footer class="site-f"><div class="wrap">
@@ -218,7 +224,7 @@ def nums(strong: str, rest: str) -> str:
     """A driver's latest number (redesign, Dec 13): the figure, then what it is,
     when and from whom."""
     s = f"<strong>{E(strong)}</strong> " if strong else ""
-    return f'<div class="nums"><span>{s}{E(rest)}</span></div>'
+    return f'<span class="nums">{s}{E(rest)}</span>'
 
 
 def drv(name: str, label: str, text: str, confidence: str = "", num: str = "",
@@ -227,10 +233,8 @@ def drv(name: str, label: str, text: str, confidence: str = "", num: str = "",
     that instead of a sentence; the sentence stays behind the part's More link."""
     p = shown_pill or (pill(label) if label else "")
     t = tone(label) if label else "none"
-    if num:
-        return f'<li class="drv {t}"><div class="top"><span class="name">{E(name)}</span>{p}</div>{num}</li>'
-    return (f'<li class="drv {t}"><div class="top"><span class="name">{E(name)}</span>{p}</div>'
-            f'<p>{E(text)}</p>{conf(confidence)}</li>')
+    shown = num or f'<span class="nums">{E(text)}</span>'
+    return f'<li class="drv {t}"><span class="name">{E(name)}</span>{shown}{p}</li>'
 
 
 def full(kind: str, body: str) -> str:
@@ -241,9 +245,10 @@ def full(kind: str, body: str) -> str:
             f'<div class="full-body">{body}</div></details>')
 
 
-def part(kind: str, title: str, source: str, lines: str, body: str) -> str:
-    return (f'<section class="part" aria-labelledby="h-{kind}"><div class="part-h">'
-            f'<h3 id="h-{kind}">{E(title)}</h3>{source}</div>'
+def part(kind: str, title: str, source: str, lines: str, body: str, sid: str = "") -> str:
+    i = f' id="{sid}"' if sid else ""
+    return (f'<section class="sec part"{i} aria-labelledby="h-{kind}"><div class="ph">'
+            f'<h2 id="h-{kind}">{E(title)}</h2>{source}</div>'
             f'<ul class="drvs">{lines}</ul>{full(kind, body)}</section>')
 
 
@@ -378,9 +383,10 @@ def economy_part(m: dict, group: str, macro: dict, name: str) -> str:
         lines.append(drv(x["name"], wind(x["effect"]), text, x["confidence"],
                          num=LATEST.get(x["factor"], "")))
     if not lines:
-        lines.append(f'<li class="drv none"><p>{E(ec["No clear reaction"].format(Group_stocks=cap(gs), name=name))}</p></li>')
+        lines.append(f'<li class="drv none"><span class="nums">{E(ec["No clear reaction"].format(Group_stocks=cap(gs), name=name))}</span></li>')
     source = src(say("stock", "Official data"), OFFICIAL_ICON, "FRED and the Kenneth R. French Data Library")
-    return part("economy", say("stock", "Economy heading"), source, "".join(lines), economy_detail(m, group))
+    return part("economy", say("stock", "Economy heading"), source, "".join(lines), economy_detail(m, group),
+                "economy")
 
 
 def quarter(period: str) -> str:
@@ -558,11 +564,13 @@ def summary_line(v: dict, macro: dict, name: str) -> str:
 
 def peers_line(c: dict, group: str) -> str:
     """The Financials part's first line: results vs similar companies, with the peer pill."""
+    S = C["sections"]
     if c["state"] == "scored":
-        return (f'<li class="drv {tone(c["label"])}"><div class="top"><span class="name">'
-                f'{E(C["sections"]["Peers name"])}</span>{pill(c["label"])}</div></li>')
-    return (f'<li class="drv none"><div class="top"><span class="name">{E(c["headline"])}</span></div>'
-            f'<p>{E(c["line"])}</p></li>')
+        what = (S["Peers nums"].format(n=c["peers"], industry=sv.industry_words(group))
+                if c.get("peers") and group else S["Peers nums undated"])
+        return drv(S["Peers name"], c["label"], "", num=nums("", what))
+    return (f'<li class="drv none"><span class="name">{E(c["headline"])}</span>'
+            f'<span class="nums">{E(c["line"])}</span></li>')
 
 
 def sections_parts(v: dict, name: str, group: str, updated: str) -> str:
@@ -573,24 +581,89 @@ def sections_parts(v: dict, name: str, group: str, updated: str) -> str:
     when = co.get("latest_filing") or (sec.get("strategy") or {}).get("updated", "")
     tip = (C["sections"]["Financials tip dated"].format(date=nice_date(when)) if when
            else C["sections"]["Financials tip"])
-    return (secv.outlook_part(sec, name) + "\n" + secv.product_part(sec, name) + "\n"
-            + secv.financials_part(sec, peers_line(co, group), compared, tip))
+    return (secv.financials_part(sec, peers_line(co, group), compared, tip, name, tip) + "\n"
+            + secv.product_part(sec, name))
+
+
+def summary_table(v: dict, name: str, macro: dict) -> str:
+    """Summary (design approved Dec 17): one line on what is working for and
+    against the stock, then one row per section with its reading and what it
+    is based on. Product strategy and Analysts and investors carry no rating."""
+    st = C["stock"]
+    m = v["cards"]["macro"]
+    co = v["cards"]["company"]
+    items = economy_items(macro)
+    econ_based = (" and ".join(x["name"] for x in items) if items
+                  else st["Row economy based on none"])
+    econ_reading = pill(m["label"]) if items else pill("Neutral")
+    fin_reading = (pill(co["label"]) if co["state"] == "scored"
+                   else f'<span class="rd plain">{E(co["headline"])}</span>')
+    rows = [(st["Nav: economy"], econ_reading, cap(econ_based), "FRED", "#economy"),
+            (st["Nav: financials"], fin_reading, st["Row financials based on"], "SEC filings", "#financials"),
+            (st["Nav: product"], f'<span class="rd plain">{E(st["Row product reading"])}</span>',
+             st["Row product based on"].format(name=name), "SEC filings", "#product"),
+            (st["Nav: market"], f'<span class="rd plain">{E(st["Row market reading"])}</span>',
+             st["Row market based on"], st["Row market source"], "#market")]
+    trs = "".join(f'<tr><td><a href="{h}">{E(a)}</a></td><td>{r}</td><td>{E(b)}</td><td class="src">{E(c)}</td></tr>'
+                  for a, r, b, c, h in rows)
+    return f"""<section class="sec part" id="summary" aria-labelledby="h-summary">
+<div class="ph"><h2 id="h-summary">{E(st["Summary heading"])}</h2></div>
+<p class="small">{E(summary_line(v, macro, name))}</p>
+<div class="tblwrap"><table class="score"><thead><tr><th scope="col">{E(st["Column: area"])}</th><th scope="col">{E(st["Column: reading"])}</th><th scope="col">{E(st["Column: based on"])}</th><th scope="col" class="src">{E(st["Column: source"])}</th></tr></thead>
+<tbody>{trs}</tbody></table></div>
+</section>"""
+
+
+def keys_panel(v: dict) -> str:
+    """Key numbers beside the price chart: the latest filed figures."""
+    st = C["stock"]
+    f = (v.get("sections") or {}).get("financials") or {}
+    co = v["cards"]["company"]
+    rows = []
+    ttm = f.get("ttm") or {}
+    fy = None
+    if not ttm.get("revenue") and (f.get("years") or []):
+        # No separate last-12-months figure when the latest fiscal year just
+        # ended: show that year, labelled as such.
+        ttm, fy = f["years"][-1], f["years"][-1].get("fy")
+    if ttm.get("revenue"):
+        rows.append((st["Key revenue fy"].format(fy=fy) if fy else st["Key revenue"], secv.money(ttm["revenue"])))
+    q = [x.get("revenue") for x in f.get("quarters") or []]
+    if len(q) >= 8 and all(q[-8:]) and sum(q[-8:-4]) > 0:
+        rows.append((st["Key growth"], secv.pct((sum(q[-4:]) / sum(q[-8:-4]) - 1) * 100)))
+    if ttm.get("revenue") and ttm.get("opinc") is not None:
+        rows.append((st["Key margin"], secv.pct(ttm["opinc"] / ttm["revenue"] * 100, False)))
+    if ttm.get("fcf") is not None:
+        rows.append((st["Key fcf fy"].format(fy=fy) if fy else st["Key fcf"], secv.money(ttm["fcf"])))
+    nc = (f.get("net_cash") or [{}])[-1].get("net_cash")
+    if nc is not None:
+        rows.append((st["Key net cash"] if nc >= 0 else st["Key net debt"], secv.money(abs(nc))))
+    sh = (f.get("shares") or [{}])[-1].get("shares")
+    if sh:
+        rows.append((st["Key shares"], secv.count(sh)))
+    if co.get("peers"):
+        rows.append((st["Key peers"], st["Key peers value"].format(n=co["peers"])))
+    if not rows:
+        return ""
+    when = co.get("latest_filing") or ""
+    cap_ = st["Keys caption"].format(date=nice_date(when)) if when else st["Keys caption undated"]
+    trs = "".join(f'<tr><th scope="row">{E(a)}</th><td>{E(b)}</td></tr>' for a, b in rows)
+    return f"""<aside class="a-keys panel" aria-labelledby="h-keys">
+<div class="ph"><h3 id="h-keys">{E(st["Keys heading"])}</h3></div>
+<table class="kv"><caption>{E(cap_)}</caption><tbody>{trs}</tbody></table>
+</aside>"""
 
 
 def drivers_card(v: dict, name: str, group: str, updated: str, macro: dict) -> str:
     i = v["cards"]["industry"]
     co = v["cards"]["company"]
-    st = C["stock"]
     if v.get("sections") is not None:
         rest = sections_parts(v, name, group, updated)
     else:
         rest = f"{outlook_part(i)}\n{company_part(co, name, group, updated)}"
-    return f"""<section class="card drivers" aria-labelledby="h-drivers">
-<div class="card-h"><h2 id="h-drivers">{E(st["Drivers heading"])}</h2></div>
-<div class="summary"><p>{E(summary_line(v, macro, name))}</p></div>
-{economy_part(v["cards"]["macro"], v["broad_group"], macro, name)}
-{rest}
-</section>"""
+    return (summary_table(v, name, macro) + "\n"
+            + economy_part(v["cards"]["macro"], v["broad_group"], macro, name) + "\n" + rest + "\n"
+            + mv.market_part(MARKET_DATA.get(v["ticker"]), v["ticker"], name))
 
 
 # Which economy driver each market date tests.
@@ -669,8 +742,8 @@ def coming_up_card(row: dict | None, market: list[dict], today: dt.date, name: s
     more = (f'<details class="all-dates"><summary class="tiny"><span class="see">{E(cu["See all"])}</span>'
             f'<span class="hide">{E(cu["Show fewer"])}</span></summary>'
             f'<ul class="events">{"".join(rest)}</ul></details>') if rest else ""
-    return f"""<section class="card coming" aria-labelledby="h-up">
-<div class="card-h"><h2 id="h-up">{E(cu["Heading"])}</h2>{src(say("stock", "Official data"), OFFICIAL_ICON, cu["Source tip"])}</div>
+    return f"""<section class="panel coming" id="coming" aria-labelledby="h-up">
+<div class="ph"><h3 id="h-up">{E(cu["Heading"])}</h3>{src(say("stock", "Official data"), "", cu["Source tip"])}</div>
 <ul class="events">{"".join(first)}</ul>{more}{note}
 </section>"""
 
@@ -715,29 +788,51 @@ def lead_line(v: dict) -> str:
     return an["Line"].format(lean=lean, who=who, cond=cond)
 
 
+NAV = [("summary", "Nav: summary"), ("economy", "Nav: economy"), ("financials", "Nav: financials"),
+       ("product", "Nav: product"), ("market", "Nav: market"), ("coming", "Nav: coming")]
+
+
 def stock_page(v: dict, sp_name: str, updated: str, coming: str, macro: dict,
                entry: dict | None = None) -> str:
+    """The stock page (professional template, design approved Dec 17): quote
+    header, a bar of section links, then the price chart and key numbers, the
+    sections and the coming-up dates on the side."""
     entry = entry or {}
     st = C["stock"]
     group = v["detailed_group"] if v["detailed_group"] != "(none)" else ""
     t = v["ticker"]
     title = st["Page title"].format(name=sp_name, ticker=t)
+    symbol = (v.get("price") or {}).get("symbol") or ""
     price = card_html(dict(v, name=sp_name))
     low = (f'<p class="small low-conf">{E(st["Low confidence list"])}</p>'
            if entry.get("confidence") == "Low" else "")
-    add = (f'<button class="btn" type="button" data-add="{E(t)}" data-name="{E(sp_name)}" hidden>Add to my list</button>'
-           if MY_LIST else "")
-    top = f"""<div class="who"><h1>{E(sp_name)}<small>{E(t)}</small></h1>
-<p class="small">{E(st["Index separator"].join(x for x in (group or st["No industry"], index_note(entry)) if x))}</p>
+    exchange = symbol.split(":", 1)[0] if ":" in symbol else ""
+    tk = "".join(f"<span>{E(x)}</span>" for x in (exchange, group or st["No industry"], index_note(entry)) if x)
+    quote = (f'<div class="px"><div class="tradingview-widget-container quote-tv" data-symbol="{E(symbol)}">'
+             f'<div class="tradingview-widget-container__widget"></div></div>'
+             f'<p class="via">{E(st["Quote via"])}</p></div>') if symbol else ""
+    navs = [(k, lab) for k, lab in NAV if k != "coming" or coming]
+    secbar = "".join(f'<li><a href="#{k}"{" aria-current=\"true\"" if k == "summary" else ""}>{E(st[lab])}</a></li>'
+                     for k, lab in navs)
+    has_sections = v.get("sections") is not None
+    keys = keys_panel(v) if has_sections else ""
+    body = f"""<div class="wrap">
+<p class="crumbs"><a href="../../">{E(st["Breadcrumb home"])}</a> / <a href="../../all/">{E(st["Breadcrumb list"])}</a> / {E(t)}</p>
+<div class="quote"><div class="who"><h1>{E(sp_name)}</h1>
+<p class="tk"><span class="chip">{E(t)}</span>{tk}</p></div>{quote}</div>
 <p class="lead">{E(lead_line(v))}</p>{low}
 <p class="late" data-updated="{E(updated)}" hidden>{E(st["Late update"].format(date=nice_date(updated)))}</p>
-{add}</div>"""
-    body = f"""<p class="crumbs"><a href="../../">{E(st["Breadcrumb home"])}</a> / {E(t)}</p>
-<div class="stock-top{' no-price' if not price else ''}">{top}{price}</div>
+</div>
+<nav class="secbar" aria-label="{E(st["On this page"])}"><div class="wrap"><ul>{secbar}</ul></div></nav>
 <!-- Reserved for a possible overall stock score (future release). Build nothing here. -->
 <div class="slot-overall" data-slot="overall-score" aria-hidden="true"></div>
-<div class="stock-body">{drivers_card(v, sp_name, group, updated, macro)}{coming}</div>"""
-    return page(title, body, 2, st["Page description"].format(name=sp_name))
+<div class="wrap sgrid{'' if keys else ' no-keys'}">
+<div class="a-chart">{price}</div>
+{keys}
+<div class="a-body">{drivers_card(v, sp_name, group, updated, macro)}</div>
+<aside class="a-side">{coming}</aside>
+</div>"""
+    return page(title, body, 2, st["Page description"].format(name=sp_name), bleed=True)
 
 
 # ------------------------------------------------------------- other pages --
@@ -748,37 +843,38 @@ POPULAR = ["GOOGL", "AMZN", "AAPL", "AVGO", "META", "MSFT", "NFLX", "NVDA"]   # 
 
 
 def tile(t: str, name: str, symbol: str | None, label: str) -> str:
-    """A home tile: the company's name (the whole tile links to its page), then
-    TradingView's mini chart, which shows the ticker, price and change itself,
-    then the peer word."""
+    """A row of the home table: the company and ticker, TradingView's mini
+    chart of the past year, then the peer reading."""
     chart = (f'<div class="tradingview-widget-container mini-chart" data-symbol="{E(symbol)}" '
              'aria-hidden="true"><div class="tradingview-widget-container__widget"></div></div>'
-             if symbol else f'<span class="t-tk">{E(t)}</span>')
-    p = pill(label) if label in MARK else ""
-    return (f'<li class="tile"><a href="stock/{slug(t)}/" aria-label="{E(name)} ({E(t)})">'
-            f'<span class="t-name">{E(name)}</span></a>{chart}{p}</li>')
+             if symbol else "")
+    p = pill(label) if label in MARK else f'<span class="rd plain">{E(C["labels"].get("Not compared", "–"))}</span>'
+    return (f'<tr><td class="co"><a href="stock/{slug(t)}/">{E(name)}</a><span>{E(t)}</span></td>'
+            f'<td class="spark">{chart}</td><td class="r">{p}</td></tr>')
 
 
 def home_page(stocks: list[tuple[str, str, str]], tiles: list[tuple]) -> str:
     h = C["home"]
     EP = C["every_page"]
     n = len(stocks)
-    grid = "\n".join(tile(*x) for x in tiles)
-    popular = f"""<section class="popular" aria-labelledby="h-pop">
-<div class="row"><h2 id="h-pop">{E(h["Popular heading"])}</h2><span class="tiny">{E(h["Popular note"])}</span></div>
-<ul class="tiles">
-{grid}
-</ul>
+    rows = "\n".join(tile(*x) for x in tiles)
+    popular = f"""<section class="pop" aria-labelledby="h-pop">
+<div class="ph"><h2 id="h-pop">{E(h["Popular heading"])}</h2><span class="src">{E(h["Popular note"])}</span></div>
+<div class="tblwrap"><table class="wl"><thead><tr><th scope="col">{E(h["Column: company"])}</th><th scope="col">{E(h["Column: price"])}</th><th scope="col" class="r">{E(h["Column: peers"])}</th></tr></thead>
+<tbody>
+{rows}
+</tbody></table></div>
 <p class="tiny">{E(h["Prices note"])}</p>
 </section>""" if tiles else ""
     body = f"""<section class="hero"><h1>{E(h["Heading"])}</h1>
 <p class="intro">{E(h["Intro"])}</p>
 <form class="search big" role="search" action="all/" method="get" data-search>
-<label class="vh" for="q">{E(EP["Search label"])}</label>
+<label class="vh" for="q">{E(EP["Search label"])}</label>{SEARCH_ICON}
 <input id="q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="{E(h["Search placeholder"])}" aria-controls="q-list" aria-expanded="false">
+<button type="submit">{E(h["Search button"])}</button>
 <ul class="suggest" id="q-list" role="listbox" hidden></ul></form></section>
 {popular}
-<p><a class="more-link" href="all/">{E(h["Browse link"].format(n=n))}</a></p>{SHARE if MY_LIST else ""}"""
+<p><a class="morelink" href="all/">{E(h["Browse link"].format(n=n))}</a></p>{SHARE if MY_LIST else ""}"""
     return page(h["Page title"], body, 0, search=False)
 
 
@@ -951,6 +1047,7 @@ def main() -> int:
     ap.add_argument("--scores", type=Path, help="company results CSV (default: latest in raw/company_results/)")
     ap.add_argument("--coming-up", type=Path, help="coming-up CSV (default: latest in raw/upcoming/)")
     ap.add_argument("--sections", type=Path, help="sections JSON or its folder (default: latest in raw/sections/)")
+    ap.add_argument("--market", type=Path, help="analysts and investors JSON or its folder (default: latest in raw/market/)")
     ap.add_argument("--out", type=Path, default=ROOT / "dist")
     # The MVP list has 81 companies (82 pages: Alphabet has two share
     # classes). A few may lack recent filings in a given week.
@@ -974,6 +1071,13 @@ def main() -> int:
         print(f"Stock page sections from {sec_file.name}: {len(SECTION_DATA)} companies")
     else:
         print("No stock page sections file: pages keep the older Business outlook and Company parts.")
+    mk_file = latest(a.market, "market_*.json") if a.market and a.market.is_dir() else \
+        a.market or latest(MARKET, "market_*.json")
+    if mk_file and mk_file.exists():
+        MARKET_DATA.update(json.loads(mk_file.read_text(encoding="utf-8")).get("companies", {}))
+        print(f"Analysts and investors from {mk_file.name}: {len(MARKET_DATA)} companies")
+    else:
+        print("No analysts and investors file: that section says the data isn't available this week.")
     symbols = price_symbols()
     m = Mapper()
     links: dict[tuple, dict] = {}

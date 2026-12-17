@@ -417,12 +417,33 @@
     });
   }
 
+  // Stock page section bar (professional template, Dec 17): marks the link
+  // for the section in view.
+  function secbar() {
+    var links = document.querySelectorAll('.secbar a[href^="#"]');
+    if (!links.length || !window.IntersectionObserver) return;
+    var byId = {};
+    Array.prototype.forEach.call(links, function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting || !byId[e.target.id]) return;
+        Array.prototype.forEach.call(links, function (a) { a.removeAttribute('aria-current'); });
+        byId[e.target.id].setAttribute('aria-current', 'true');
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    Object.keys(byId).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) seen.observe(el);
+    });
+  }
+
   function start() {
     Array.prototype.forEach.call(document.querySelectorAll('form[data-search]'), suggest);
     filter();
     rulers();
     late();
     periods();
+    secbar();
     showCount(readList());
     addButton();
     myListPage();

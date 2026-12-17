@@ -1,68 +1,18 @@
-/* Price card, in the locked visual design (Invest with AI Visual Design,
-   style guide). The tokens below match the design's; a full site stylesheet
-   can define them once and drop this block. */
-:root {
-  --bg:#FBF8F3; --surface:#FFFFFF; --sunk:#F4EFE7;
-  --ink:#22292D; --ink-2:#4D575C; --ink-3:#656E72;
-  --line:#E8E1D6; --line-strong:#948A7D;
-  --accent-edge:#6E5210;
-  --sh-1:0 1px 2px rgba(70,50,25,.04), 0 6px 18px rgba(70,50,25,.05);
-  --f-display:"Instrument Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --f-body:"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --f-data:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg:#151311; --surface:#1E1B18; --sunk:#27231F;
-  --ink:#EDE8E1; --ink-2:#BDB5AA; --ink-3:#9C948A;
-  --line:#36312B; --line-strong:#776E63;
-  --accent-edge:#DDB352;
-  --sh-1:0 1px 2px rgba(0,0,0,.4);
-  color-scheme: dark;
-} }
-:root[data-theme="dark"] {
-  --bg:#151311; --surface:#1E1B18; --sunk:#27231F;
-  --ink:#EDE8E1; --ink-2:#BDB5AA; --ink-3:#9C948A;
-  --line:#36312B; --line-strong:#776E63;
-  --accent-edge:#DDB352;
-  --sh-1:0 1px 2px rgba(0,0,0,.4);
-  color-scheme: dark;
-}
+/* Price panel (TradingView), professional template (design approved Dec 17).
+   Tokens come from site.css; light only. */
+.price-card { position:relative; min-width:0; }
+.price-card .src { font-size:12px; line-height:16px; color:var(--ink-3); white-space:nowrap; }
 
-body { margin:0; background:var(--bg); color:var(--ink); font:400 16px/24px var(--f-body); -webkit-font-smoothing:antialiased; }
-.card { position:relative; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:24px; display:flex; flex-direction:column; gap:16px; min-width:0; box-shadow:var(--sh-1); }
-.card-h { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
-.card-h h3 { margin:0; font:600 18px/26px var(--f-display); letter-spacing:-.01em; }
-.src { display:inline-flex; align-items:center; gap:6px; font:500 12px/16px var(--f-body); color:var(--ink-2); border:1px solid var(--line); border-radius:4px; padding:2px 6px; white-space:nowrap; background:var(--surface); }
-.src svg { width:12px; height:12px; flex:none; }
-.tiny { margin:0; font-size:12px; line-height:16px; color:var(--ink-3); }
-.small { margin:0; font-size:14px; line-height:20px; color:var(--ink-2); }
-
-/* The chart's height: 340px, as in the approved design. Phones get the same
-   340px (the design's 290px left the chart line only 90px tall). It is set on
-   the frame itself. TradingView's embed script now puts
-   its frame straight into the container (not inside the widget box), so a
-   height on the widget box no longer reached it and the frame fell back to
-   the browser's 150px default, cutting off the chart and its time-range row.
-   A fixed height on the frame works wherever the script puts it, and any box
-   around the frame grows to fit instead of hiding part of it. */
+/* The chart's height: 340px on desktop and phone (a smaller frame left the
+   chart line too short). TradingView's embed script puts its frame straight
+   into the container, so the height is set on the frame itself, and any box
+   around it grows to fit instead of hiding part of it. */
 .price-chart { --chart-h:340px; position:relative; display:flex; flex-direction:column; gap:8px; }
-.price-chart .tradingview-widget-container__widget { height:auto !important; max-height:none !important; border-radius:12px; overflow:hidden; }
+.price-chart .tradingview-widget-container__widget { height:auto !important; max-height:none !important; border:1px solid var(--line); border-radius:4px; overflow:hidden; }
 .price-chart .tradingview-widget-container__widget:empty { display:none; }
 .price-chart div:has(> iframe) { height:auto !important; max-height:none !important; }
-.price-chart iframe { display:block; border:0; border-radius:12px; width:100% !important; height:var(--chart-h) !important; min-height:var(--chart-h) !important; max-height:none !important; }
-/* TradingView's page inside the frame is drawn in the light color scheme. When
-   our page is dark, the browser paints an opaque white box behind a frame whose
-   scheme differs, which left TradingView's light dark-theme text on white.
-   Telling the browser the frame is light keeps it see-through, so the card's
-   own dark surface shows behind the chart. */
-.price-chart iframe, .mini-chart iframe { color-scheme:light; }
+.price-chart iframe { display:block; border:0; width:100% !important; height:var(--chart-h) !important; min-height:var(--chart-h) !important; max-height:none !important; }
+.price-chart iframe, .mini-chart iframe, .quote-tv iframe { color-scheme:light; }
 /* TradingView's attribution line, kept, in the page's quiet small type. */
-.price-chart .tradingview-widget-copyright { font:400 12px/16px var(--f-body); color:var(--ink-3); }
-.price-chart .tradingview-widget-copyright a { color:var(--ink-2); text-decoration:underline; text-underline-offset:3px; }
-.price-chart .tradingview-widget-copyright a:focus-visible { outline:2px solid var(--accent-edge); outline-offset:2px; border-radius:4px; }
-
-@media (max-width:700px) {
-  .price-card { padding:16px; gap:12px; }
-  .price-card .card-h h3 { font-size:17px; line-height:24px; }
-}
+.price-chart .tradingview-widget-copyright { font:400 12px/16px var(--f); color:var(--ink-3); }
+.price-chart .tradingview-widget-copyright a { color:var(--ink-2); }

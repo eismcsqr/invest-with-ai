@@ -35,14 +35,21 @@ Playwright with Chromium (pip install playwright; python -m playwright
 install --with-deps chromium). Writes DIR/*.png, DIR/report.json and
 DIR/index.html (a page of every screenshot), prints GitHub annotations for
 each problem, and exits 1 if any were found.
+
+When the site sits behind Cloudflare Access (it is private to its owner), set
+CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET to a service token's values.
+They are sent only on requests to BASE_URL's own host, never to embeds such
+as TradingView.
 """
 
 import argparse
 import io
 import json
+import os
 import sys
 import time
 from pathlib import Path
+from urllib.parse import urlparse
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
@@ -341,6 +348,28 @@ def wait_for_embeds(page):
     time.sleep(2)  # let the widget finish its layout
 
 
+def access_headers():
+    """Cloudflare Access service token headers, or {} when none is set."""
+    cid, secret = os.environ.get("CF_ACCESS_CLIENT_ID"), os.environ.get("CF_ACCESS_CLIENT_SECRET")
+    if cid and secret:
+        return {"CF-Access-Client-Id": cid, "CF-Access-Client-Secret": secret}
+    return {}
+
+
+def add_access(ctx, host, headers):
+    """Send the service token on requests to the site's own host only."""
+    if not headers:
+        return
+
+    def handle(route, request):
+        if urlparse(request.url).hostname == host:
+            route.continue_(headers={**request.headers, **headers})
+        else:
+            route.continue_()
+
+    ctx.route("**/*", handle)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("base")
@@ -351,6 +380,8 @@ def main():
     pages = args.page or DEFAULT_PAGES
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
+    host = urlparse(base).hostname
+    token = access_headers()
 
     report, problems = [], 0
     with sync_playwright() as p:
@@ -360,6 +391,7 @@ def main():
                 schemes = ["light", "dark"] if path.startswith("stock/") else ["light"]
                 for scheme in schemes:
                     ctx = browser.new_context(color_scheme=scheme, **opts)
+                    add_access(ctx, host, token)
                     page = ctx.new_page()
                     url = base + path
                     slug = (path.strip("/").replace("/", "-") or "home") + f"-{view}-{scheme}"

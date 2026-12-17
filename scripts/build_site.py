@@ -621,15 +621,20 @@ def keys_panel(v: dict) -> str:
     co = v["cards"]["company"]
     rows = []
     ttm = f.get("ttm") or {}
+    fy = None
+    if not ttm.get("revenue") and (f.get("years") or []):
+        # No separate last-12-months figure when the latest fiscal year just
+        # ended: show that year, labelled as such.
+        ttm, fy = f["years"][-1], f["years"][-1].get("fy")
     if ttm.get("revenue"):
-        rows.append((st["Key revenue"], secv.money(ttm["revenue"])))
+        rows.append((st["Key revenue fy"].format(fy=fy) if fy else st["Key revenue"], secv.money(ttm["revenue"])))
     q = [x.get("revenue") for x in f.get("quarters") or []]
     if len(q) >= 8 and all(q[-8:]) and sum(q[-8:-4]) > 0:
         rows.append((st["Key growth"], secv.pct((sum(q[-4:]) / sum(q[-8:-4]) - 1) * 100)))
     if ttm.get("revenue") and ttm.get("opinc") is not None:
         rows.append((st["Key margin"], secv.pct(ttm["opinc"] / ttm["revenue"] * 100, False)))
     if ttm.get("fcf") is not None:
-        rows.append((st["Key fcf"], secv.money(ttm["fcf"])))
+        rows.append((st["Key fcf fy"].format(fy=fy) if fy else st["Key fcf"], secv.money(ttm["fcf"])))
     nc = (f.get("net_cash") or [{}])[-1].get("net_cash")
     if nc is not None:
         rows.append((st["Key net cash"] if nc >= 0 else st["Key net debt"], secv.money(abs(nc))))

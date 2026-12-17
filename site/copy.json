@@ -100,6 +100,8 @@
     "Key growth": "Revenue growth, past year",
     "Key margin": "Operating margin",
     "Key fcf": "Free cash flow, last 12 months",
+    "Key revenue fy": "Revenue, FY{fy}",
+    "Key fcf fy": "Free cash flow, FY{fy}",
     "Key net cash": "Net cash",
     "Key net debt": "Net debt",
     "Key shares": "Shares",

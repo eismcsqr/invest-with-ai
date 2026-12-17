@@ -58,7 +58,8 @@ p{margin:0}
 
 /* Section bar */
 .secbar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
-.secbar ul{list-style:none;margin:0;padding:0;display:flex;gap:28px;overflow-x:auto;white-space:nowrap}
+.secbar ul{list-style:none;margin:0;padding:0;display:flex;gap:28px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.secbar ul::-webkit-scrollbar{display:none}
 .secbar a{display:block;padding:12px 0 11px;font-size:14px;line-height:20px;font-weight:500;color:var(--ink-2);border-bottom:2px solid transparent}
 .secbar a[aria-current]{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}
 .secbar a:hover{text-decoration:none;color:var(--ink)}
@@ -374,19 +375,33 @@ svg.bars .top{font-size:8px;fill:var(--ink-2)}
 a.ext{font-weight:600}
 a.ext::after{content:" \2197"}
 .dt.pos td .fr{display:block;font-size:12px;line-height:16px;color:var(--ink-3);margin-top:2px}
-.dt.pos td.s{font-size:12px;line-height:16px;color:var(--ink-3);white-space:nowrap}
+.dt.pos{table-layout:fixed;width:100%}
+.dt.pos th:first-child,.dt.pos td.n{width:132px}
+.dt.pos th:last-child,.dt.pos td.s{width:136px}
+.dt.pos td.s{font-size:12px;line-height:16px;color:var(--ink-3);white-space:normal}
+#market > p.small{margin-bottom:16px}
+/* Jumps from the section bar land below it, not under it. */
+main [id]{scroll-margin-top:64px}
 
 /* Home table: TradingView mini charts */
 .wl .spark{width:220px}
-.mini-chart{height:72px;width:220px;max-width:100%;pointer-events:none;overflow:hidden}
-.mini-chart .tradingview-widget-container__widget,.mini-chart iframe{height:100% !important;width:100% !important;border:0}
+/* TradingView's script sets height:100% inline on the container and puts its
+   frame straight into it, so the height needs !important and the empty slot
+   is hidden. */
+.mini-chart{height:72px !important;width:220px !important;max-width:100%;pointer-events:none;overflow:hidden}
+.mini-chart .tradingview-widget-container__widget:empty{display:none}
+.mini-chart .tradingview-widget-container__widget,.mini-chart iframe{height:72px !important;width:100% !important;border:0;display:block}
 
 @media (max-width:760px){
   .quote-tv{width:100%}
   .sgrid.no-keys{grid-template-areas:"chart" "body" "side"}
   .lead{font-size:15px;line-height:22px}
   .wl .spark{width:auto}
-  .mini-chart{width:100%}
-  .dt.pos td.s{white-space:normal}
+  .mini-chart{width:100% !important}
+  /* Phone: each row stacks, who first, then what, then the source. */
+  .dt.pos,.dt.pos tbody,.dt.pos tr,.dt.pos td{display:block;width:auto !important}
+  .dt.pos thead{display:none}
+  .dt.pos tr{border-bottom:1px solid var(--line);padding:8px 0}
+  .dt.pos td{border:0;padding:2px 0}
   .stock-list{grid-template-columns:1fr}
 }

@@ -88,8 +88,10 @@ def _funds(f: dict | None) -> tuple[str, str]:
     extra = []
     if f.get("pct") is not None and f.get("pct_before") is not None:
         d = f["pct"] - f["pct_before"]
-        extra.append(M["Funds flat"] if abs(d) < 0.5 else
-                     M["Funds up" if d > 0 else "Funds down"].format(p=f"{abs(d):.1f}"))
+        # Big swings usually mean the two quarters' filing sets don't line up, so leave them out.
+        if abs(d) <= 10:
+            extra.append(M["Funds flat"] if abs(d) < 0.5 else
+                         M["Funds up" if d > 0 else "Funds down"].format(p=f"{abs(d):.1f}"))
     text = f"<strong>{E(main)}</strong>" + "".join(f'<span class="fr">{E(x)}</span>' for x in extra)
     return text, E(M["Funds source"].format(date=nice(f.get("period", ""))))
 
@@ -119,5 +121,5 @@ def market_part(m: dict | None, ticker: str, name: str) -> str:
     return (f'<section class="sec part" id="market" aria-labelledby="h-market">'
             f'<div class="ph"><h2 id="h-market">{E(M["Heading"])}</h2>'
             f'<span class="src" title="{E(M["Source tip"])}">{E(M["Source"])}</span></div>'
-            f'<p class="small">{E(M["Caption"].format(name=name))}</p>'
+            f'<p class="small">{E(M["Caption"].format(name=name.rstrip(".")))}</p>'
             f'<div class="mkt">{analysts}{bets}</div>{details}</section>')

@@ -384,7 +384,7 @@ PCU3321--3321--,3321,Forging and Stamping,4
 PCU33211-33211-,33211,Forging and Stamping,4
 PCU332111332111,332111,Iron and Steel Forging,4
 PCU332112332112,332112,Nonferrous Forging,4
-PCU332114332114,332114,Custom Roll Forming,2
+PCU332114332114,332114,Custom Roll Forming,1
 PCU332119332119,332119,"Other Metal Stamping, Except Automotive",4
 PCU332216332216,332216,"Saw Blade, Handsaw, and Hand and Edge Tool Manufacturing",4
 PCU3323--3323--,3323,Architectural and Structural Metals Manufacturing,4
@@ -421,7 +421,7 @@ PCU3328--3328--,3328,Coating/Engrave/Heat Treating and Other Activity,4
 PCU33281-33281-,33281,Coating/Engrave/Heat Treating and Other Activity,4
 PCU332811332811,332811,Metal Heat Treating,4
 PCU332812332812,332812,Metal Coating and Nonprecious Engraving,4
-PCU332813332813,332813,"Electroplating, Anodizing and Coloring Metal",2
+PCU332813332813,332813,"Electroplating, Anodizing and Coloring Metal",1
 PCU3329--3329--,3329,Other Fabricated Metal Product Manufacturing,4
 PCU33291-33291-,33291,Metal Valve Manufacturing,4
 PCU332911332911,332911,Industrial Valve Manufacturing,4
@@ -456,7 +456,7 @@ PCU333414333414,333414,Heating Equipment (Except Warm Air Furnaces) Manufacturin
 PCU333415333415,333415,"Air-Conditioning, Refrigeration, and Forced Air Heating Equipment Manufacturing",4
 PCU3335--3335--,3335,Metalworking Machinery Manufacturing,4
 PCU33351-33351-,33351,Metalworking Machinery Manufacturing,4
-PCU333511333511,333511,Industrial Mold Manufacturing,4
+PCU333511333511,333511,Industrial Mold Manufacturing,3
 PCU333514333514,333514,"Special Tool, Die, Jig, and Fixture Manufacturing",4
 PCU333515333515,333515,Cutting Tool and Machine Tool Accessory Manufacturing,4
 PCU333517333517,333517,Machine Tool Manufacturing,4

@@ -1,0 +1,43 @@
+name: Strategy copy check (temporary)
+# One-off, read-only: lists which stock pages show which Product strategy
+# opening line, from the sections data of the latest site build. Delete after use.
+on:
+  push:
+    branches: [claude/strategy-copy-check]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: sections-data
+          path: data
+          run-id: 50982901046
+          github-token: ${{ github.token }}
+      - name: Summarize
+        run: |
+          python3 - <<'PY'
+          import json, glob
+          f = sorted(glob.glob("data/**/sections_*.json", recursive=True))[-1]
+          cos = json.load(open(f))["companies"]
+          a, b, c1, c2 = [], [], [], []
+          for t, c in sorted(cos.items()):
+              st = c.get("strategy") or {}
+              fresh = [x for x in st.get("lines", []) if x.get("fresh")]
+              seg = ((c.get("segments") or {}).get("lines") or {}).get("rows") or []
+              if st.get("push"):
+                  a.append(f"{t}: {st['push']['name']} ({st['push']['tag']})")
+              elif fresh:
+                  b.append(f"{t}: " + "; ".join(f"{x['name']} {x.get('share')}% {x['tag']}" for x in fresh[:4]))
+              elif seg or st.get("lines"):
+                  c1.append(f"{t} (lines {len(seg)}, old quotes {len(st.get('lines', []))})")
+              else:
+                  c2.append(t)
+          for name, rows in [("A main push", a), ("B lines but no push", b), ("C1 business lines, no fresh quote", c1), ("C2 no business lines", c2)]:
+              print(f"== {name}: {len(rows)}")
+              for r in rows: print("  " + r)
+          print("keys sample:", list(next(iter(cos.values())).keys()))
+          PY

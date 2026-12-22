@@ -12,7 +12,7 @@ Run: 2026-12-22. Written by `scripts/build_event_data.py`. Event types: `docs/ev
 | Energy and commodity supply shocks | market | 123 | 0 | 0 | 1988-10-24 | 2026-11-23 |
 | Major regulatory actions | industry | 7,340 | 0 | 2,197 | 1995-01-06 | 2026-12-21 |
 | Guidance changes | company | 19,691 | 149,023 | 0 | 2005-09-06 | 2026-12-21 |
-| Mergers and acquisitions | company | 25,251 | 102,206 | 0 | 1994-01-04 | 2026-12-21 |
+| Mergers and acquisitions | company | 25,257 | 102,206 | 0 | 1994-01-04 | 2026-12-21 |
 | Leadership changes | company | 45,210 | 238,456 | 0 | 1994-12-05 | 2026-12-21 |
 | Capital structure breaks | company | 33,474 | 0 | 0 | 1998-11-04 | 2026-12-21 |
 | Accounting and legal trouble | company | 71,274 | 0 | 0 | 1994-01-13 | 2026-12-21 |
@@ -30,13 +30,13 @@ Run: 2026-12-22. Written by `scripts/build_event_data.py`. Event types: `docs/ev
 | Dates: regulatory events | pass | 9,537 events; 0 dated after today; 0 public after day 0; 0 with day 0 before the event date; 1 with no trading day within 5 days (no returns) |
 | Spot check: known events present | pass | Russia invades Ukraine (2022-02-24): found; oil price war crash (2020-03-09): found; oil jump (2008-09-22): found; 2016 election (2016-11-08): found; reciprocal tariffs (2025-04-02): found; steel and aluminum tariffs (Section 232) (2018-03-08): found |
 | Spot check: energy on the Mar 9, 2020 oil crash | pass | energy minus market -11.9% that day |
-| EDGAR search pulled | pass | 60 query-months fetched, 4620 from cache, 0 missing, in 23s |
-| Dates: company events | pass | 881,021 events; 0 dated after today; 0 public after day 0; 0 with day 0 before the event date; 49,801 with no trading day within 5 days (no returns) |
+| EDGAR search pulled | pass | 60 query-months fetched, 4620 from cache, 0 missing, in 15s |
+| Dates: company events | pass | 881,027 events; 0 dated after today; 0 public after day 0; 0 with day 0 before the event date; 49,801 with no trading day within 5 days (no returns) |
 | No look-ahead: Geopolitical risk spikes | pass | 148 events up to 2025-12-22 with all data, 148 with data cut at 2025-12-22; identical |
 | No look-ahead: Policy uncertainty spikes | pass | 218 events up to 2025-12-22 with all data, 218 with data cut at 2025-12-22; identical |
 | No look-ahead: Oil price moves | pass | 111 events up to 2025-12-22 with all data, 111 with data cut at 2025-12-22; identical |
 | No look-ahead: off-cycle guidance | pass | 3,000 companies' off-cycle 2.02 days up to 2025-12-22 (6,942 events) rerun with later filings deleted: 0 companies differ |
-| No look-ahead: dividend breaks | pass | 3,000 payers' breaks up to 2025-12-22 (950 events) rerun with later payments and prices deleted: 0 payers differ |
+| No look-ahead: dividend breaks | pass | 3,000 payers' breaks up to 2025-12-22 (911 events) rerun with later payments and prices deleted: 0 payers differ |
 | Count: Geopolitical shocks (risk index spike) | pass | 146 episodes (write-up: 135 with whole-sample top-5% days; this rule uses only earlier days) |
 | Count: Elections and policy shocks (policy uncertainty spike) | pass | 202 episodes (write-up: 131 with whole-sample top-5% days; this rule uses only earlier days) |
 | Count: elections | pass | 8 presidential and 9 midterm since 1994 (write-up: 8 and 9, before the Nov 3, 2026 midterm) |
@@ -57,11 +57,11 @@ Run: 2026-12-22. Written by `scripts/build_event_data.py`. Event types: `docs/ev
 | Count: Sharadar code 71 | pass | 295,310 rows now vs 294,387 in the Nov 27 source check |
 | Count: dividend cut of 25% or more | pass | 2,017 (write-up: 3,137; differences come from the point-in-time rules and one row per company and day) |
 | Count: dividend stopped (no payment for 200 days) | pass | 1,173 (write-up: 994; differences come from the point-in-time rules and one row per company and day) |
-| Count: target: deal completed | pass | 7,538 (write-up: 8,270; differences come from the point-in-time rules and one row per company and day) |
+| Count: target: deal completed | pass | 7,540 (write-up: 8,270; differences come from the point-in-time rules and one row per company and day) |
 | Count: delisted after bankruptcy or liquidation | pass | 3,347 (write-up: 3,337; differences come from the point-in-time rules and one row per company and day) |
 | Count: delisted by the exchange or regulator | pass | 1,078 (write-up: 1,010; differences come from the point-in-time rules and one row per company and day) |
 | Count: Guidance changes (main rows) | pass | 19,691 company events |
-| Count: Mergers and acquisitions (main rows) | pass | 25,251 company events |
+| Count: Mergers and acquisitions (main rows) | pass | 25,257 company events |
 | Count: Leadership changes (main rows) | pass | 45,210 company events |
 | Count: Capital structure breaks (main rows) | pass | 33,474 company events |
 | Count: Accounting and legal trouble (main rows) | pass | 71,274 company events |
@@ -92,10 +92,10 @@ Stock minus its French group (equal-weighted peers). Abs d0 is the median absolu
 | Guidance changes | results release away from the regular schedule (8-K 2.02) | main | 19,691 | 6,661 | 19,371 | 2.372 | 1.255 | 1.89 | -0.552 | -1.189 | 0 |
 | Mergers and acquisitions | acquisition or sale completed, either side (8-K 2.01) | cross-check | 67,254 | 11,742 | 56,064 | 1.618 | 1.255 | 1.29 | -0.135 | -1.018 | 0 |
 | Mergers and acquisitions | tender offer (Sharadar code 37, inferred) | cross-check | 34,952 | 3,915 | 32,381 | 1.228 | 1.255 | 0.98 | 0.078 | -0.679 | 0 |
-| Mergers and acquisitions | buyer: deal announced (from the target's filing) | main | 2,102 | 1,225 | 1,947 | 1.276 | 1.255 | 1.02 | -0.405 | -0.467 | 2,102 |
-| Mergers and acquisitions | buyer: deal completed | main | 5,186 | 2,623 | 4,699 | 1.194 | 1.255 | 0.95 | 0.093 | -0.474 | 0 |
+| Mergers and acquisitions | buyer: deal announced (from the target's filing) | main | 2,104 | 1,225 | 1,949 | 1.276 | 1.255 | 1.02 | -0.407 | -0.459 | 2,104 |
+| Mergers and acquisitions | buyer: deal completed | main | 5,188 | 2,623 | 4,701 | 1.195 | 1.255 | 0.95 | 0.093 | -0.474 | 0 |
 | Mergers and acquisitions | target: deal announced (8-K 1.01 before the deal filing) | main | 4,589 | 4,341 | 4,573 | 3.537 | 1.255 | 2.82 | 3.025 | -0.236 | 4,589 |
-| Mergers and acquisitions | target: deal completed | main | 7,538 | 7,504 | 15 | 0.918 | 1.255 | 0.73 | 2.377 | -4.576 | 0 |
+| Mergers and acquisitions | target: deal completed | main | 7,540 | 7,506 | 16 | 0.918 | 1.255 | 0.73 | 1.387 | -4.576 | 0 |
 | Mergers and acquisitions | target: merger proxy filed | main | 4,968 | 4,654 | 4,937 | 0.836 | 1.255 | 0.67 | -0.046 | -0.739 | 0 |
 | Mergers and acquisitions | target: tender offer filed | main | 868 | 801 | 841 | 0.998 | 1.255 | 0.80 | 0.250 | -0.362 | 0 |
 | Leadership changes | any officer or director change (8-K 5.02) | cross-check | 238,456 | 11,197 | 228,935 | 1.326 | 1.255 | 1.06 | -0.193 | -0.848 | 0 |
@@ -110,7 +110,7 @@ Stock minus its French group (equal-weighted peers). Abs d0 is the median absolu
 | Capital structure breaks | new share offering | main | 24,578 | 3,888 | 24,520 | 1.947 | 1.255 | 1.55 | -1.128 | -1.291 | 0 |
 | Accounting and legal trouble | auditor change (8-K 4.01) | main | 10,735 | 5,005 | 9,847 | 1.669 | 1.255 | 1.33 | -0.424 | -1.935 | 0 |
 | Accounting and legal trouble | auditor change, pre-2004 item | main | 6,818 | 3,567 | 5,029 | 1.820 | 1.255 | 1.45 | -0.311 | -1.692 | 0 |
-| Accounting and legal trouble | delisted by the exchange or regulator | main | 1,078 | 1,078 | 0 | 6.965 | 1.255 | 5.55 |  |  | 0 |
+| Accounting and legal trouble | delisted by the exchange or regulator | main | 1,078 | 1,078 | 0 | 6.926 | 1.255 | 5.52 |  |  | 0 |
 | Accounting and legal trouble | delisting or listing-rule notice (8-K 3.01) | main | 25,351 | 7,759 | 21,191 | 2.446 | 1.255 | 1.95 | -1.287 | -3.455 | 0 |
 | Accounting and legal trouble | late annual report notice (NT 10-K) | main | 9,033 | 4,516 | 8,888 | 2.123 | 1.255 | 1.69 | -0.809 | -2.650 | 0 |
 | Accounting and legal trouble | late quarterly report notice (NT 10-Q) | main | 13,230 | 4,753 | 13,027 | 1.888 | 1.255 | 1.51 | -0.534 | -3.509 | 0 |

@@ -30,7 +30,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MVP_LIST = ROOT / "config" / "mvp_list.csv"
-SECTIONS = ["What can move this stock", "Economy", "Business outlook", "Product strategy", "Financials"]
+SECTIONS = ["Summary", "Economy", "Business and financials", "Product strategy", "Analysts and investors"]
 
 
 class FirstView(HTMLParser):
@@ -93,12 +93,12 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("dist", type=Path)
     ap.add_argument("--min-pages", type=int, default=70)
-    # The stock page design approved Dec 16 (Business outlook, Product strategy
-    # and Financials, each with its numbers and quotes up front) runs to about
-    # 400 words before anything is opened (430 with chart labels). Real
-    # companies' quotes run longer than the design's samples (up to 455 words
-    # on the first SEC run); the limit keeps pages near the design.
-    ap.add_argument("--max-words", type=int, default=480)
+    # The professional template approved Dec 17 (summary table, key numbers,
+    # Business and financials, Product strategy, Analysts and investors, each
+    # with its numbers up front) runs to about 780 words before anything is
+    # opened. Real companies' quotes run longer than the design's samples;
+    # the limit keeps pages near the design.
+    ap.add_argument("--max-words", type=int, default=900)
     a = ap.parse_args()
     d = a.dist
     with MVP_LIST.open(newline="") as f:
@@ -132,7 +132,7 @@ def main() -> int:
         if re.search(r"\[[^\]]{1,40}\]", text):
             bad.append(f"{t}: bracketed placeholder text on the page")
         want = [x.strip() for x in mvp[t]["indexes"].split(";") if x.strip()]
-        sub = re.search(r'<div class="who">.*?<p class="small">(.*?)</p>', s, re.S)
+        sub = re.search(r'<div class="who">.*?<p class="tk">(.*?)</p>', s, re.S)
         shown = html.unescape(sub.group(1)) if sub else ""
         for ix in want:
             if ix not in shown:

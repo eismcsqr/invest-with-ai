@@ -39,6 +39,8 @@ on:
       - scripts/edgar_fundamentals.py
       - scripts/stock_sections.py
       - scripts/sections_view.py
+      - scripts/market_data.py
+      - scripts/market_view.py
       - config/mvp_list.csv
       - config/sic48_groups.csv
       - results/stock_mapping/**
@@ -109,6 +111,25 @@ jobs:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
         run: python scripts/stock_sections.py
 
+      # Downloads that never change (Form 4 XML, 13F and fails-to-deliver
+      # files), kept between runs.
+      - name: Restore market data cache
+        uses: actions/cache@v4
+        with:
+          path: raw/market_cache
+          key: market-${{ github.run_id }}
+          restore-keys: market-
+
+      # Analysts and investors: short interest (FINRA), insider trades (SEC
+      # Form 4) and fund holdings (SEC 13F). A source that fails leaves its
+      # part out ("Not available this week"); it never stops the build.
+      - name: Analysts and investors data (FINRA, SEC)
+        continue-on-error: true
+        timeout-minutes: 30
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python scripts/market_data.py
+
       - name: Build site
         id: build_site
         run: python scripts/build_site.py --out dist
@@ -138,7 +159,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: sections-data
-          path: raw/sections/sections_*.json
+          path: |
+            raw/sections/sections_*.json
+            raw/market/market_*.json
           if-no-files-found: ignore
           retention-days: 14
 

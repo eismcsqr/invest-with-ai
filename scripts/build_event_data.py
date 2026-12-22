@@ -536,6 +536,7 @@ def pull_regulation(industry: list) -> None:
     unmapped = Counter()
     per_year = []
     total_api = 0
+    scheduled = 0
     for y in range(1995, TODAY.year + 1):
         params = {"conditions[publication_date][year]": y, "conditions[type][]": "RULE",
                   "conditions[significant]": 1}
@@ -547,6 +548,11 @@ def pull_regulation(industry: list) -> None:
         for r in res:
             d = ces.to_date(r.get("publication_date"))
             if not d:
+                continue
+            if d > TODAY:
+                # The Federal Register lists rules a day or two before they are
+                # published. Leave them for next week's pull, once they're out.
+                scheduled += 1
                 continue
             ags = r.get("agencies") or []
             child = [a for a in ags if a.get("parent_id")]
@@ -577,6 +583,9 @@ def pull_regulation(industry: list) -> None:
           f"{got:,} rules read; the API counts {total_api:,}"
           + (f"; short years: {', '.join(short)}" if short else "")
           + " (write-up: 9,521)")
+    if scheduled:
+        notes.append(f"Regulation: {scheduled} rules scheduled for publication after {TODAY} "
+                     "left for the next pull.")
     mapped = sum(1 for e in industry if e["role"] == "main")
     check("Regulation: rules tied to an industry group", mapped >= 0.5 * max(got, 1),
           f"{mapped:,} of {got:,} ({100 * mapped / max(got, 1):.0f}%) map to a French group through "

@@ -1,35 +1,35 @@
 type,subtype,role,source,events,companies,first,last,with_returns,median_abs_abn_d0_pct,ordinary_median_abs_d0_pct,ratio,median_abn_d01_pct,mean_abn_d01_pct,median_abn_post20_pct,picked_with_later_filing
-Guidance changes,"Reg FD disclosure away from results, mostly presentations (8-K 7.01)",cross-check,Sharadar 8-K events,148776,7727,2005-09-07,2026-12-11,146928,1.330,1.255,1.06,0.007,0.461,-0.532,0
-Guidance changes,results release away from the regular schedule (8-K 2.02),main,Sharadar 8-K events,19680,6658,2005-09-06,2026-12-10,19367,2.374,1.255,1.89,-0.550,-0.648,-1.185,0
-Mergers and acquisitions,"acquisition or sale completed, either side (8-K 2.01)",cross-check,Sharadar 8-K events,67203,11726,1994-01-04,2026-12-11,56043,1.618,1.255,1.29,-0.135,2.997,-1.016,0
-Mergers and acquisitions,"tender offer (Sharadar code 37, inferred)",cross-check,Sharadar 8-K events,34900,3908,2000-01-24,2026-12-11,32366,1.227,1.255,0.98,0.078,1.913,-0.681,0
-Mergers and acquisitions,buyer: deal announced (from the target's filing),main,Sharadar corporate actions + 8-K events,2101,1224,2004-08-24,2026-10-08,1946,1.274,1.255,1.02,-0.406,-0.498,-0.461,2101
-Mergers and acquisitions,buyer: deal completed,main,Sharadar corporate actions,5185,2622,1998-01-07,2026-12-02,4698,1.195,1.255,0.95,0.095,0.294,-0.461,0
-Mergers and acquisitions,target: deal announced (8-K 1.01 before the deal filing),main,Sharadar 8-K events + SEC EDGAR,4580,4332,2004-08-24,2026-11-23,4564,3.549,1.255,2.83,3.032,15.198,-0.238,4580
-Mergers and acquisitions,target: deal completed,main,Sharadar corporate actions,7535,7501,1998-01-07,2026-12-09,15,0.918,1.255,0.73,2.377,-2.045,-4.576,0
-Mergers and acquisitions,target: merger proxy filed,main,SEC EDGAR PREM14A/DEFM14A,4960,4646,2001-01-02,2026-12-10,4931,0.836,1.255,0.67,-0.046,0.417,-0.738,0
-Mergers and acquisitions,target: tender offer filed,main,SEC EDGAR SC TO-T,866,800,2001-01-02,2026-11-25,842,0.998,1.255,0.80,0.251,2.327,-0.368,0
-Leadership changes,any officer or director change (8-K 5.02),cross-check,Sharadar 8-K events,238156,11188,1994-12-05,2026-12-11,228651,1.325,1.255,1.06,-0.192,-0.041,-0.848,0
-Leadership changes,CEO exit (effective immediately),main,SEC EDGAR 8-K item 5.02 text,4490,3136,2004-08-27,2026-12-11,4341,1.696,1.255,1.35,-0.248,1.288,-1.258,0
-Leadership changes,CEO exit (other wording),main,SEC EDGAR 8-K item 5.02 text,31107,8025,2004-08-23,2026-12-11,29551,1.384,1.255,1.10,-0.260,0.117,-0.816,0
-Leadership changes,CFO exit (effective immediately),main,SEC EDGAR 8-K item 5.02 text,878,712,2004-10-20,2026-12-08,862,1.782,1.255,1.42,-0.306,-0.429,-1.809,0
-Leadership changes,CFO exit (other wording),main,SEC EDGAR 8-K item 5.02 text,8655,4206,2004-08-24,2026-12-10,8545,1.268,1.255,1.01,-0.330,-0.356,-0.726,0
-Capital structure breaks,dividend cut of 25% or more,main,Sharadar corporate actions: dividends,2016,1465,1998-11-04,2026-12-01,1997,1.335,1.255,1.06,-0.127,0.046,-1.146,0
-Capital structure breaks,dividend stopped (no payment for 200 days),main,Sharadar corporate actions: dividends,1171,1074,1999-05-03,2026-12-08,1156,1.700,1.255,1.35,-0.363,-0.321,-1.274,0
-Capital structure breaks,first dividend,main,Sharadar corporate actions: dividends,1636,1636,2000-01-27,2026-12-07,1616,1.272,1.255,1.01,0.449,0.781,-0.750,0
-Capital structure breaks,new share offering,main,SEC EDGAR 424B4,4064,2490,2001-01-04,2026-12-09,4045,2.900,1.255,2.31,-0.789,-1.557,-1.787,0
-Capital structure breaks,new share offering,main,SEC EDGAR 424B5,24552,3884,2001-01-08,2026-12-11,24490,1.944,1.255,1.55,-1.126,-2.586,-1.295,0
-Accounting and legal trouble,auditor change (8-K 4.01),main,Sharadar 8-K events,10721,5000,2004-08-23,2026-12-11,9838,1.669,1.255,1.33,-0.422,0.741,-1.928,0
-Accounting and legal trouble,"auditor change, pre-2004 item",main,Sharadar 8-K events,6815,3565,1994-01-13,2004-08-20,5029,1.820,1.255,1.45,-0.311,0.011,-1.688,0
-Accounting and legal trouble,delisted by the exchange or regulator,main,Sharadar corporate actions,1072,1072,1997-12-31,2026-12-08,0,6.913,1.255,5.51,,,,0
-Accounting and legal trouble,delisting or listing-rule notice (8-K 3.01),main,Sharadar 8-K events,25296,7747,2004-08-24,2026-12-11,21151,2.444,1.255,1.95,-1.287,-2.455,-3.448,0
-Accounting and legal trouble,late annual report notice (NT 10-K),main,SEC EDGAR NT 10-K,9028,4514,2001-01-02,2026-12-01,8888,2.123,1.255,1.69,-0.809,-0.987,-2.650,0
-Accounting and legal trouble,late quarterly report notice (NT 10-Q),main,SEC EDGAR NT 10-Q,13214,4750,2001-01-16,2026-12-10,13023,1.889,1.255,1.51,-0.534,-0.855,-3.489,0
-Accounting and legal trouble,restatement: past results no longer reliable (8-K 4.02),main,Sharadar 8-K events,5020,3170,2004-08-24,2026-11-25,4846,1.479,1.255,1.18,-0.575,-1.515,-0.986,0
-Distress and restructuring,bankruptcy or receivership (8-K 1.03),main,Sharadar 8-K events,3128,1720,1994-01-05,2026-12-11,1539,6.605,1.255,5.26,-4.072,-14.583,-6.064,0
-Distress and restructuring,debt default or acceleration trigger (8-K 2.04),main,Sharadar 8-K events,3245,1849,2004-08-26,2026-12-10,2843,2.256,1.255,1.80,-1.297,-7.311,-2.729,0
-Distress and restructuring,delisted after bankruptcy or liquidation,main,Sharadar corporate actions,3344,3344,1998-01-06,2026-12-03,0,4.454,1.255,3.55,,,,0
-Distress and restructuring,"layoffs, closures or exit costs (8-K 2.05)",main,Sharadar 8-K events,7566,2951,2004-08-24,2026-12-10,7446,1.836,1.255,1.46,-0.562,-1.644,-1.081,0
-Activist stakes,"13D stake (Sharadar code 35, inferred)",cross-check,Sharadar 8-K events,156208,13897,1993-11-08,2026-12-11,135096,1.582,1.255,1.26,0.020,0.732,-1.197,0
-Activist stakes,13D stake of 5% or more,main,SEC EDGAR SC 13D,21138,8968,2001-01-02,2024-12-17,20890,1.705,1.255,1.36,0.298,1.440,-1.204,0
-Activist stakes,13D stake of 5% or more,main,SEC EDGAR SCHEDULE 13D,1588,1237,2024-02-12,2026-12-11,1532,2.148,1.255,1.71,0.145,1.469,-2.259,0
+Guidance changes,"Reg FD disclosure away from results, mostly presentations (8-K 7.01)",cross-check,Sharadar 8-K events,148980,7733,2005-09-07,2026-12-18,147131,1.330,1.254,1.06,0.006,0.464,-0.529,0
+Guidance changes,results release away from the regular schedule (8-K 2.02),main,Sharadar 8-K events,19687,6659,2005-09-06,2026-12-18,19370,2.372,1.254,1.89,-0.552,-0.649,-1.189,0
+Mergers and acquisitions,"acquisition or sale completed, either side (8-K 2.01)",cross-check,Sharadar 8-K events,67239,11736,1994-01-04,2026-12-18,56059,1.618,1.254,1.29,-0.136,2.994,-1.018,0
+Mergers and acquisitions,"tender offer (Sharadar code 37, inferred)",cross-check,Sharadar 8-K events,34928,3911,2000-01-24,2026-12-18,32377,1.228,1.254,0.98,0.078,1.915,-0.680,0
+Mergers and acquisitions,buyer: deal announced (from the target's filing),main,Sharadar corporate actions + 8-K events,2102,1225,2004-08-24,2026-10-08,1947,1.276,1.254,1.02,-0.405,-0.491,-0.467,2102
+Mergers and acquisitions,buyer: deal completed,main,Sharadar corporate actions,5186,2623,1998-01-07,2026-12-17,4699,1.194,1.254,0.95,0.093,0.294,-0.474,0
+Mergers and acquisitions,target: deal announced (8-K 1.01 before the deal filing),main,Sharadar 8-K events + SEC EDGAR,4586,4338,2004-08-24,2026-11-24,4570,3.539,1.254,2.82,3.026,15.181,-0.237,4586
+Mergers and acquisitions,target: deal completed,main,Sharadar corporate actions,7538,7504,1998-01-07,2026-12-17,15,0.918,1.254,0.73,2.377,-2.045,-4.576,0
+Mergers and acquisitions,target: merger proxy filed,main,SEC EDGAR PREM14A/DEFM14A,4966,4652,2001-01-02,2026-12-18,4935,0.836,1.254,0.67,-0.046,0.418,-0.739,0
+Mergers and acquisitions,target: tender offer filed,main,SEC EDGAR SC TO-T,867,800,2001-01-02,2026-11-25,841,0.995,1.254,0.79,0.250,2.323,-0.363,0
+Leadership changes,any officer or director change (8-K 5.02),cross-check,Sharadar 8-K events,238408,11192,1994-12-05,2026-12-18,228870,1.326,1.254,1.06,-0.193,-0.042,-0.848,0
+Leadership changes,CEO exit (effective immediately),main,SEC EDGAR 8-K item 5.02 text,4499,3137,2004-08-27,2026-12-18,4352,1.697,1.254,1.35,-0.249,1.278,-1.265,0
+Leadership changes,CEO exit (other wording),main,SEC EDGAR 8-K item 5.02 text,31152,8031,2004-08-23,2026-12-18,29587,1.384,1.254,1.10,-0.263,0.113,-0.816,0
+Leadership changes,CFO exit (effective immediately),main,SEC EDGAR 8-K item 5.02 text,879,713,2004-10-20,2026-12-17,863,1.782,1.254,1.42,-0.312,-0.431,-1.809,0
+Leadership changes,CFO exit (other wording),main,SEC EDGAR 8-K item 5.02 text,8665,4208,2004-08-24,2026-12-18,8554,1.269,1.254,1.01,-0.332,-0.359,-0.731,0
+Capital structure breaks,dividend cut of 25% or more,main,Sharadar corporate actions: dividends,2017,1466,1998-11-04,2026-12-15,1998,1.336,1.254,1.07,-0.128,0.045,-1.137,0
+Capital structure breaks,dividend stopped (no payment for 200 days),main,Sharadar corporate actions: dividends,1172,1075,1999-05-03,2026-12-14,1157,1.695,1.254,1.35,-0.361,-0.320,-1.274,0
+Capital structure breaks,first dividend,main,Sharadar corporate actions: dividends,1638,1638,2000-01-27,2026-12-18,1616,1.270,1.254,1.01,0.449,0.781,-0.748,0
+Capital structure breaks,new share offering,main,SEC EDGAR 424B4,4067,2491,2001-01-04,2026-12-18,4047,2.904,1.254,2.32,-0.789,-1.569,-1.786,0
+Capital structure breaks,new share offering,main,SEC EDGAR 424B5,24574,3887,2001-01-08,2026-12-18,24516,1.947,1.254,1.55,-1.128,-2.587,-1.291,0
+Accounting and legal trouble,auditor change (8-K 4.01),main,Sharadar 8-K events,10733,5004,2004-08-23,2026-12-18,9843,1.669,1.254,1.33,-0.424,0.730,-1.936,0
+Accounting and legal trouble,"auditor change, pre-2004 item",main,Sharadar 8-K events,6816,3566,1994-01-13,2004-08-20,5029,1.820,1.254,1.45,-0.311,0.011,-1.692,0
+Accounting and legal trouble,delisted by the exchange or regulator,main,Sharadar corporate actions,1077,1077,1997-12-31,2026-12-17,0,6.965,1.254,5.56,,,,0
+Accounting and legal trouble,delisting or listing-rule notice (8-K 3.01),main,Sharadar 8-K events,25331,7757,2004-08-24,2026-12-18,21185,2.446,1.254,1.95,-1.287,-2.455,-3.453,0
+Accounting and legal trouble,late annual report notice (NT 10-K),main,SEC EDGAR NT 10-K,9032,4515,2001-01-02,2026-12-01,8888,2.123,1.254,1.69,-0.809,-0.987,-2.650,0
+Accounting and legal trouble,late quarterly report notice (NT 10-Q),main,SEC EDGAR NT 10-Q,13223,4752,2001-01-16,2026-12-16,13027,1.888,1.254,1.51,-0.534,-0.857,-3.509,0
+Accounting and legal trouble,restatement: past results no longer reliable (8-K 4.02),main,Sharadar 8-K events,5027,3171,2004-08-24,2026-12-18,4849,1.479,1.254,1.18,-0.575,-1.518,-0.983,0
+Distress and restructuring,bankruptcy or receivership (8-K 1.03),main,Sharadar 8-K events,3130,1721,1994-01-05,2026-12-18,1541,6.591,1.254,5.26,-4.073,-14.562,-6.063,0
+Distress and restructuring,debt default or acceleration trigger (8-K 2.04),main,Sharadar 8-K events,3249,1852,2004-08-26,2026-12-18,2844,2.255,1.254,1.80,-1.295,-7.305,-2.742,0
+Distress and restructuring,delisted after bankruptcy or liquidation,main,Sharadar corporate actions,3347,3347,1998-01-06,2026-12-16,0,4.466,1.254,3.56,,,,0
+Distress and restructuring,"layoffs, closures or exit costs (8-K 2.05)",main,Sharadar 8-K events,7567,2952,2004-08-24,2026-12-14,7447,1.836,1.254,1.46,-0.562,-1.646,-1.081,0
+Activist stakes,"13D stake (Sharadar code 35, inferred)",cross-check,Sharadar 8-K events,156338,13904,1993-11-08,2026-12-18,135184,1.583,1.254,1.26,0.020,0.731,-1.197,0
+Activist stakes,13D stake of 5% or more,main,SEC EDGAR SC 13D,21140,8970,2001-01-02,2024-12-17,20889,1.705,1.254,1.36,0.297,1.440,-1.203,0
+Activist stakes,13D stake of 5% or more,main,SEC EDGAR SCHEDULE 13D,1603,1247,2024-02-12,2026-12-18,1545,2.167,1.254,1.73,0.128,1.432,-2.205,0

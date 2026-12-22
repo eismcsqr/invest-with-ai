@@ -1,37 +1,39 @@
 what,value,companies,share
-lean,Neutral readings,2491,45.4
-lean,The readings lean favorable,1090,19.9
-lean,The readings lean unfavorable,1086,19.8
-lean,Not enough to call,452,8.2
-lean,Mixed readings,366,6.7
-company,In line with peers,2406,43.9
-company,Below peers,1256,22.9
-company,Above peers,869,15.8
-company,Not scored,775,14.1
-company,Well below peers,163,3.0
+lean,The readings lean unfavorable,1991,36.3
+lean,Neutral readings,1463,26.7
+lean,The readings lean favorable,1230,22.4
+lean,Mixed readings,763,13.9
+lean,Not enough to call,35,0.6
+company,In line with peers,2387,43.5
+company,Below peers,1274,23.2
+company,Above peers,883,16.1
+company,Not scored,768,14.0
+company,Well below peers,154,2.8
 company,Well above peers,16,0.3
-macro,Neutral,4079,74.4
-macro,Headwind,1266,23.1
-macro,Strong headwind,128,2.3
-macro,Strong tailwind,12,0.2
-industry,Neutral,3251,59.3
-industry,Headwind,1355,24.7
+macro,Neutral,2397,43.7
+macro,Strong headwind,1425,26.0
+macro,Headwind,837,15.3
+macro,Strong tailwind,811,14.8
+macro,Tailwind,12,0.2
+industry,Neutral,3247,59.2
+industry,Headwind,1356,24.7
 industry,Tailwind,879,16.0
-used,company + industry,1663,30.3
-used,industry,848,15.5
-used,company + macro,786,14.3
-used,macro,760,13.9
-used,company,617,11.2
-used,none,452,8.2
-used,company + industry + macro,282,5.1
-used,industry + macro,77,1.4
-conf,macro: Low,3580,65.3
-conf,industry: Medium,2870,52.3
-conf,company: Medium,2656,48.4
-conf,industry: Low,2615,47.7
-conf,macro: Medium,1905,34.7
+used,company + macro,1369,25.0
+used,macro,1174,21.4
+used,company + industry,988,18.0
+used,company + industry + macro,957,17.5
+used,industry,558,10.2
+used,industry + macro,363,6.6
+used,company,38,0.7
+used,none,35,0.6
+conf,macro: Medium,3432,62.6
+conf,industry: Medium,2866,52.3
+conf,company: Medium,2659,48.5
+conf,industry: Low,2616,47.7
+conf,macro: Low,1619,29.5
 conf,company: Low,1362,24.8
-conf,company: not scored,775,14.1
-conf,company: High,692,12.6
-price,TradingView symbol,5472,99.8
+conf,company: not scored,768,14.0
+conf,company: High,693,12.6
+conf,macro: High,431,7.9
+price,TradingView symbol,5469,99.8
 price,no symbol (no chart),13,0.2

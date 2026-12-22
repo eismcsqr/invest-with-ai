@@ -1,10 +1,10 @@
 detailed_group,factor,companies,with_reading,with_reading_pct,plus1,plus_half,zero,minus_half,minus1,high_confidence,medium_confidence,low_confidence
-(none),growth,104,14,13.5,3,5,2,0,4,0,0,14
-(none),profitability,104,26,25.0,3,6,1,6,10,0,0,26
-(none),balance,104,23,22.1,0,4,5,7,7,0,0,23
-(none),capital,104,25,24.0,0,3,8,8,6,0,0,25
-(none),surprise,104,0,0.0,0,0,0,0,0,0,0,0
-(none),owner,104,104,100.0,0,7,83,7,7,0,0,104
+(none),growth,107,14,13.1,3,5,2,0,4,0,0,14
+(none),profitability,107,26,24.3,3,6,1,6,10,0,0,26
+(none),balance,107,23,21.5,0,4,5,7,7,0,0,23
+(none),capital,107,25,23.4,0,3,8,8,6,0,0,25
+(none),surprise,107,0,0.0,0,0,0,0,0,0,0,0
+(none),owner,107,107,100.0,0,7,86,7,7,0,0,107
 Agriculture,growth,22,18,81.8,2,5,5,3,3,0,0,18
 Agriculture,profitability,22,20,90.9,0,7,4,5,4,0,0,20
 Agriculture,balance,22,19,86.4,1,5,5,7,1,0,13,6
@@ -16,7 +16,7 @@ Aircraft,profitability,38,29,76.3,0,10,8,6,5,0,22,7
 Aircraft,balance,38,26,68.4,0,5,11,7,3,23,0,3
 Aircraft,capital,38,33,86.8,1,9,11,5,7,27,0,6
 Aircraft,surprise,38,37,97.4,6,6,8,11,6,0,31,6
-Aircraft,owner,38,38,100.0,0,5,16,14,3,0,31,7
+Aircraft,owner,38,38,100.0,0,5,16,15,2,0,31,7
 Almost Nothing,growth,14,12,85.7,0,2,4,5,1,0,0,12
 Almost Nothing,profitability,14,12,85.7,0,3,3,2,4,0,0,12
 Almost Nothing,balance,14,11,78.6,0,1,5,1,4,0,7,4
@@ -26,38 +26,38 @@ Almost Nothing,owner,14,14,100.0,0,3,4,7,0,0,0,14
 Apparel,growth,41,40,97.6,2,10,11,11,6,0,33,7
 Apparel,profitability,41,40,97.6,0,9,15,9,7,0,32,8
 Apparel,balance,41,40,97.6,0,8,20,10,2,33,0,7
-Apparel,capital,41,40,97.6,2,7,14,10,7,33,0,7
+Apparel,capital,41,40,97.6,2,8,13,9,8,33,0,7
 Apparel,surprise,41,40,97.6,8,9,8,8,7,0,34,6
 Apparel,owner,41,41,100.0,0,10,11,17,3,0,33,8
-Automobiles and Trucks,growth,85,77,90.6,5,20,26,21,5,0,61,16
+Automobiles and Trucks,growth,85,77,90.6,5,21,24,22,5,0,61,16
 Automobiles and Trucks,profitability,85,79,92.9,5,16,21,26,11,0,51,28
-Automobiles and Trucks,balance,85,79,92.9,2,17,26,24,10,60,0,19
-Automobiles and Trucks,capital,85,81,95.3,4,18,21,21,17,51,10,20
-Automobiles and Trucks,surprise,85,79,92.9,14,13,23,15,14,0,61,18
-Automobiles and Trucks,owner,85,85,100.0,0,19,32,29,5,0,63,22
+Automobiles and Trucks,balance,85,79,92.9,2,16,27,24,10,60,0,19
+Automobiles and Trucks,capital,85,81,95.3,5,16,24,19,17,52,10,19
+Automobiles and Trucks,surprise,85,80,94.1,15,12,23,15,15,0,63,17
+Automobiles and Trucks,owner,85,85,100.0,0,19,32,29,5,0,64,21
 Banking,growth,466,411,88.2,22,101,157,83,48,0,367,44
 Banking,profitability,466,428,91.8,23,123,143,77,62,0,401,27
 Banking,balance,466,439,94.2,66,90,129,115,39,411,0,28
 Banking,capital,466,439,94.2,62,85,116,114,62,402,9,28
 Banking,surprise,466,426,91.4,82,87,85,88,84,0,398,28
-Banking,owner,466,465,99.8,0,66,208,162,29,0,411,54
+Banking,owner,466,465,99.8,0,67,207,161,30,0,411,54
 Beer & Liquor,growth,23,18,78.3,0,5,7,3,3,0,0,18
 Beer & Liquor,profitability,23,18,78.3,0,4,4,7,3,0,0,18
 Beer & Liquor,balance,23,19,82.6,0,5,3,6,5,0,11,8
-Beer & Liquor,capital,23,19,82.6,1,4,3,5,6,0,12,7
+Beer & Liquor,capital,23,19,82.6,1,3,4,5,6,0,12,7
 Beer & Liquor,surprise,23,20,87.0,3,2,8,3,4,0,0,20
 Beer & Liquor,owner,23,23,100.0,0,5,10,6,2,0,0,23
-Business Services,growth,686,595,86.7,39,153,202,127,74,0,436,159
-Business Services,profitability,686,634,92.4,11,162,172,176,113,0,460,174
-Business Services,balance,686,605,88.2,44,108,212,142,99,359,94,152
-Business Services,capital,686,654,95.3,31,132,202,167,122,465,15,174
-Business Services,surprise,686,651,94.9,107,120,165,147,112,0,491,160
-Business Services,owner,686,686,100.0,0,97,320,212,57,0,490,196
+Business Services,growth,686,597,87.0,39,154,201,128,75,0,438,159
+Business Services,profitability,686,636,92.7,11,162,172,175,116,0,462,174
+Business Services,balance,686,607,88.5,44,107,213,143,100,359,94,154
+Business Services,capital,686,656,95.6,29,137,198,171,121,466,15,175
+Business Services,surprise,686,653,95.2,108,119,167,147,112,0,492,161
+Business Services,owner,686,686,100.0,0,97,320,212,57,0,491,195
 Business Supplies,growth,17,17,100.0,0,4,6,6,1,0,0,17
 Business Supplies,profitability,17,17,100.0,0,5,4,6,2,0,0,17
 Business Supplies,balance,17,17,100.0,0,5,5,2,5,0,14,3
 Business Supplies,capital,17,17,100.0,0,4,8,5,0,0,14,3
-Business Supplies,surprise,17,16,94.1,3,3,4,3,3,0,0,16
+Business Supplies,surprise,17,15,88.2,3,2,5,2,3,0,0,15
 Business Supplies,owner,17,17,100.0,0,3,8,5,1,0,0,17
 Candy & Soda,growth,11,8,72.7,0,3,1,3,1,0,0,8
 Candy & Soda,profitability,11,8,72.7,0,5,1,1,1,0,0,8
@@ -66,11 +66,11 @@ Candy & Soda,capital,11,8,72.7,0,1,4,3,0,0,8,0
 Candy & Soda,surprise,11,8,72.7,3,1,1,1,2,0,0,8
 Candy & Soda,owner,11,11,100.0,0,1,6,4,0,0,0,11
 Chemicals,growth,82,76,92.7,10,18,18,18,12,0,63,13
-Chemicals,profitability,82,77,93.9,1,23,21,22,10,0,63,14
+Chemicals,profitability,82,77,93.9,1,23,19,24,10,0,63,14
 Chemicals,balance,82,76,92.7,1,20,25,19,11,65,0,11
-Chemicals,capital,82,80,97.6,1,22,26,13,18,66,0,14
-Chemicals,surprise,82,79,96.3,14,15,19,16,15,0,66,13
-Chemicals,owner,82,82,100.0,0,18,30,28,6,0,66,16
+Chemicals,capital,82,80,97.6,2,20,26,14,18,65,0,15
+Chemicals,surprise,82,79,96.3,14,15,21,14,15,0,65,14
+Chemicals,owner,82,82,100.0,0,18,30,28,6,0,65,17
 Coal,growth,8,8,100.0,1,0,1,6,0,0,0,8
 Coal,profitability,8,8,100.0,0,3,1,4,0,0,0,8
 Coal,balance,8,8,100.0,0,2,3,3,0,0,7,1
@@ -79,70 +79,70 @@ Coal,surprise,8,8,100.0,3,2,1,1,1,0,0,8
 Coal,owner,8,8,100.0,0,0,1,6,1,0,0,8
 Communication,growth,82,63,76.8,2,17,19,17,8,0,50,13
 Communication,profitability,82,70,85.4,1,20,23,11,15,0,53,17
-Communication,balance,82,66,80.5,2,13,29,10,12,54,0,12
-Communication,capital,82,72,87.8,0,19,35,11,7,55,0,17
-Communication,surprise,82,71,86.6,11,13,14,20,13,0,55,16
-Communication,owner,82,82,100.0,0,13,45,17,7,0,55,27
-Computers,growth,92,85,92.4,9,17,26,27,6,0,64,21
-Computers,profitability,92,85,92.4,0,21,27,30,7,0,67,18
-Computers,balance,92,85,92.4,1,18,36,14,16,58,9,18
-Computers,capital,92,90,97.8,6,14,33,21,16,68,3,19
-Computers,surprise,92,89,96.7,13,18,21,21,16,0,71,18
-Computers,owner,92,92,100.0,0,13,34,36,9,0,73,19
-Construction,growth,67,60,89.6,7,13,17,15,8,0,45,15
-Construction,profitability,67,64,95.5,5,12,15,20,12,0,48,16
-Construction,balance,67,54,80.6,4,8,20,10,12,38,0,16
-Construction,capital,67,64,95.5,5,8,26,14,11,48,0,16
-Construction,surprise,67,66,98.5,14,14,15,13,10,0,50,16
-Construction,owner,67,67,100.0,0,11,29,23,4,0,50,17
+Communication,balance,82,66,80.5,2,12,28,12,12,53,0,13
+Communication,capital,82,72,87.8,0,19,35,11,7,54,0,18
+Communication,surprise,82,71,86.6,11,13,13,22,12,0,54,17
+Communication,owner,82,82,100.0,0,13,45,17,7,0,54,28
+Computers,growth,92,85,92.4,9,17,27,26,6,0,64,21
+Computers,profitability,92,85,92.4,0,21,26,31,7,0,67,18
+Computers,balance,92,85,92.4,1,18,35,15,16,58,9,18
+Computers,capital,92,90,97.8,6,14,34,21,15,68,3,19
+Computers,surprise,92,90,97.8,14,17,22,20,17,0,72,18
+Computers,owner,92,92,100.0,0,13,34,35,10,0,73,19
+Construction,growth,67,60,89.6,7,13,17,14,9,0,45,15
+Construction,profitability,67,64,95.5,5,13,13,20,13,0,48,16
+Construction,balance,67,54,80.6,4,8,20,9,13,38,0,16
+Construction,capital,67,64,95.5,5,7,26,15,11,48,0,16
+Construction,surprise,67,65,97.0,13,14,15,13,10,0,50,15
+Construction,owner,67,67,100.0,0,10,30,22,5,0,50,17
 Construction Materials,growth,60,53,88.3,5,13,13,18,4,0,42,11
 Construction Materials,profitability,60,55,91.7,0,18,16,11,10,0,42,13
 Construction Materials,balance,60,54,90.0,5,8,20,13,8,44,0,10
 Construction Materials,capital,60,55,91.7,3,13,20,11,8,43,1,11
 Construction Materials,surprise,60,57,95.0,8,9,15,13,12,0,44,13
-Construction Materials,owner,60,60,100.0,0,11,24,21,4,0,45,15
-Consumer Goods,growth,59,56,94.9,7,13,21,12,3,0,44,12
-Consumer Goods,profitability,59,56,94.9,0,21,13,13,9,0,43,13
-Consumer Goods,balance,59,56,94.9,3,8,27,14,4,43,1,12
-Consumer Goods,capital,59,57,96.6,2,14,19,12,10,44,0,13
-Consumer Goods,surprise,59,56,94.9,11,9,14,11,11,0,44,12
-Consumer Goods,owner,59,59,100.0,0,10,25,20,4,0,45,14
+Construction Materials,owner,60,60,100.0,0,11,23,22,4,0,45,15
+Consumer Goods,growth,60,56,93.3,7,13,21,12,3,0,44,12
+Consumer Goods,profitability,60,56,93.3,0,21,13,13,9,0,43,13
+Consumer Goods,balance,60,56,93.3,3,8,27,14,4,43,1,12
+Consumer Goods,capital,60,57,95.0,2,12,21,12,10,44,0,13
+Consumer Goods,surprise,60,56,93.3,11,9,14,11,11,0,44,12
+Consumer Goods,owner,60,60,100.0,0,10,26,20,4,0,45,15
 Defense,growth,16,12,75.0,2,2,4,4,0,0,0,12
 Defense,profitability,16,15,93.8,1,3,5,5,1,0,0,15
 Defense,balance,16,14,87.5,1,7,1,2,3,0,13,1
 Defense,capital,16,15,93.8,1,4,3,7,0,0,14,1
 Defense,surprise,16,15,93.8,3,3,3,3,3,0,0,15
 Defense,owner,16,16,100.0,0,2,9,2,3,0,0,16
-Electrical Equipment,growth,75,63,84.0,5,15,16,16,11,0,29,34
-Electrical Equipment,profitability,75,66,88.0,1,15,19,22,9,0,22,44
-Electrical Equipment,balance,75,68,90.7,4,10,21,20,13,38,5,25
-Electrical Equipment,capital,75,70,93.3,1,16,19,17,17,26,19,25
-Electrical Equipment,surprise,75,69,92.0,9,16,25,9,10,0,46,23
-Electrical Equipment,owner,75,75,100.0,0,19,24,25,7,0,47,28
+Electrical Equipment,growth,74,62,83.8,5,14,16,16,11,0,29,33
+Electrical Equipment,profitability,74,65,87.8,1,15,19,22,8,0,22,43
+Electrical Equipment,balance,74,67,90.5,4,10,21,19,13,38,5,24
+Electrical Equipment,capital,74,69,93.2,1,16,19,17,16,26,19,24
+Electrical Equipment,surprise,74,67,90.5,9,15,24,9,10,0,46,21
+Electrical Equipment,owner,74,74,100.0,0,19,24,24,7,0,47,27
 Electronic Equipment,growth,199,186,93.5,10,51,47,52,26,0,147,39
-Electronic Equipment,profitability,199,189,95.0,3,53,55,49,29,0,150,39
+Electronic Equipment,profitability,199,189,95.0,3,53,55,50,28,0,150,39
 Electronic Equipment,balance,199,187,94.0,6,34,86,42,19,133,17,37
-Electronic Equipment,capital,199,192,96.5,9,52,55,45,31,148,5,39
-Electronic Equipment,surprise,199,191,96.0,33,37,41,44,36,0,155,36
-Electronic Equipment,owner,199,199,100.0,0,24,92,60,23,0,155,44
-Entertainment,growth,69,58,84.1,2,12,19,16,9,0,40,18
-Entertainment,profitability,69,65,94.2,3,12,17,19,14,0,42,23
-Entertainment,balance,69,60,87.0,3,11,21,18,7,41,1,18
-Entertainment,capital,69,65,94.2,3,11,21,18,12,45,0,20
-Entertainment,surprise,69,64,92.8,11,12,18,11,12,0,45,19
-Entertainment,owner,69,69,100.0,0,12,25,29,3,0,45,24
+Electronic Equipment,capital,199,192,96.5,8,52,55,46,31,148,5,39
+Electronic Equipment,surprise,199,190,95.5,33,37,40,44,36,0,154,36
+Electronic Equipment,owner,199,199,100.0,0,24,92,59,24,0,155,44
+Entertainment,growth,69,58,84.1,1,13,19,16,9,0,41,17
+Entertainment,profitability,69,65,94.2,3,15,14,19,14,0,43,22
+Entertainment,balance,69,60,87.0,3,12,20,18,7,42,1,17
+Entertainment,capital,69,65,94.2,3,11,22,18,11,46,0,19
+Entertainment,surprise,69,64,92.8,9,11,21,11,12,0,46,18
+Entertainment,owner,69,69,100.0,0,12,26,28,3,0,46,23
 Fabricated Products,growth,9,7,77.8,1,1,3,1,1,0,0,7
 Fabricated Products,profitability,9,6,66.7,0,2,2,2,0,0,0,6
 Fabricated Products,balance,9,8,88.9,1,0,4,2,1,0,8,0
 Fabricated Products,capital,9,8,88.9,0,1,2,3,2,0,8,0
 Fabricated Products,surprise,9,8,88.9,0,2,4,1,1,0,0,8
 Fabricated Products,owner,9,9,100.0,0,1,5,2,1,0,0,9
-Food Products,growth,58,51,87.9,7,11,10,15,8,0,36,15
+Food Products,growth,58,52,89.7,7,11,10,16,8,0,37,15
 Food Products,profitability,58,52,89.7,2,10,19,12,9,0,39,13
 Food Products,balance,58,55,94.8,0,6,26,16,7,38,1,16
 Food Products,capital,58,55,94.8,3,7,19,10,16,39,0,16
 Food Products,surprise,58,54,93.1,9,15,13,9,8,0,39,15
-Food Products,owner,58,58,100.0,0,21,17,16,4,0,39,19
+Food Products,owner,58,58,100.0,0,22,17,16,3,0,39,19
 Healthcare,growth,83,72,86.7,5,20,23,18,6,0,60,12
 Healthcare,profitability,83,80,96.4,0,29,18,20,13,0,64,16
 Healthcare,balance,83,81,97.6,1,18,31,25,6,66,0,15
@@ -152,51 +152,51 @@ Healthcare,owner,83,83,100.0,0,10,33,35,5,0,66,17
 Insurance,growth,133,119,89.5,10,25,38,37,9,0,108,11
 Insurance,profitability,133,126,94.7,14,29,30,34,19,0,114,12
 Insurance,balance,133,131,98.5,10,38,39,30,14,119,0,12
-Insurance,capital,133,131,98.5,16,28,35,30,22,119,0,12
+Insurance,capital,133,131,98.5,16,28,34,31,22,119,0,12
 Insurance,surprise,133,128,96.2,24,26,26,26,26,0,118,10
 Insurance,owner,133,133,100.0,0,16,55,50,12,0,119,14
-Machinery,growth,125,112,89.6,6,24,46,22,14,0,98,14
-Machinery,profitability,125,114,91.2,3,35,37,23,16,0,98,16
-Machinery,balance,125,111,88.8,5,24,43,21,18,96,1,14
-Machinery,capital,125,121,96.8,3,27,49,24,18,101,3,17
+Machinery,growth,125,112,89.6,7,24,45,22,14,0,98,14
+Machinery,profitability,125,114,91.2,3,35,38,22,16,0,98,16
+Machinery,balance,125,111,88.8,6,23,43,21,18,95,1,15
+Machinery,capital,125,121,96.8,3,26,48,26,18,101,3,17
 Machinery,surprise,125,120,96.0,23,24,25,26,22,0,105,15
-Machinery,owner,125,125,100.0,0,22,49,40,14,0,106,19
-Measuring and Control Equipment,growth,72,66,91.7,5,16,20,18,7,0,51,15
-Measuring and Control Equipment,profitability,72,70,97.2,2,16,21,17,14,0,53,17
-Measuring and Control Equipment,balance,72,68,94.4,0,13,35,12,8,45,8,15
-Measuring and Control Equipment,capital,72,70,97.2,1,17,17,26,9,53,1,16
-Measuring and Control Equipment,surprise,72,69,95.8,12,14,17,12,14,0,53,16
-Measuring and Control Equipment,owner,72,72,100.0,0,17,27,24,4,0,55,17
+Machinery,owner,125,125,100.0,0,22,48,41,14,0,106,19
+Measuring and Control Equipment,growth,72,66,91.7,6,16,19,18,7,0,52,14
+Measuring and Control Equipment,profitability,72,70,97.2,3,16,20,18,13,0,54,16
+Measuring and Control Equipment,balance,72,68,94.4,0,13,35,13,7,46,8,14
+Measuring and Control Equipment,capital,72,70,97.2,1,17,17,26,9,54,1,15
+Measuring and Control Equipment,surprise,72,69,95.8,12,15,16,13,13,0,54,15
+Measuring and Control Equipment,owner,72,72,100.0,0,17,25,26,4,0,56,16
 Medical Equipment,growth,188,162,86.2,11,31,65,37,18,0,111,51
 Medical Equipment,profitability,188,181,96.3,6,40,39,61,35,0,115,66
 Medical Equipment,balance,188,181,96.3,8,33,52,45,43,107,12,62
-Medical Equipment,capital,188,184,97.9,7,39,37,43,58,122,0,62
+Medical Equipment,capital,188,184,97.9,7,38,39,42,58,122,0,62
 Medical Equipment,surprise,188,181,96.3,27,28,48,45,33,0,122,59
-Medical Equipment,owner,188,187,99.5,0,29,74,68,16,0,122,65
+Medical Equipment,owner,188,187,99.5,0,30,73,70,14,0,122,65
 Non-Metallic and Industrial Metal Mining,growth,76,35,46.1,3,9,11,9,3,0,33,2
-Non-Metallic and Industrial Metal Mining,profitability,76,65,85.5,3,17,16,14,15,0,39,26
-Non-Metallic and Industrial Metal Mining,balance,76,60,78.9,5,11,27,12,5,50,1,9
-Non-Metallic and Industrial Metal Mining,capital,76,68,89.5,10,11,13,19,15,58,0,10
-Non-Metallic and Industrial Metal Mining,surprise,76,71,93.4,12,13,16,17,13,0,62,9
-Non-Metallic and Industrial Metal Mining,owner,76,76,100.0,0,19,28,24,5,0,62,14
+Non-Metallic and Industrial Metal Mining,profitability,76,65,85.5,3,17,18,12,15,0,39,26
+Non-Metallic and Industrial Metal Mining,balance,76,60,78.9,5,11,27,12,5,51,1,8
+Non-Metallic and Industrial Metal Mining,capital,76,68,89.5,10,11,14,18,15,59,0,9
+Non-Metallic and Industrial Metal Mining,surprise,76,71,93.4,12,13,15,18,13,0,62,9
+Non-Metallic and Industrial Metal Mining,owner,76,76,100.0,0,19,30,22,5,0,63,13
 Personal Services,growth,75,66,88.0,9,14,21,13,9,0,41,25
 Personal Services,profitability,75,72,96.0,1,20,17,18,16,0,33,39
 Personal Services,balance,75,61,81.3,5,13,19,14,10,37,2,22
-Personal Services,capital,75,72,96.0,5,10,18,23,16,44,0,28
-Personal Services,surprise,75,69,92.0,11,21,15,13,9,0,43,26
+Personal Services,capital,75,72,96.0,5,10,18,22,17,44,0,28
+Personal Services,surprise,75,72,96.0,11,24,15,13,9,0,44,28
 Personal Services,owner,75,75,100.0,0,16,40,12,7,0,44,31
 Petroleum and Natural Gas,growth,134,118,88.1,15,29,32,29,13,0,108,10
 Petroleum and Natural Gas,profitability,134,121,90.3,3,38,36,31,13,0,110,11
 Petroleum and Natural Gas,balance,134,119,88.8,4,31,47,27,10,110,0,9
 Petroleum and Natural Gas,capital,134,123,91.8,5,31,49,23,15,113,0,10
 Petroleum and Natural Gas,surprise,134,125,93.3,25,24,28,23,25,0,116,9
-Petroleum and Natural Gas,owner,134,134,100.0,0,27,55,46,6,0,117,17
-Pharmaceutical Products,growth,681,379,55.7,41,81,134,78,45,0,286,93
-Pharmaceutical Products,profitability,681,559,82.1,32,113,135,192,87,0,309,250
-Pharmaceutical Products,balance,681,645,94.7,36,142,183,207,77,311,121,213
-Pharmaceutical Products,capital,681,648,95.2,43,117,174,162,152,434,0,214
-Pharmaceutical Products,surprise,681,629,92.4,101,118,140,132,138,0,441,188
-Pharmaceutical Products,owner,681,681,100.0,0,114,270,260,37,0,449,232
+Petroleum and Natural Gas,owner,134,134,100.0,0,27,56,45,6,0,117,17
+Pharmaceutical Products,growth,681,379,55.7,41,82,135,78,43,0,287,92
+Pharmaceutical Products,profitability,681,560,82.2,31,113,136,193,87,0,310,250
+Pharmaceutical Products,balance,681,645,94.7,36,142,183,207,77,310,122,213
+Pharmaceutical Products,capital,681,648,95.2,43,118,173,163,151,434,0,214
+Pharmaceutical Products,surprise,681,629,92.4,100,116,142,131,140,0,441,188
+Pharmaceutical Products,owner,681,681,100.0,0,114,273,257,37,0,449,232
 Precious Metals,growth,72,34,47.2,4,9,11,7,3,0,33,1
 Precious Metals,profitability,72,60,83.3,1,17,16,13,13,0,40,20
 Precious Metals,balance,72,58,80.6,9,7,30,7,5,54,0,4
@@ -212,7 +212,7 @@ Printing and Publishing,owner,17,17,100.0,0,6,7,3,1,0,0,17
 Real Estate,growth,61,58,95.1,4,13,20,12,9,0,46,12
 Real Estate,profitability,61,60,98.4,2,15,16,15,12,0,49,11
 Real Estate,balance,61,51,83.6,3,12,12,12,12,25,17,9
-Real Estate,capital,61,61,100.0,3,16,14,17,11,49,0,12
+Real Estate,capital,61,61,100.0,4,15,13,18,11,49,0,12
 Real Estate,surprise,61,59,96.7,10,14,14,12,9,0,47,12
 Real Estate,owner,61,61,100.0,0,12,22,26,1,0,49,12
 Recreation,growth,29,26,89.7,2,6,5,11,2,0,0,26
@@ -224,19 +224,19 @@ Recreation,owner,29,29,100.0,0,4,13,9,3,0,0,29
 Restaraunts Hotels Motels,growth,83,73,88.0,6,18,23,19,7,0,60,13
 Restaraunts Hotels Motels,profitability,83,78,94.0,1,20,30,18,9,0,65,13
 Restaraunts Hotels Motels,balance,83,78,94.0,0,18,25,29,6,64,1,13
-Restaraunts Hotels Motels,capital,83,78,94.0,5,17,26,22,8,65,0,13
-Restaraunts Hotels Motels,surprise,83,76,91.6,14,14,14,16,18,0,65,11
-Restaraunts Hotels Motels,owner,83,83,100.0,0,13,37,26,7,0,65,18
+Restaraunts Hotels Motels,capital,83,78,94.0,5,18,26,21,8,65,0,13
+Restaraunts Hotels Motels,surprise,83,77,92.8,14,14,15,16,18,0,66,11
+Restaraunts Hotels Motels,owner,83,83,100.0,0,15,34,27,7,0,65,18
 Retail,growth,172,161,93.6,17,37,54,38,15,0,132,29
 Retail,profitability,172,167,97.1,0,39,72,39,17,0,136,31
 Retail,balance,172,165,95.9,0,36,77,41,11,134,1,30
-Retail,capital,172,168,97.7,9,32,62,37,28,136,0,32
-Retail,surprise,172,164,95.3,27,35,38,33,31,0,136,28
+Retail,capital,172,168,97.7,10,33,59,37,29,136,0,32
+Retail,surprise,172,165,95.9,28,35,38,33,31,0,136,29
 Retail,owner,172,172,100.0,0,31,61,59,21,0,138,34
 Rubber and Plastic Products,growth,16,16,100.0,0,6,3,5,2,0,0,16
 Rubber and Plastic Products,profitability,16,16,100.0,0,5,6,3,2,0,0,16
-Rubber and Plastic Products,balance,16,15,93.8,1,5,7,0,2,0,13,2
-Rubber and Plastic Products,capital,16,16,100.0,0,5,8,1,2,0,14,2
+Rubber and Plastic Products,balance,16,15,93.8,1,5,6,1,2,0,13,2
+Rubber and Plastic Products,capital,16,16,100.0,0,5,8,2,1,0,14,2
 Rubber and Plastic Products,surprise,16,16,100.0,3,4,3,3,3,0,0,16
 Rubber and Plastic Products,owner,16,16,100.0,0,2,8,5,1,0,0,16
 Shipbuilding Railroad Equipment,growth,12,11,91.7,0,5,3,1,2,0,0,11
@@ -245,17 +245,17 @@ Shipbuilding Railroad Equipment,balance,12,11,91.7,0,3,2,3,3,0,8,3
 Shipbuilding Railroad Equipment,capital,12,12,100.0,0,2,5,2,3,0,8,4
 Shipbuilding Railroad Equipment,surprise,12,11,91.7,2,2,1,4,2,0,0,11
 Shipbuilding Railroad Equipment,owner,12,12,100.0,0,1,5,6,0,0,0,12
-Shipping Containers,growth,13,13,100.0,0,6,2,4,1,0,0,13
+Shipping Containers,growth,13,13,100.0,0,4,4,4,1,0,0,13
 Shipping Containers,profitability,13,13,100.0,0,5,4,2,2,0,0,13
-Shipping Containers,balance,13,13,100.0,1,4,4,3,1,0,11,2
-Shipping Containers,capital,13,13,100.0,1,1,5,5,1,0,11,2
-Shipping Containers,surprise,13,13,100.0,2,4,3,2,2,0,0,13
+Shipping Containers,balance,13,13,100.0,1,4,3,4,1,0,12,1
+Shipping Containers,capital,13,13,100.0,0,3,5,5,0,0,12,1
+Shipping Containers,surprise,13,13,100.0,2,3,3,3,2,0,0,13
 Shipping Containers,owner,13,13,100.0,0,2,6,2,3,0,0,13
 Steel Works Etc,growth,44,38,86.4,3,10,11,10,4,0,35,3
 Steel Works Etc,profitability,44,38,86.4,2,13,9,8,6,0,35,3
 Steel Works Etc,balance,44,37,84.1,1,9,15,8,4,34,0,3
 Steel Works Etc,capital,44,39,88.6,1,10,17,9,2,34,1,4
-Steel Works Etc,surprise,44,39,88.6,7,10,7,8,7,0,35,4
+Steel Works Etc,surprise,44,38,86.4,7,8,8,8,7,0,34,4
 Steel Works Etc,owner,44,44,100.0,0,8,20,14,2,0,36,8
 Textiles,growth,6,6,100.0,1,2,2,1,0,0,0,6
 Textiles,profitability,6,6,100.0,0,1,4,1,0,0,0,6
@@ -266,30 +266,30 @@ Textiles,owner,6,6,100.0,0,2,1,3,0,0,0,6
 Tobacco Products,growth,8,7,87.5,1,1,3,1,1,0,0,7
 Tobacco Products,profitability,8,7,87.5,2,1,1,1,2,0,0,7
 Tobacco Products,balance,8,6,75.0,0,1,3,0,2,0,4,2
-Tobacco Products,capital,8,8,100.0,0,0,3,3,2,0,7,1
+Tobacco Products,capital,8,8,100.0,0,0,3,2,3,0,7,1
 Tobacco Products,surprise,8,8,100.0,2,1,2,3,0,0,0,8
 Tobacco Products,owner,8,8,100.0,0,2,5,1,0,0,0,8
-Trading,growth,609,301,49.4,22,80,105,55,39,0,271,30
-Trading,profitability,609,328,53.9,4,116,109,54,45,0,275,53
-Trading,balance,609,402,66.0,12,63,193,67,67,365,0,37
-Trading,capital,609,508,83.4,36,122,178,130,42,466,0,42
-Trading,surprise,609,593,97.4,114,116,115,124,124,0,553,40
-Trading,owner,609,609,100.0,0,130,268,184,27,0,538,71
+Trading,growth,609,301,49.4,22,81,104,55,39,0,271,30
+Trading,profitability,609,329,54.0,4,116,110,54,45,0,275,54
+Trading,balance,609,402,66.0,12,63,193,67,67,363,0,39
+Trading,capital,609,509,83.6,36,121,178,133,41,464,1,44
+Trading,surprise,609,595,97.7,113,116,116,124,126,0,553,42
+Trading,owner,609,609,100.0,0,130,268,183,28,0,536,73
 Transportation,growth,162,129,79.6,21,19,33,40,16,0,106,23
 Transportation,profitability,162,137,84.6,1,42,45,27,22,0,109,28
 Transportation,balance,162,131,80.9,8,26,54,21,22,105,0,26
-Transportation,capital,162,139,85.8,6,33,44,36,20,110,1,28
-Transportation,surprise,162,140,86.4,23,28,32,33,24,0,112,28
-Transportation,owner,162,162,100.0,0,30,62,65,5,0,114,48
-Utilities,growth,124,104,83.9,10,19,38,29,8,0,101,3
-Utilities,profitability,124,109,87.9,1,27,53,17,11,0,103,6
-Utilities,balance,124,107,86.3,6,28,37,28,8,0,102,5
-Utilities,capital,124,113,91.1,7,31,31,31,13,108,0,5
+Transportation,capital,162,139,85.8,6,35,42,36,20,110,1,28
+Transportation,surprise,162,141,87.0,24,27,32,33,25,0,113,28
+Transportation,owner,162,162,100.0,0,31,61,65,5,0,114,48
+Utilities,growth,124,103,83.1,10,19,38,29,7,0,100,3
+Utilities,profitability,124,108,87.1,1,28,51,17,11,0,102,6
+Utilities,balance,124,106,85.5,6,28,37,27,8,0,101,5
+Utilities,capital,124,112,90.3,7,31,33,28,13,107,0,5
 Utilities,surprise,124,111,89.5,21,21,25,23,21,0,106,5
-Utilities,owner,124,124,100.0,0,20,52,46,6,0,109,15
+Utilities,owner,124,124,100.0,0,20,52,47,5,0,108,16
 Wholesale,growth,104,94,90.4,9,20,28,24,13,0,67,27
 Wholesale,profitability,104,100,96.2,1,21,33,23,22,0,68,32
 Wholesale,balance,104,99,95.2,2,21,35,27,14,68,0,31
-Wholesale,capital,104,101,97.1,5,28,25,22,21,69,0,32
+Wholesale,capital,104,101,97.1,5,28,25,23,20,69,0,32
 Wholesale,surprise,104,101,97.1,15,17,33,21,15,0,70,31
-Wholesale,owner,104,104,100.0,0,20,49,29,6,0,69,35
+Wholesale,owner,104,104,100.0,0,20,49,30,5,0,69,35

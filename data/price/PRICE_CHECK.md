@@ -1,13 +1,13 @@
 # Price chart symbols
 
-From SEC's public ticker and exchange list. 10,331 tickers; 7,608 get a TradingView symbol (Nasdaq, NYSE, NYSE American, NYSE Arca, Cboe). OTC and unlisted tickers get no chart.
+From SEC's public ticker and exchange list. 10,314 tickers; 7,589 get a TradingView symbol (Nasdaq, NYSE, NYSE American, NYSE Arca, Cboe). OTC and unlisted tickers get no chart.
 
 | Exchange | Tickers |
 |---|---|
-| Nasdaq | 4,331 |
-| NYSE | 3,227 |
-| OTC | 2,565 |
-| (none) | 144 |
+| Nasdaq | 4,318 |
+| NYSE | 3,221 |
+| OTC | 2,569 |
+| (none) | 142 |
 | CBOE | 50 |
 | TXSE | 14 |
 

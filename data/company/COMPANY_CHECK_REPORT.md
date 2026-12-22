@@ -36,8 +36,8 @@ Run: 2026-12-22. Source: Sharadar (direct API, bulk download of each table).
 
 ## Owner-signal tables (optional)
 
-- insiders: downloaded as 'insiders' (whole table), 249 MB in 3s
-- holdings: downloaded as 'holdings' (whole table), 718 MB in 6s
+- insiders: downloaded as 'insiders' (whole table), 249 MB in 2s
+- holdings: downloaded as 'holdings' (whole table), 718 MB in 4s
 
 ## Not committed
 

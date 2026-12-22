@@ -79,7 +79,7 @@ jobs:
 
       # SIC codes change rarely; keep the per-company lookups between runs.
       - name: Restore SIC code cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: raw/edgar/sic.csv
           key: sic-${{ github.run_id }}
@@ -100,7 +100,7 @@ jobs:
       # Filing text and XBRL files don't change once filed; keep them
       # between runs so a weekly run asks SEC only for what's new.
       - name: Restore SEC filing cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: raw/sections_cache
           key: sections-${{ github.run_id }}
@@ -117,7 +117,7 @@ jobs:
       # Downloads that never change (Form 4 XML, 13F and fails-to-deliver
       # files), kept between runs.
       - name: Restore market data cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: raw/market_cache
           key: market-${{ github.run_id }}
@@ -149,7 +149,7 @@ jobs:
         run: python tests/sections_check.py dist raw/sections --min-financials 0.9
 
       - name: Keep the built site with the run
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: site
           path: dist
@@ -159,7 +159,7 @@ jobs:
       # for review beside the preview's screenshots. Never published live.
       - name: Keep the sections data with the run
         if: ${{ !cancelled() && steps.build_site.outcome == 'success' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sections-data
           path: |
@@ -175,12 +175,12 @@ jobs:
     timeout-minutes: 15
     environment: production
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: site
           path: dist
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
 
@@ -239,12 +239,12 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: site
           path: dist
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
 
@@ -303,7 +303,7 @@ jobs:
       - name: Add the sections data to the screenshots
         if: always()
         continue-on-error: true
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: sections-data
           path: shots/data
@@ -332,7 +332,7 @@ jobs:
 
       - name: Keep the screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: visual-check-preview
           path: shots

@@ -245,8 +245,10 @@ def newprod_stage() -> dict:
 if RND_KEPT is not None:
     STAGES["newprod"] = newprod_stage()
 
-# Set from try 7's development result by the same keep rule, before try 8 runs.
-NP_KEPT = None
+# Set from try 7's development result by the same keep rule (REPORT_SIGNALS_NEWPROD.md,
+# Dec 22): gain over the design without New products -0.006 for the eight tech
+# groups and +0.003 for the 81 as they were, so New products is left out.
+NP_KEPT = False
 FIT_GRID = [i / 10 for i in range(11)]
 FIT_SHRINK = 20          # quarters of evidence that move the weight halfway
 FIT_MIN = 4              # fewer past quarters than this: 50/50

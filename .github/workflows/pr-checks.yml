@@ -101,6 +101,9 @@ jobs:
       - name: Round-three score test on sample data
         run: python tests/score_signals_sample.py "$RUNNER_TEMP/scoresignals"
 
+      - name: New products counts on sample data
+        run: python tests/new_products_sample.py
+
       - name: No raw or per-company files tracked
         run: |
           bad=$(git ls-files | grep -E '^(raw|dist)/|company_scores_|stock_view_[0-9]|coming_up_[0-9]|\.env$|\.pem$' || true)

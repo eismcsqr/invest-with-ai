@@ -1,0 +1,63 @@
+name: New products data (SEC earnings releases)
+
+# Builds the New products counts for round three of the score test
+# (scripts/new_products.py) from public SEC filings. Resumable: the counts
+# live in the Actions cache between runs, and a run stops cleanly after
+# NEWPROD_MINUTES. Nothing per company is committed or printed.
+#
+# Needs the SHARADAR_API_KEY repository secret (for the company list);
+# SEC_USER_AGENT is optional.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "claude/**"
+    paths:
+      - scripts/new_products.py
+      - .github/workflows/new-products-data.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: new-products-data
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      NEWPROD_MINUTES: "300"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Restore counts so far
+        uses: actions/cache/restore@v4
+        with:
+          path: raw/newprod
+          key: newprod-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: newprod-v1-
+
+      - name: Download Sharadar tables
+        env:
+          SHARADAR_API_KEY: ${{ secrets.SHARADAR_API_KEY }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python scripts/fetch_company_data.py
+
+      - name: Read earnings releases
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python scripts/new_products.py
+
+      - name: Save counts
+        if: ${{ always() }}
+        uses: actions/cache/save@v4
+        with:
+          path: raw/newprod
+          key: newprod-v1-${{ github.run_id }}-${{ github.run_attempt }}

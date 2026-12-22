@@ -106,7 +106,9 @@
     "Key net debt": "Net debt",
     "Key shares": "Shares",
     "Key peers": "Compared with",
-    "Key peers value": "{n} companies"
+    "Key peers value": "{n} companies",
+    "Row market based on shown": "What analysts, short sellers, insiders and funds are doing",
+    "Row market source shown": "Finnhub, Alpha Vantage, FINRA, SEC"
   },
   "summary_names": {
     "rates": "interest rates",
@@ -661,15 +663,37 @@
     "Product column words": "In {name}'s words"
   },
   "market": {
-    "_about": "Analysts and investors on the stock page (design approved Dec 17). Short interest from FINRA, insider trades from SEC Form 4, fund holdings from SEC 13F. Analyst ratings link out until a source allows showing them.",
+    "_about": "Analysts and investors on the stock page (design approved Dec 17). Short interest from FINRA, insider trades from SEC Form 4, fund holdings from SEC 13F. Analyst ratings (Finnhub counts, Alpha Vantage target) show only when config/site_flags.json turns them on for the private site; preview builds show labelled sample numbers; otherwise a link out.",
     "Heading": "Analysts and investors",
     "Source": "FINRA · SEC",
     "Source tip": "Short interest from FINRA; insider trades and fund holdings from SEC filings",
+    "Source shown": "Finnhub · Alpha Vantage · FINRA · SEC",
+    "Source tip shown": "Analyst rating counts from Finnhub; average target from Alpha Vantage; short interest from FINRA; insider trades and fund holdings from SEC filings",
     "Caption": "What others think and do about {name}. These are their views and trades, shown as reported. Invest with AI makes no buy or sell call.",
     "Analysts kicker": "Analyst ratings",
     "Analysts text": "We don't show analyst ratings yet: the free sources we checked don't allow them on a public site.",
     "Analysts link": "See analyst ratings for {ticker} on Stock Analysis",
     "Analysts link note": "Opens another site. Their ratings and targets are theirs, not ours.",
+    "Ratings lead count": "{n} analysts",
+    "Ratings lead rest": "rate {name}, as of {month}",
+    "Ratings bar label": "Analyst ratings for {month}: strong buy {r1}, buy {r2}, hold {r3}, sell {r4}, strong sell {r5}",
+    "Rating strong buy": "Strong buy",
+    "Rating buy": "Buy",
+    "Rating hold": "Hold",
+    "Rating sell": "Sell",
+    "Rating strong sell": "Strong sell",
+    "Ratings trend kicker": "Past four months",
+    "Ratings trend label": "Analyst ratings in each of the past four months",
+    "Ratings col month": "Month",
+    "Ratings col buy": "Buy",
+    "Ratings col hold": "Hold",
+    "Ratings col sell": "Sell",
+    "Ratings target": "Average price target, about a year out",
+    "Ratings combine": "Buy counts strong buy and buy; Sell counts sell and strong sell.",
+    "Ratings caption": "Counts from Finnhub, month of {month}; average target from Alpha Vantage, as of {date}. Their views, not ours.",
+    "Ratings caption no target": "Counts from Finnhub, month of {month}. Their views, not ours.",
+    "Ratings caption sample": "Made-up numbers for this preview. Real counts come from Finnhub and the target from Alpha Vantage once the site is private.",
+    "Ratings sample note": "Sample numbers to show the layout. These are not real analyst ratings.",
     "Bets kicker": "Who is betting which way",
     "Column who": "Who",
     "Column what": "What they are doing",
@@ -703,6 +727,7 @@
     "How insiders": "<strong>Insiders</strong> are officers, directors and big owners, who must report trades to the SEC within two business days. We count open-market buys and sales only. They sell for many reasons, such as taxes; planned sales are set up months ahead.",
     "How funds": "<strong>Large funds</strong> managing over $100 million report holdings each quarter, up to 45 days after it ends, so this is weeks old. Some holdings are reported twice, so the total can run high.",
     "How analysts": "<strong>Analyst ratings</strong> are what research analysts at banks and brokers say. Targets are their guesses for the price in about a year; they are often wrong.",
+    "How analysts shown": "<strong>Analyst ratings</strong> are what research analysts at banks and brokers say, counted by Finnhub each month; the average target comes from Alpha Vantage. Targets are their guesses for the price in about a year; they are often wrong.",
     "Disclaimer": "For learning only. These are other people's views and trades, not a forecast or a recommendation to buy or sell."
   }
 }

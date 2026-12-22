@@ -245,6 +245,80 @@ def newprod_stage() -> dict:
 if RND_KEPT is not None:
     STAGES["newprod"] = newprod_stage()
 
+# Set from try 7's development result by the same keep rule, before try 8 runs.
+NP_KEPT = None
+FIT_GRID = [i / 10 for i in range(11)]
+FIT_SHRINK = 20          # quarters of evidence that move the weight halfway
+FIT_MIN = 4              # fewer past quarters than this: 50/50
+FIT_W = {}               # quarter end -> Financials weight used (for the report)
+
+
+def ps_keys() -> list:
+    return (["outlook", "rnd"] if RND_KEPT else ["outlook"]) + (["newprod"] if NP_KEPT else [])
+
+
+def fitted_weight(v) -> float:
+    """The Financials weight for this quarter, from earlier quarters only:
+    the grid weight with the best average rank correlation against the
+    all-tech outcome among the eight tech groups, pulled toward 0.5
+    (w = 0.5 + n / (n + 20) x (best - 0.5), n = past quarters used)."""
+    if v.date in FIT_W:
+        return FIT_W[v.date]
+    past = v.past()
+    keys = ps_keys()
+    if len(past) < FIT_MIN:
+        FIT_W[v.date] = 0.5
+        return 0.5
+    sums = [0.0] * len(FIT_GRID)
+    n = 0
+    for _, feats, outs in past:
+        rows = []
+        for t, f in feats.items():
+            if not f.get("g8") or f.get("score") is None:
+                continue
+            y = (outs.get(t) or (None,))[0]
+            if y is None:
+                continue
+            sv = sub(f)
+            fx = [sv[k] for k in FIN if k in sv]
+            px = [sv[k] for k in keys if k in sv]
+            if len(fx) < 2:
+                continue
+            rows.append((statistics.mean(fx), statistics.mean(px) if px else None, y))
+        if len(rows) < MIN_N["tech8"]:
+            continue
+        n += 1
+        ys = [r[2] for r in rows]
+        for j, w in enumerate(FIT_GRID):
+            sc = [r[0] if r[1] is None else w * r[0] + (1 - w) * r[1] for r in rows]
+            sums[j] += ec.spearman(sc, ys)
+    if n < FIT_MIN:
+        FIT_W[v.date] = 0.5
+        return 0.5
+    best = FIT_GRID[max(range(len(FIT_GRID)), key=lambda j: (sums[j], -abs(FIT_GRID[j] - 0.5)))]
+    w = 0.5 + n / (n + FIT_SHRINK) * (best - 0.5)
+    FIT_W[v.date] = w
+    return w
+
+
+def full_stage() -> dict:
+    fixed_key = "halves_np" if NP_KEPT else "halves_rnd"
+    fixed = STAGES["newprod"]["candidate"] if NP_KEPT else STAGES["rnd"]["candidate"]
+    return {
+        "try": 8,
+        "title": "the full design with fitted weights",
+        "candidate": M("halves_fit", "Two halves, Financials weight fitted by the test",
+                       halves(FIN, ps_keys(), w_fin=fitted_weight)),
+        "without": fixed_key,
+        "extra": [fixed],
+        "diagnostics": [],
+        "signal": None,
+    }
+
+
+if NP_KEPT is not None:
+    STAGES["full"] = full_stage()
+
 
 # -------------------------------------------------------------------- panel --
 
@@ -445,13 +519,24 @@ def report(out: Path, stage: str, panel: list, dev: list, res: dict, res_g: dict
           "| Gain | Universe | Mean | Range | Passes false-discovery check |",
           "|---|---|---|---|---|"]
     for (lab, u), g in gains.items():
+        if not lab.startswith("Over round one") and not st.get("signal"):
+            lab = "Over the same design at 50/50"
         L.append(f"| {lab} | {dict(UNIVERSES)[u]} | {f3(g.get('mean'))} | {f3(g.get('low'))} "
                  f"to {f3(g.get('high'))} | "
                  f"{'Yes' if (lab, u) in bh else ('No' if lab.startswith('Over round one') else '–')} |")
-    kept = all((keep[u].get("mean") or 0) > 0 for u in JUDGED)
-    L += ["", f"Keep {st['title']} for the full design (development gain over the design "
-          f"without it above zero for both the eight tech groups and the 81 as they were): "
-          f"**{'yes' if kept else 'no'}**.", "", "## Locked quarters", ""]
+    if st.get("signal"):
+        kept = all((keep[u].get("mean") or 0) > 0 for u in JUDGED)
+        L += ["", f"Keep {st['title']} for the full design (development gain over the design "
+              f"without it above zero for both the eight tech groups and the 81 as they "
+              f"were): **{'yes' if kept else 'no'}**."]
+    if FIT_W:
+        dw = [w for d, w in sorted(FIT_W.items()) if d < s12.LOCK_FROM]
+        lw = [w for d, w in sorted(FIT_W.items()) if d >= s12.LOCK_FROM]
+        L += ["", f"Financials weight fitted each quarter from earlier quarters: "
+              f"{min(dw):.2f} to {max(dw):.2f} in development, last {dw[-1]:.2f}"
+              + (f"; {min(lw):.2f} to {max(lw):.2f} in the locked quarters" if lw else "")
+              + ". The Product and strategy half gets the rest."]
+    L += ["", "## Locked quarters", ""]
     verdict = "not decided"
     if locked is None:
         L.append("Not opened in this run (already opened once for this stage). See "

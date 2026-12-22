@@ -41,6 +41,13 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Restore New products counts
+        uses: actions/cache/restore@v4
+        with:
+          path: raw/newprod
+          key: newprod-v1-none
+          restore-keys: newprod-v1-
+
       - name: Download Sharadar tables
         env:
           SHARADAR_API_KEY: ${{ secrets.SHARADAR_API_KEY }}

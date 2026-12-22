@@ -137,11 +137,30 @@ def check_run(out: Path) -> None:
     print("run ok")
 
 
+def check_full(out: Path) -> None:
+    """Financials carry the signal and the Product and strategy half is noise:
+    the fitted weight moves toward Financials, never past 1, and starts at 0.5."""
+    ss.NP_KEPT = False
+    ss.FIT_W.clear()
+    ss.STAGES["full"] = ss.full_stage()
+    assert ss.STAGES["full"]["without"] == "halves_rnd"
+    panel, mvp = make_panel(0.0, seed=13)
+    r = ss.run_all(panel, out, {"sp_source": "made up"}, "sample", mvp, "full")
+    ws = [w for _, w in sorted(ss.FIT_W.items())]
+    assert ws[0] == 0.5 and all(0 <= w <= 1 for w in ws), ws
+    assert ws[-1] > 0.6, ws[-1]
+    assert r["tries"] == 2, r["tries"]
+    text = (out / "REPORT_SIGNALS_FULL.md").read_text()
+    assert "Financials weight fitted" in text and "Keep" not in text
+    print("full ok")
+
+
 def main() -> int:
     out = Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/signals_sample")
     shutil.rmtree(out, ignore_errors=True)
     check_measures()
     check_run(out)
+    check_full(out)
     print("score signals sample: all passed")
     return 0
 

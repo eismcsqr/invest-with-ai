@@ -265,8 +265,7 @@ details[open]>summary::after{transform:rotate(-135deg);margin-top:3px}
 .mkt{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;margin-bottom:12px}
 /* Analyst ratings (design approved Dec 22): navy and grey shades only, never green or red */
 .rlead{font-size:14px;line-height:20px;color:var(--ink);margin:6px 0 8px}
-.rbar5{display:flex;height:14px;border-radius:2px;overflow:hidden;border:1px solid var(--line-strong);margin-bottom:8px}
-.rbar5 span{display:block;height:100%}
+.rbar5{display:block;width:100%;height:14px;border-radius:2px;border:1px solid var(--line-strong);margin-bottom:8px;box-sizing:border-box}
 .r1{background:#0E1A2B}.r2{background:#3B4859}.r3{background:#8A95A3}.r4{background:#C5CDD6}.r5{background:#EEF1F4}
 .rleg{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;line-height:18px;color:var(--ink-2)}
 .rleg li{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}

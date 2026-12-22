@@ -99,6 +99,8 @@ def _funds(f: dict | None) -> tuple[str, str]:
 
 
 NOW = ' class="now"'
+# Navy to pale grey, matching .r1 to .r5 in site.css (the legend swatches).
+SHADES = {"r1": "#0E1A2B", "r2": "#3B4859", "r3": "#8A95A3", "r4": "#C5CDD6", "r5": "#EEF1F4"}
 RATINGS = (("strongBuy", "Rating strong buy", "r1"), ("buy", "Rating buy", "r2"),
            ("hold", "Rating hold", "r3"), ("sell", "Rating sell", "r4"),
            ("strongSell", "Rating strong sell", "r5"))
@@ -141,8 +143,13 @@ def analysts_block(a: dict | None, name: str, sample: bool = False) -> str | Non
     counts = [int(now.get(k) or 0) for k, _, _ in RATINGS]
     label = M["Ratings bar label"].format(
         **{c: n_ for (_, _, c), n_ in zip(RATINGS, counts)}, month=month)
-    bar = "".join(f'<span class="{c}" style="width:{w}%"></span>'
-                  for (_, _, c), w in zip(RATINGS, bar_widths(now)) if w > 0)
+    # An SVG bar: the site's Content-Security-Policy drops inline style
+    # attributes, so widths go in SVG attributes, as in the other charts.
+    x, rects = 0.0, []
+    for (_, _, c), w in zip(RATINGS, bar_widths(now)):
+        if w > 0:
+            rects.append(f'<rect x="{x:.1f}" y="0" width="{w:.1f}" height="10" fill="{SHADES[c]}"/>')
+            x += w
     legend = "".join(f'<li><i class="{c}" aria-hidden="true"></i>{E(M[k])} <b>{v}</b></li>'
                      for (_, k, c), v in zip(RATINGS, counts))
     trs = "".join(
@@ -173,7 +180,8 @@ def analysts_block(a: dict | None, name: str, sample: bool = False) -> str | Non
     return (f'<div class="mkt-a"><p class="kicker">{E(M["Analysts kicker"])}</p>{note}'
             f'<p class="rlead"><strong>{E(M["Ratings lead count"].format(n=n))}</strong> '
             f'{E(M["Ratings lead rest"].format(name=name, month=month))}</p>'
-            f'<div class="rbar5" role="img" aria-label="{E(label)}">{bar}</div>'
+            f'<svg class="rbar5" viewBox="0 0 100 10" preserveAspectRatio="none" role="img" '
+            f'aria-label="{E(label)}">{"".join(rects)}</svg>'
             f'<ul class="rleg">{legend}</ul>{trend}{tail}</div>')
 
 

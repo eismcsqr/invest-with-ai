@@ -77,6 +77,10 @@ def unit_checks() -> None:
     want('class="rbar5"' in b and 'class="rleg"' in b and 'class="rtr"' in b, "block has bar, legend and months")
     want("Counts from Finnhub" in b and "Alpha Vantage" in b and "$301.50" in b, "real block names sources and target")
     want("rsample" not in b, "real block has no sample label")
+    block = re.search(r'<div class="mkt-a">.*?</div>', b, re.S)
+    want(block is not None and "style=" not in block.group(0),
+         "no inline style attributes in the block (the site's CSP drops them)")
+    want(b.count("<rect") == 4 and 'fill="#0E1A2B"' in b, "bar has a shaded part per rating")
     want(b.count("<tr") == 1 + 4 + 1, "four month rows plus header and target row")
     want("8 analysts" in b, "lead counts this month's analysts (3+2+2+1)")
     want("Apple Inc.," in b and "Apple Inc..," not in b, "company name without a double period")
@@ -104,6 +108,7 @@ def unit_checks() -> None:
 
     css = (ROOT / "site" / "assets" / "site.css").read_text(encoding="utf-8")
     for c in ("r1", "r2", "r3", "r4", "r5"):
+        want(f".{c}{{background:{mv.SHADES[c]}}}" in css, f"bar shade {c} matches its legend swatch in site.css")
         m = re.search(r"\." + c + r"\{background:#([0-9A-Fa-f]{6})\}", css)
         want(bool(m), f".{c} shade is set in site.css")
         if m:
@@ -144,6 +149,9 @@ def built_checks(dist: Path, expect: str, data_path: Path | None) -> None:
     for t in pages:
         h = page(dist, t)
         has_block, has_label = 'class="rbar5"' in h, 'class="rsample"' in h
+        if has_block:
+            a_part = h.split('<div class="mkt-a">', 1)[1].split('<div class="mkt-b">', 1)[0]
+            want("style=" not in a_part, f"{t}: inline style in the ratings block (dropped by the site's CSP)")
         if expect == "off":
             want(not has_block and not has_label, f"{t}: ratings block shows while ratings are off")
             want("/forecast/" in h, f"{t}: no link out while ratings are off")

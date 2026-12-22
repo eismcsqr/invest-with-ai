@@ -73,6 +73,21 @@ def check_measures() -> None:
     f3 = {"score": 1, "fpct": {"growth": 80}, "npct": {"rnd": 70}}
     v3 = type("V", (), {"today": {"X": f3}})()
     assert ss.halves(ss.FIN, ["outlook", "rnd"])(v3) == {}, "needs 2 Financials sub-scores"
+    d = lambda y, m, dd: dt.date(y, m, dd).toordinal()
+    rows = [(d(2020, 2, 1), 50, 5), (d(2020, 5, 1), 50, 5), (d(2020, 8, 1), 50, 5),
+            (d(2020, 11, 1), 50, 5), (d(2021, 2, 1), 50, 10), (d(2021, 5, 1), 50, 10),
+            (d(2021, 8, 1), 50, 10), (d(2021, 11, 1), 50, 10), (d(2022, 2, 1), 50, 50)]
+    r = ss.np_raw(rows, d(2021, 12, 31))
+    assert abs(r["np_level"] - 20.0) < 1e-9 and abs(r["np_change"] - 10.0) < 1e-9, r
+    assert ss.np_raw(rows, d(2020, 3, 1)) == {}, "one release is not enough"
+    assert "np_change" not in ss.np_raw(rows, d(2020, 12, 31))
+    assert ss.np_raw([(d(2021, 2, 1), 5, 1), (d(2021, 5, 1), 5, 1)], d(2021, 6, 1)) == {}
+    feats = {f"A{i}": {"group": "Software", "broad": "BusEq",
+                       "np": {"np_level": i, "np_change": -i}} for i in range(10)}
+    feats["B"] = {"group": "Software", "broad": "BusEq", "np": {"np_change": 3}}
+    ss.add_newprod(feats)
+    assert "newprod" in feats["A3"]["npct"] and "newprod" not in feats["B"].get("npct", {})
+    assert "newprod" in ss.STAGES and ss.STAGES["newprod"]["without"] == "halves_rnd"
     print("measures ok")
 
 

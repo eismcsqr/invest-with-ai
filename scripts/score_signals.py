@@ -110,6 +110,59 @@ def add_rnd(feats: dict) -> None:
             f.setdefault("npct", {})["rnd"] = statistics.mean(p.values())
 
 
+# ------------------------------------------------------ New products measures --
+
+NP_MEASURES = ["np_level", "np_change"]
+NP_MIN_SENTENCES = 20
+
+
+def load_releases(path: Path) -> dict:
+    """{cik: [(filed ordinal, sentences, new)]} from scripts/new_products.py."""
+    import csv
+    out = defaultdict(list)
+    with path.open(newline="") as fh:
+        for r in csv.DictReader(fh):
+            out[r["cik"]].append((dt.date.fromisoformat(r["filed"]).toordinal(),
+                                  int(r["sentences"]), int(r["new"])))
+    for v in out.values():
+        v.sort()
+    return dict(out)
+
+
+def np_share(rows: list, lo: int, hi: int):
+    """New-product sentences per 100, over the last 4 releases filed in
+    (lo, hi]; None with fewer than 2 releases or 20 sentences."""
+    xs = [r for r in rows if lo < r[0] <= hi][-4:]
+    n = sum(r[1] for r in xs)
+    if len(xs) < 2 or n < NP_MIN_SENTENCES:
+        return None
+    return 100 * sum(r[2] for r in xs) / n
+
+
+def np_raw(rows: list, asof: int) -> dict:
+    """Share of the last year's releases about new products, and its change
+    from the year before. Point in time: only releases filed by asof."""
+    out = {}
+    now = np_share(rows, asof - 400, asof)
+    if now is None:
+        return out
+    out["np_level"] = now
+    before = np_share(rows, asof - 800, asof - 400)
+    if before is not None:
+        out["np_change"] = now - before
+    return out
+
+
+def add_newprod(feats: dict) -> None:
+    """f["npct"]["newprod"], needing the level, ranked within the peer group."""
+    pp = si.group_pcts(feats, "np", NP_MEASURES)
+    for t, f in feats.items():
+        p = pp.get(t, {})
+        f.setdefault("mp", {}).update(p)
+        if "np_level" in p:
+            f.setdefault("npct", {})["newprod"] = statistics.mean(p.values())
+
+
 # ------------------------------------------------------------------ methods --
 
 def sub(f: dict) -> dict:
@@ -166,6 +219,32 @@ STAGES = {
     },
 }
 
+# Set from try 6's development result by its keep rule (REPORT_SIGNALS_RND.md,
+# Dec 22): gain over the design without R&D +0.018 for the eight tech groups and
+# +0.029 for the 81 as they were, so R&D stays in.
+RND_KEPT = True
+
+
+def newprod_stage() -> dict:
+    ps = ["outlook", "rnd"] if RND_KEPT else ["outlook"]
+    without = "halves_rnd" if RND_KEPT else "halves"
+    extra = [STAGES["rnd"]["candidate"]] if RND_KEPT else []
+    return {
+        "try": 7,
+        "title": "New products",
+        "candidate": M("halves_np", "Two halves with New products" +
+                       (" (and R&D)" if RND_KEPT else ""), halves(FIN, ps + ["newprod"])),
+        "without": without,
+        "extra": extra,
+        "diagnostics": [M("newprod", "New products alone (diagnostic)", alone("newprod"),
+                          baseline=True)],
+        "signal": "newprod",
+    }
+
+
+if RND_KEPT is not None:
+    STAGES["newprod"] = newprod_stage()
+
 
 # -------------------------------------------------------------------- panel --
 
@@ -187,6 +266,11 @@ def load(stage: str):
     last_px = max((ds[-1] for ds in data.px_d.values() if len(ds)), default=0)
     spans, sp_err = bsc.load_sp500()
     g8 = dc.assign(ed.info, dc.sic_codes(), dc.mvp_groups())
+    rel, cik_of = {}, {}
+    if stage == "newprod":
+        import new_products as npd
+        rel = load_releases(npd.RELEASES)
+        cik_of = {t: c for c, ts in cik_map.items() for t in ts}
     print(f"loaded in {time.time() - t0:,.0f}s; {len(g8):,} filers in the eight groups",
           flush=True)
     dates = [d for d in cc.quarter_ends(sh.FIRST_DATE, today)
@@ -208,8 +292,10 @@ def load(stage: str):
             f["mom"] = s12.momentum(ed, t, asof)
             f["g8"] = g8.get(t)
             f["rnd"] = rnd_raw(res["universe"][t]["ctx"])
+            f["np"] = np_raw(rel.get(cik_of.get(t), []), asof) if rel else {}
         si.enrich(ed, res, asof, q["features"])
         add_rnd(q["features"])
+        add_newprod(q["features"])
         q["date"] = d
         q["coverage"] = coverage(q["features"])
         panel.append(q)
@@ -225,7 +311,8 @@ def coverage(feats: dict) -> dict:
     return {"tech": len(tech),
             "valuation": sum("valuation" in f.get("npct", {}) for f in tech) / n,
             "outlook": sum("outlook" in f.get("npct", {}) for f in tech) / n,
-            "rnd": sum("rnd" in f.get("npct", {}) for f in tech) / n}
+            "rnd": sum("rnd" in f.get("npct", {}) for f in tech) / n,
+            "newprod": sum("newprod" in f.get("npct", {}) for f in tech) / n}
 
 
 # ----------------------------------------------------------------- evaluate --
@@ -327,8 +414,10 @@ def report(out: Path, stage: str, panel: list, dev: list, res: dict, res_g: dict
          "## Coverage (eight tech groups, development average)", "",
          "| Sub-score | Share of tech filers with it |", "|---|---|"]
     for k, lab in (("valuation", "Valuation"), ("outlook", "Business outlook"),
-                   ("rnd", "R&D")):
-        L.append(f"| {lab} | {100 * statistics.mean(panel[i]['coverage'][k] for i in dev):.0f}% |")
+                   ("rnd", "R&D"), ("newprod", "New products")):
+        if k in panel[dev[0]]["coverage"]:
+            L.append(f"| {lab} | "
+                     f"{100 * statistics.mean(panel[i]['coverage'][k] for i in dev):.0f}% |")
     L += ["", "## Development quarters", ""]
     for u, title in UNIVERSES:
         L += [f"### {title}", "",
@@ -399,7 +488,7 @@ def run_all(panel: list, out: Path, meta: dict, run_id: str, mvp: set, stage: st
     out.mkdir(parents=True, exist_ok=True)
     st = STAGES[stage]
     cand = st["candidate"]
-    methods = [CURRENT, ROUND1, ROUND2, BASE, cand] + st["diagnostics"]
+    methods = [CURRENT, ROUND1, ROUND2, BASE] + st.get("extra", []) + [cand] + st["diagnostics"]
     by = {m.key: m for m in methods}
     dev = [i for i, q in enumerate(panel) if q["date"] < s12.LOCK_FROM]
     if not dev:
@@ -425,7 +514,9 @@ def run_all(panel: list, out: Path, meta: dict, run_id: str, mvp: set, stage: st
                   for u, _ in UNIVERSES
                   for s in [s12.summ(rr[m.key][u].get("rank_corr", []))]])
     tries = log_try(out, run_id, cand, res, window, ("Over round one", "tech8") in bh)
-    locked = open_locked(out, panel, stage, ["current", "equal", "halves", cand.key], by, mvp)
+    locked = open_locked(out, panel, stage,
+                         list(dict.fromkeys(["current", "equal", st["without"], cand.key])),
+                         by, mvp)
     verdict = report(out, stage, panel, dev, res, res_g, methods, cand, gains, keep, bh,
                      locked, meta, tries)
     return {"res": res, "gains": gains, "keep": keep, "bh": bh, "locked": locked,
@@ -440,6 +531,11 @@ def main() -> int:
     if locked_done(OUT, stage):
         print(f"Stage {stage} already ran its locked quarters; nothing to do.")
         return 0
+    if stage == "newprod":
+        import new_products as npd
+        if not npd.COMPLETE.exists():
+            raise SystemExit("New products data isn't complete yet "
+                             "(scripts/new_products.py); no try used.")
     panel, meta = load(stage)
     run_id = f"{dt.date.today()} {os.environ.get('GITHUB_SHA', 'local')[:7]} round3"
     r = run_all(panel, OUT, meta, run_id, s12.mvp_tickers(), stage)

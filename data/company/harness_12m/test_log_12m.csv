@@ -10,3 +10,4 @@ run,method,baseline,window,quarters,rank_corr_all,rank_corr_tech,rank_corr_mvp,g
 2026-12-17 75fee76 round2,valuation,diagnostic,2011-12-31 to 2023-06-30,47,0.0545,0.0358,-0.1065,-0.0260,
 2026-12-17 75fee76 round2,outlook,diagnostic,2011-12-31 to 2023-06-30,47,0.0104,0.0132,-0.0215,-0.0486,
 2026-12-22 3f5a256 round3,halves_rnd,no,2011-12-31 to 2023-06-30,47,0.0201,0.0609,-0.0018,-0.0037,no
+2026-12-22 605ff78 round3,halves_np,no,2011-12-31 to 2023-06-30,47,0.0227,0.0548,-0.0365,-0.0098,no

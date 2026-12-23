@@ -1,5 +1,5 @@
 factor,name,reading,reading_low,reading_high,move,confidence,latest_month,value,unit,percentile,cross_value,cross_percentile,measure,cross_measure,context,latest_data,stale
-rates,Interest rates,1,0,1,rising,Medium,2026-12,67.714,bp,89,13.857,73,"2-year Treasury yield, change over 6 months (monthly average)",same over 3 months,2-year yield 4.79% in 2026-12,2026-12-21,no
+rates,Interest rates,1,0,1,rising,Medium,2026-12,67.214,bp,89,13.357,72,"2-year Treasury yield, change over 6 months (monthly average)",same over 3 months,2-year yield 4.79% in 2026-12,2026-12-18,no
 inflation,Inflation,0,0,1,on its trend,Medium,2026-11,-0.009,pp,44,0.059,83,"core CPI first-print surprise, average of the last 6 months",same over 3 months,all-items CPI up 3.7% over the year to 2026-11,2026-12-10,no
 spending,Consumer spending,0,0,0,on its trend,High,2026-11,-0.205,pp,28,-0.186,35,"retail sales first-print surprise, average of the last 6 months",same over 3 months,real consumer spending up 2.5% over the year to 2026-10,2026-12-16,no
 dollar,US dollar,1,0,1,strengthening,Medium,2026-12,4.16,%,82,4.918,95,"broad trade-weighted dollar, change over 6 months (monthly average)",same over 3 months,dollar +4.1% over the year to 2026-12,2026-12-18,no

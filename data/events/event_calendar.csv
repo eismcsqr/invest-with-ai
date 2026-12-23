@@ -2157,4 +2157,3 @@ date,event,subtype,in_rates_test,trading_day,prev_trading_day,detail,change_bp,f
 2026-12-09,fomc,scheduled,yes,2026-12-09,2026-12-08,Target 3.75-4.00% to 4.00-4.25%,25,,,4.83,4.78,-5,1,-2,,,,last day of the meeting
 2026-12-10,cpi,data release,no,2026-12-10,2026-12-09,CPI 2026-11: -0.08% m/m; Core CPI 2026-11: +0.24% m/m,,-0.083,-0.4248,4.78,4.78,0,0,2,,,,first print
 2026-12-16,retail_sales,data release,no,2026-12-16,2026-12-15,Retail sales 2026-11: +0.01% m/m,,0.006,-0.5532,4.67,4.71,4,4,2,,,,first print
-2026-12-23,pce,revision only,no,,,Personal income and outlays (PCE),,,,,,,,,,,,revision only (no new month)

@@ -24,8 +24,8 @@ equity,StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest,47
 assets,Assets,10095
 liabilities,Liabilities,8991
 goodwill,Goodwill,6140
-intang,IntangibleAssetsNetExcludingGoodwill,5320
-intang,FiniteLivedIntangibleAssetsNet,5651
+intang,IntangibleAssetsNetExcludingGoodwill,5319
+intang,FiniteLivedIntangibleAssetsNet,5650
 intang,IndefiniteLivedIntangibleAssetsExcludingGoodwill,1442
 intang_incl_gw,IntangibleAssetsNetIncludingGoodwill,1018
 debtc,DebtCurrent,1281
@@ -58,7 +58,7 @@ cashneq,Cash,3181
 cashneq,CashAndDueFromBanks,750
 pretax,IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest,7364
 pretax,IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments,4938
-pretax,IncomeLossFromContinuingOperationsBeforeIncomeTaxesDomestic,4262
+pretax,IncomeLossFromContinuingOperationsBeforeIncomeTaxesDomestic,4261
 tax,IncomeTaxExpenseBenefit,9173
 intexp,InterestExpense,7033
 intexp,InterestExpenseDebt,2290
@@ -74,7 +74,7 @@ cor,CostOfServices,913
 cor,CostOfGoodsAndServicesSoldExcludingDepreciationDepletionAndAmortization,0
 cor,CostOfGoodsSoldExcludingDepreciationDepletionAndAmortization,147
 inventory,InventoryNet,5035
-inventory,InventoryGross,908
+inventory,InventoryGross,907
 ncfo,NetCashProvidedByUsedInOperatingActivities,9956
 ncfo,NetCashProvidedByUsedInOperatingActivitiesContinuingOperations,4354
 capex_paid,PaymentsToAcquirePropertyPlantAndEquipment,7715
@@ -94,7 +94,7 @@ issued,ProceedsFromStockOptionsExercised,5361
 repurchased,PaymentsForRepurchaseOfCommonStock,5668
 sbcomp,ShareBasedCompensation,8466
 sbcomp,AllocatedShareBasedCompensationExpense,6852
-rnd,ResearchAndDevelopmentExpense,4480
+rnd,ResearchAndDevelopmentExpense,4479
 rnd,ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost,306
 deferredrev,ContractWithCustomerLiability,2470
 deferredrev,DeferredRevenue,1787
@@ -105,6 +105,6 @@ deferredrev,DeferredRevenueNoncurrent,1742
 deposits,Deposits,1269
 opex,NoninterestExpense,803
 opex,OperatingExpenses,5575
-opex,CostsAndExpenses,2637
+opex,CostsAndExpenses,2636
 shares_bs,CommonStockSharesOutstanding,8066
 shares_wa,WeightedAverageNumberOfSharesOutstandingBasic,8879

@@ -1,6 +1,6 @@
 # Basic company score without prices
 
-Run: 2026-12-23. 59 quarter ends, 2011-12-31 to 2026-06-30. Code: scripts/basic_score_check.py.
+Run: 2026-12-22. 59 quarter ends, 2011-12-31 to 2026-06-30. Code: scripts/basic_score_check.py.
 
 **Basic score:** EDGAR fundamentals; growth, profitability and capital use only; no market value, earnings surprise, owner signals or balance sheet; free cash flow ÷ revenue in place of free cash flow yield; peers sized by revenue. **Full score:** today's score on Sharadar with every input.
 
@@ -52,7 +52,7 @@ Basic factors and measures on EDGAR:
 | | Spread | Range | Quarters positive | 2012-19 / 2020 on |
 |---|---|---|---|---|
 | Full score (Sharadar, all inputs) | +0.52 | -0.42 to +1.46 | 61% | +0.57 / +0.51 |
-| Basic score on Sharadar fundamentals | +0.30 | -0.69 to +1.25 | 63% | +0.39 / +0.16 |
+| Basic score on Sharadar fundamentals | +0.30 | -0.70 to +1.25 | 63% | +0.39 / +0.16 |
 | Basic score on EDGAR (what Basic would ship) | +0.04 | -0.78 to +0.82 | 56% | +0.06 / +0.01 |
 
 Same-quarter correlation of full and Basic (EDGAR) score spreads: 0.81.

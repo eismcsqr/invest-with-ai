@@ -34,6 +34,11 @@ jobs:
       - name: Company card text
         run: python tests/card_text.py
 
+      # Ratings pieces on made-up input: cleaning, bar widths, captions,
+      # sample label, neutral shades, and the pull skipping with no keys.
+      - name: Analyst ratings checks
+        run: python tests/analyst_check.py
+
       - name: Site builds on sample data
         run: |
           python tests/site_sample.py "$RUNNER_TEMP/sample"
@@ -43,9 +48,30 @@ jobs:
           python tests/sections_sample.py "$RUNNER_TEMP/sections"
           # Made-up short interest, insider trades and fund holdings.
           python tests/market_sample.py "$RUNNER_TEMP/market"
+          # Made-up analyst ratings, shown here with --show-ratings so the
+          # visual check sees the block; the real site keeps them off until
+          # config/site_flags.json turns them on.
+          python tests/analyst_sample.py "$RUNNER_TEMP/analysts"
           python scripts/build_site.py --scores "$(ls "$RUNNER_TEMP"/sample/company_scores_*.csv)" \
             --sections "$RUNNER_TEMP/sections" --market "$RUNNER_TEMP/market" \
+            --analysts "$RUNNER_TEMP/analysts" --show-ratings \
             --out "$RUNNER_TEMP/dist" --min-pages 4 --min-scored 3
+          python tests/analyst_check.py --built "$RUNNER_TEMP/dist" --expect real --data "$RUNNER_TEMP/analysts"
+          # Same data with ratings off (the live default), then as a preview
+          # build with labelled sample numbers.
+          python scripts/build_site.py --scores "$(ls "$RUNNER_TEMP"/sample/company_scores_*.csv)" \
+            --sections "$RUNNER_TEMP/sections" --market "$RUNNER_TEMP/market" --analysts "$RUNNER_TEMP/analysts" \
+            --out "$RUNNER_TEMP/dist-off" --min-pages 4 --min-scored 3 > /dev/null
+          python tests/analyst_check.py --built "$RUNNER_TEMP/dist-off" --expect off
+          ANALYST_SAMPLE=1 python scripts/build_site.py --scores "$(ls "$RUNNER_TEMP"/sample/company_scores_*.csv)" \
+            --sections "$RUNNER_TEMP/sections" --market "$RUNNER_TEMP/market" \
+            --out "$RUNNER_TEMP/dist-sample" --min-pages 4 --min-scored 3 > /dev/null
+          python tests/analyst_check.py --built "$RUNNER_TEMP/dist-sample" --expect sample
+          # A preview build shows real ratings when it has a ratings file.
+          ANALYST_PREVIEW=1 python scripts/build_site.py --scores "$(ls "$RUNNER_TEMP"/sample/company_scores_*.csv)" \
+            --sections "$RUNNER_TEMP/sections" --market "$RUNNER_TEMP/market" --analysts "$RUNNER_TEMP/analysts" \
+            --out "$RUNNER_TEMP/dist-preview" --min-pages 4 --min-scored 3 > /dev/null
+          ANALYST_PREVIEW=1 python tests/analyst_check.py --built "$RUNNER_TEMP/dist-preview" --data "$RUNNER_TEMP/analysts"
           test -f "$RUNNER_TEMP/dist/_headers"
           test -f "$RUNNER_TEMP/dist/stock/AAPL/index.html"
           grep -q "predict the share price or future returns" "$RUNNER_TEMP/dist/stock/AAPL/index.html"
@@ -54,7 +80,8 @@ jobs:
           grep -q "Analysts and investors" "$RUNNER_TEMP/dist/stock/AAPL/index.html"
           grep -q "shares sold short" "$RUNNER_TEMP/dist/stock/AAPL/index.html"
           grep -q "Not available this week" "$RUNNER_TEMP/dist/stock/ALAB/index.html"
-          grep -q "stockanalysis.com/stocks/aapl/forecast/" "$RUNNER_TEMP/dist/stock/AAPL/index.html"
+          grep -q "stockanalysis.com/stocks/alab/forecast/" "$RUNNER_TEMP/dist/stock/ALAB/index.html"
+          grep -q "Past four months" "$RUNNER_TEMP/dist/stock/AAPL/index.html"
           # Companies not on the MVP list get no page.
           test ! -e "$RUNNER_TEMP/dist/stock/WMT" && test ! -e "$RUNNER_TEMP/dist/stock/TINY"
           # Redesign checks: MVP list only, sections, index names, first-view length.

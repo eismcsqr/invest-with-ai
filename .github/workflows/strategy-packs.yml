@@ -1,0 +1,65 @@
+name: Strategy reading packs (10-K evidence for the 81)
+
+# Builds one evidence pack per 10-K for the Strategy reading
+# (scripts/strategy_read_packs.py) from public SEC filings only. Packs leave
+# the runner as a short-lived artifact; nothing per company is committed.
+# Run by pushing config/strategy_packs_run.txt (its line lists tickers for a
+# pilot, or "all").
+on:
+  push:
+    branches:
+      - "claude/strategy-read"
+    paths:
+      - config/strategy_packs_run.txt
+
+permissions:
+  contents: read
+
+concurrency:
+  group: strategy-packs
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      STRATEGY_MINUTES: "270"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Restore packs so far
+        uses: actions/cache/restore@v4
+        with:
+          path: raw/strategy_packs
+          key: strategy-packs-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: strategy-packs-v1-
+
+      - name: Build packs
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: |
+          which=$(head -n1 config/strategy_packs_run.txt | tr -d '\r')
+          if [ "$which" != "all" ]; then export STRATEGY_ONLY="$which"; fi
+          python scripts/strategy_read_packs.py
+
+      - name: Save packs
+        if: ${{ always() }}
+        uses: actions/cache/save@v4
+        with:
+          path: raw/strategy_packs
+          key: strategy-packs-v1-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Upload packs
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: strategy-packs
+          path: raw/strategy_packs
+          retention-days: 7
+          if-no-files-found: warn

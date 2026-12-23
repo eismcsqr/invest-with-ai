@@ -1,0 +1,46 @@
+name: Strategy grades vs later returns (no try)
+
+# Checks the 10-K Strategy grades (config/strategy_grades_input.csv) against
+# later 12-month and 3-year returns, within each filing year, on windows that
+# end before 2023 (scripts/strategy_returns_check.py). Prices stay on the
+# runner; only the summary is committed. Run by pushing
+# config/run_strategy_returns.txt.
+on:
+  push:
+    branches:
+      - "claude/strategy-read"
+    paths:
+      - config/run_strategy_returns.txt
+
+permissions:
+  contents: write
+
+concurrency:
+  group: strategy-returns
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Returns check
+        env:
+          SHARADAR_API_KEY: ${{ secrets.SHARADAR_API_KEY }}
+        run: python scripts/strategy_returns_check.py
+
+      - name: Commit summary
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add data/company/strategy_returns/REPORT.md
+          git commit -m "Strategy returns check: summary only" || echo "nothing to commit"
+          git push

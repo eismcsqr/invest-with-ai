@@ -12,3 +12,4 @@ run,method,baseline,window,quarters,rank_corr_all,rank_corr_tech,rank_corr_mvp,g
 2026-12-22 3f5a256 round3,halves_rnd,no,2011-12-31 to 2023-06-30,47,0.0201,0.0609,-0.0018,-0.0037,no
 2026-12-22 605ff78 round3,halves_np,no,2011-12-31 to 2023-06-30,47,0.0227,0.0548,-0.0365,-0.0098,no
 2026-12-22 434fbb4 round3,halves_fit,no,2011-12-31 to 2023-06-30,47,0.0211,0.0673,-0.0205,0.0027,no
+2026-12-23 7616b98 grades,grades_filings,no,2011-12-31 to 2023-06-30,47,0.0095,0.0923,-0.0019,0.0343,

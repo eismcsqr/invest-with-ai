@@ -1,0 +1,16 @@
+opened,method,universe,measure,quarters,mean,low,high
+2026-12-23,grades_filings,tech8,spread,9,-0.0503,-0.1577,0.0507
+2026-12-23,grades_filings,tech8,top_vs_all,9,-0.0259,-0.0919,0.0447
+2026-12-23,grades_filings,tech8,top_vs_sp500,9,-0.0593,-0.1230,0.0413
+2026-12-23,grades_filings,tech8,rank_corr,9,0.0486,0.0040,0.0860
+2026-12-23,grades_filings,tech8,n,9,548.2222,537.8889,550.1111
+2026-12-23,grades_filings,pit,spread,9,-0.3435,-0.6259,0.0070
+2026-12-23,grades_filings,pit,top_vs_all,9,-0.0076,-0.0724,0.0611
+2026-12-23,grades_filings,pit,top_vs_sp500,0,,,
+2026-12-23,grades_filings,pit,rank_corr,9,0.0174,-0.0666,0.1086
+2026-12-23,grades_filings,pit,n,9,101.3333,96.7778,105.2222
+2026-12-23,grades_filings,mvp,spread,9,-1.1145,-1.9633,0.0015
+2026-12-23,grades_filings,mvp,top_vs_all,9,-0.0650,-0.1427,0.0468
+2026-12-23,grades_filings,mvp,top_vs_sp500,0,,,
+2026-12-23,grades_filings,mvp,rank_corr,9,-0.0690,-0.1516,0.0505
+2026-12-23,grades_filings,mvp,n,9,73.6667,70.3333,76.4444

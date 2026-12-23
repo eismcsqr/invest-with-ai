@@ -1,6 +1,6 @@
 # Company score test harness
 
-Run: 2026-12-03. Code: scripts/score_harness.py. Plan: the Claude Doc "Company score: method test plan" (Dec 3).
+Run: 2026-12-22. Code: scripts/score_harness.py. Plan: the Claude Doc "Company score: method test plan" (Dec 3).
 
 Every method is scored on the same Basic panel: EDGAR fundamentals; growth, profitability and capital use; peers sized by revenue (as scripts/basic_score_check.py). Returns: next quarter, relative to the company's detailed group median. S&P 500 members: Sharadar's S&P 500 table (members on each date).
 
@@ -12,8 +12,8 @@ Top fifth minus bottom fifth, percent per quarter, all quarter ends. The harness
 
 | Universe | Published | Harness | Quarters | Reproduced |
 |---|---|---|---|---|
-| All US filers | +1.37 | +1.37 | 59 | Yes |
-| S&P 500 | +0.12 | +0.12 | 59 | Yes |
+| All US filers | +1.37 | +1.36 | 59 | Yes |
+| S&P 500 | +0.12 | +0.04 | 59 | **No** |
 
 Point in time: 0 filing dates after a scoring date across all quarters (must be 0).
 
@@ -25,41 +25,41 @@ Rank correlation: Spearman of score with relative return, each quarter, averaged
 
 | Method | Rank correlation | Range | 2012-19 / 2020 on | Spread | Quarters |
 |---|---|---|---|---|---|
-| Today's Basic score | +0.045 | +0.023 to +0.067 | +0.044 / +0.051 | +1.01 | 47 |
-| Capital use alone | +0.050 | +0.032 to +0.071 | +0.041 / +0.077 | +1.65 | 47 |
-| No signal (random scores) | -0.002 | -0.007 to +0.004 | +0.000 / -0.003 | -0.22 | 47 |
+| Today's Basic score | +0.045 | +0.022 to +0.067 | +0.044 / +0.049 | +1.01 | 47 |
+| Capital use alone | +0.051 | +0.032 to +0.071 | +0.041 / +0.077 | +1.69 | 47 |
+| No signal (random scores) | -0.001 | -0.007 to +0.004 | +0.001 / -0.005 | -0.21 | 47 |
 
 Bands, lowest to highest fifth (average relative return, percent per quarter):
 
 | Method | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
-| Today's Basic score | +0.11 | +0.99 | +1.04 | +1.36 | +1.11 |
-| Capital use alone | -0.14 | +1.06 | +0.87 | +1.34 | +1.50 |
-| No signal (random scores) | +1.11 | +0.90 | +0.81 | +0.87 | +0.89 |
+| Today's Basic score | +0.10 | +0.94 | +1.10 | +1.36 | +1.11 |
+| Capital use alone | -0.17 | +1.01 | +0.92 | +1.33 | +1.52 |
+| No signal (random scores) | +0.92 | +0.96 | +0.83 | +1.19 | +0.71 |
 
 ### S&P 500
 
 | Method | Rank correlation | Range | 2012-19 / 2020 on | Spread | Quarters |
 |---|---|---|---|---|---|
-| Today's Basic score | +0.010 | -0.018 to +0.037 | +0.014 / -0.001 | +0.03 | 47 |
-| Capital use alone | +0.024 | +0.003 to +0.045 | +0.006 / +0.068 | +0.55 | 47 |
-| No signal (random scores) | +0.002 | -0.014 to +0.018 | -0.000 / +0.010 | +0.06 | 47 |
+| Today's Basic score | +0.007 | -0.021 to +0.035 | +0.014 / -0.009 | -0.08 | 47 |
+| Capital use alone | +0.024 | +0.004 to +0.045 | +0.007 / +0.067 | +0.56 | 47 |
+| No signal (random scores) | -0.006 | -0.023 to +0.010 | -0.004 / -0.008 | -0.32 | 47 |
 
 Bands, lowest to highest fifth (average relative return, percent per quarter):
 
 | Method | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
-| Today's Basic score | +1.46 | +1.08 | +1.18 | +1.21 | +1.50 |
-| Capital use alone | +1.04 | +0.94 | +1.57 | +1.36 | +1.59 |
-| No signal (random scores) | +1.26 | +1.23 | +1.64 | +1.07 | +1.32 |
+| Today's Basic score | +1.52 | +1.19 | +1.26 | +1.10 | +1.44 |
+| Capital use alone | +1.01 | +1.04 | +1.51 | +1.44 | +1.57 |
+| No signal (random scores) | +1.40 | +1.31 | +1.30 | +1.50 | +1.08 |
 
 ### Stability, coverage and agreement
 
 | Method | Score vs a quarter earlier | Changing band per quarter | S&P 500 tested and scored | Agreement with today's score | Same band |
 |---|---|---|---|---|---|
-| Today's Basic score | +0.780 | 46% | 83% | +1.000 | 100% |
-| Capital use alone | +0.845 | 36% | 82% | +0.603 | 36% |
-| No signal (random scores) | -0.001 | 80% | 83% | -0.004 | 20% |
+| Today's Basic score | +0.787 | 45% | 85% | +1.000 | 100% |
+| Capital use alone | +0.849 | 36% | 85% | +0.596 | 36% |
+| No signal (random scores) | +0.003 | 80% | 85% | +0.006 | 20% |
 
 ### Paired with today's score
 
@@ -67,10 +67,10 @@ Each quarter, method minus today's score on the same companies and returns. Fals
 
 | Method | Universe | Rank correlation gain | Range | Spread gain | Passes check |
 |---|---|---|---|---|---|
-| Capital use alone | All US filers | +0.006 | -0.009 to +0.021 | +0.64 | No |
-| Capital use alone | S&P 500 | +0.014 | -0.018 to +0.045 | +0.52 | No |
-| No signal (random scores) | All US filers | -0.046 | -0.068 to -0.024 | -1.23 | No |
-| No signal (random scores) | S&P 500 | -0.008 | -0.041 to +0.024 | +0.03 | No |
+| Capital use alone | All US filers | +0.006 | -0.008 to +0.022 | +0.68 | No |
+| Capital use alone | S&P 500 | +0.017 | -0.015 to +0.048 | +0.65 | No |
+| No signal (random scores) | All US filers | -0.046 | -0.070 to -0.023 | -1.23 | No |
+| No signal (random scores) | S&P 500 | -0.014 | -0.048 to +0.021 | -0.24 | No |
 
 ### Delisting stress
 
@@ -78,9 +78,9 @@ Every company that stopped trading during the quarter gets -30% in place of the 
 
 | Method | Rank correlation (all) | Stressed | Spread (all) | Stressed |
 |---|---|---|---|---|
-| Today's Basic score | +0.045 | +0.050 | +1.01 | +1.24 |
-| Capital use alone | +0.050 | +0.053 | +1.65 | +1.78 |
-| No signal (random scores) | -0.002 | -0.003 | -0.22 | -0.29 |
+| Today's Basic score | +0.045 | +0.050 | +1.01 | +1.29 |
+| Capital use alone | +0.051 | +0.053 | +1.69 | +1.82 |
+| No signal (random scores) | -0.001 | -0.001 | -0.21 | -0.17 |
 
 Order unchanged under stress: yes.
 

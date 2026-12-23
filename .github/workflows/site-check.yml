@@ -9,6 +9,10 @@ name: Site check
 # Set the repository variable SITE_URL to the site's address after the first
 # deploy (for example https://invest-with-ai.pages.dev); until then the run
 # just says so and passes.
+#
+# The site is private to its owner behind Cloudflare Access. The secrets
+# CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET (an Access service token)
+# let this check in; without them it reaches only Access's sign-in page.
 on:
   schedule:
     - cron: "17 */6 * * *"
@@ -25,13 +29,19 @@ jobs:
       - name: Check the site answers and is fresh
         env:
           URL: ${{ vars.SITE_URL }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
         run: |
           if [ -z "$URL" ]; then echo "SITE_URL is not set yet; nothing to check."; exit 0; fi
+          auth=()
+          if [ -n "$CF_ACCESS_CLIENT_ID" ] && [ -n "$CF_ACCESS_CLIENT_SECRET" ]; then
+            auth=(-H "CF-Access-Client-Id: $CF_ACCESS_CLIENT_ID" -H "CF-Access-Client-Secret: $CF_ACCESS_CLIENT_SECRET")
+          fi
           URL="${URL%/}"
           fail=0
-          home=$(curl -fsS --max-time 20 --retry 3 --retry-delay 10 "$URL/") || { echo "::error::Home page did not answer"; exit 1; }
+          home=$(curl -fsS "${auth[@]}" --max-time 20 --retry 3 --retry-delay 10 "$URL/") || { echo "::error::Home page did not answer"; exit 1; }
           echo "$home" | grep -q "Understand any tech stock" || { echo "::error::Home page answered without its heading"; fail=1; }
-          page=$(curl -fsS --max-time 20 --retry 3 --retry-delay 10 "$URL/stock/AAPL/") || { echo "::error::Stock page did not answer"; exit 1; }
+          page=$(curl -fsS "${auth[@]}" --max-time 20 --retry 3 --retry-delay 10 "$URL/stock/AAPL/") || { echo "::error::Stock page did not answer"; exit 1; }
           echo "$page" | grep -q "Product strategy" || { echo "::error::Stock page answered without its Product strategy section"; fail=1; }
           updated=$(echo "$page" | grep -Eo 'data-updated="[0-9-]{10}"' | head -1 | cut -d'"' -f2)
           if [ -n "$updated" ]; then

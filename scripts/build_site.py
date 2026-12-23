@@ -30,6 +30,7 @@ import datetime as dt
 import hashlib
 import html
 import json
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -54,6 +55,24 @@ SECTIONS = ROOT / "raw" / "sections"
 MARKET = ROOT / "raw" / "market"
 SECTION_DATA: dict[str, dict] = {}      # ticker -> its entry in sections_<date>.json
 MARKET_DATA: dict[str, dict] = {}       # ticker -> its entry in market_<date>.json
+ANALYSTS = ROOT / "raw" / "analysts"
+SITE_FLAGS = ROOT / "config" / "site_flags.json"
+ANALYST_DATA: dict[str, dict] = {}      # ticker -> its entry in analysts_<date>.json (real ratings only)
+# "off": link out. "real": Finnhub and Alpha Vantage data, only when site_flags.json
+# turns analyst_ratings on, or on a preview build (ANALYST_PREVIEW=1, private behind
+# Cloudflare Access) that has a ratings file. "sample": made-up, labelled numbers,
+# on a preview build without a ratings file (or ANALYST_SAMPLE=1 in tests).
+RATINGS_MODE = ["off"]
+BUILD_DAY = [dt.datetime.now(dt.timezone.utc).date()]
+
+
+def analysts_for(ticker: str) -> tuple[dict | None, bool]:
+    """This company's ratings entry for the page, and whether it is sample data."""
+    if RATINGS_MODE[0] == "real":
+        return ANALYST_DATA.get(ticker), False
+    if RATINGS_MODE[0] == "sample":
+        return mv.sample_ratings(ticker, BUILD_DAY[0]), True
+    return None, False
 
 
 def ver(name):
@@ -590,6 +609,8 @@ def summary_table(v: dict, name: str, macro: dict) -> str:
     against the stock, then one row per section with its reading and what it
     is based on. Product strategy and Analysts and investors carry no rating."""
     st = C["stock"]
+    real_ratings = RATINGS_MODE[0] == "real" and bool(mv.ratings_rows(ANALYST_DATA.get(v["ticker"])))
+    tgt = "" if mv.has_target(ANALYST_DATA.get(v["ticker"])) else " counts"
     m = v["cards"]["macro"]
     co = v["cards"]["company"]
     items = economy_items(macro)
@@ -603,7 +624,8 @@ def summary_table(v: dict, name: str, macro: dict) -> str:
             (st["Nav: product"], f'<span class="rd plain">{E(st["Row product reading"])}</span>',
              st["Row product based on"].format(name=name), "SEC filings", "#product"),
             (st["Nav: market"], f'<span class="rd plain">{E(st["Row market reading"])}</span>',
-             st["Row market based on"], st["Row market source"], "#market")]
+             st["Row market based on shown" if real_ratings else "Row market based on"],
+             st[f"Row market source shown{tgt}" if real_ratings else "Row market source"], "#market")]
     trs = "".join(f'<tr><td><a href="{h}">{E(a)}</a></td><td>{r}</td><td>{E(b)}</td><td class="src">{E(c)}</td></tr>'
                   for a, r, b, c, h in rows)
     return f"""<section class="sec part" id="summary" aria-labelledby="h-summary">
@@ -663,7 +685,7 @@ def drivers_card(v: dict, name: str, group: str, updated: str, macro: dict) -> s
         rest = f"{outlook_part(i)}\n{company_part(co, name, group, updated)}"
     return (summary_table(v, name, macro) + "\n"
             + economy_part(v["cards"]["macro"], v["broad_group"], macro, name) + "\n" + rest + "\n"
-            + mv.market_part(MARKET_DATA.get(v["ticker"]), v["ticker"], name))
+            + mv.market_part(MARKET_DATA.get(v["ticker"]), v["ticker"], name, *analysts_for(v["ticker"])))
 
 
 # Which economy driver each market date tests.
@@ -1049,6 +1071,10 @@ def main() -> int:
     ap.add_argument("--coming-up", type=Path, help="coming-up CSV (default: latest in raw/upcoming/)")
     ap.add_argument("--sections", type=Path, help="sections JSON or its folder (default: latest in raw/sections/)")
     ap.add_argument("--market", type=Path, help="analysts and investors JSON or its folder (default: latest in raw/market/)")
+    ap.add_argument("--analysts", type=Path, help="analyst ratings JSON or its folder (default: latest in raw/analysts/); "
+                    "used only when config/site_flags.json turns analyst_ratings on")
+    ap.add_argument("--show-ratings", action="store_true",
+                    help="show analyst ratings whatever site_flags.json says (PR checks on made-up data only)")
     ap.add_argument("--out", type=Path, default=ROOT / "dist")
     # The MVP list has 81 companies (82 pages: Alphabet has two share
     # classes). A few may lack recent filings in a given week.
@@ -1079,6 +1105,24 @@ def main() -> int:
         print(f"Analysts and investors from {mk_file.name}: {len(MARKET_DATA)} companies")
     else:
         print("No analysts and investors file: that section says the data isn't available this week.")
+    flags = json.loads(SITE_FLAGS.read_text(encoding="utf-8")) if SITE_FLAGS.exists() else {}
+    an_file = latest(a.analysts, "analysts_*.json") if a.analysts and a.analysts.is_dir() else \
+        a.analysts or latest(ANALYSTS, "analysts_*.json")
+    an_data = json.loads(an_file.read_text(encoding="utf-8")).get("companies", {}) \
+        if an_file and an_file.exists() else {}
+    preview = os.environ.get("ANALYST_PREVIEW") == "1"
+    if flags.get("analyst_ratings") is True or a.show_ratings or (preview and an_data):
+        # Real ratings: the switch is on, or a preview build (the private site
+        # behind Cloudflare Access) has a ratings file to show.
+        ANALYST_DATA.update(an_data)
+        RATINGS_MODE[0] = "real"
+        print(f"Analyst ratings on{' (preview)' if preview else ''}: {len(ANALYST_DATA)} companies"
+              + (f" from {an_file.name}" if an_data else " (no ratings file: pages link out)"))
+    elif preview or os.environ.get("ANALYST_SAMPLE") == "1":
+        RATINGS_MODE[0] = "sample"
+        print("Analyst ratings: labelled sample numbers (preview build, no ratings file); no real ratings shown.")
+    else:
+        print("Analyst ratings off: pages link out (config/site_flags.json).")
     symbols = price_symbols()
     m = Mapper()
     links: dict[tuple, dict] = {}

@@ -44,11 +44,14 @@ on:
       - scripts/sections_view.py
       - scripts/market_data.py
       - scripts/market_view.py
+      - scripts/analyst_data.py
+      - config/site_flags.json
       - config/mvp_list.csv
       - config/sic48_groups.csv
       - results/stock_mapping/**
       - tests/site_checks.py
       - tests/visual_check.py
+      - tests/analyst_check.py
       - tests/sections_check.py
       - tests/sections_review.py
       - .github/workflows/site.yml
@@ -133,9 +136,41 @@ jobs:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
         run: python scripts/market_data.py
 
+      # Alpha Vantage's free plan allows 25 calls a day, so its targets build
+      # up over a few runs; kept on the runner, never in the repo.
+      - name: Restore analyst ratings cache
+        uses: actions/cache@v4
+        with:
+          path: raw/analysts_cache
+          key: analysts-${{ github.run_id }}
+          restore-keys: analysts-
+
+      # Analyst rating counts (Finnhub) and average targets (Alpha Vantage),
+      # free personal-use plans. Skips when the keys aren't repo secrets. The
+      # pages show them only when config/site_flags.json turns them on, which
+      # waits for the private site.
+      - name: Analyst ratings data (Finnhub, Alpha Vantage)
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
+          ALPHAVANTAGE_API_KEY: ${{ secrets.ALPHAVANTAGE_API_KEY }}
+        run: python scripts/analyst_data.py
+
+      # Preview builds (claude/ branches, private behind Cloudflare Access)
+      # show the real ratings when the pull got them, else labelled made-up
+      # numbers. Main shows them only when config/site_flags.json says so.
       - name: Build site
         id: build_site
+        env:
+          ANALYST_PREVIEW: ${{ startsWith(github.ref, 'refs/heads/claude/') && '1' || '' }}
         run: python scripts/build_site.py --out dist
+
+      # Sample numbers only on previews; real ratings only on previews or with the switch on.
+      - name: Check the analyst ratings
+        env:
+          ANALYST_PREVIEW: ${{ startsWith(github.ref, 'refs/heads/claude/') && '1' || '' }}
+        run: python tests/analyst_check.py --built dist --expect auto --data raw/analysts
 
       # MVP list only, every section on every page, the indexes under each
       # name, and the stock page's first view near the approved design.
@@ -148,11 +183,27 @@ jobs:
         if: ${{ !cancelled() && steps.build_site.outcome == 'success' }}
         run: python tests/sections_check.py dist raw/sections --min-financials 0.9
 
+      # The repo is public, so its run artifacts can be downloaded by anyone
+      # signed in to GitHub. Once the pages can hold analyst ratings (free,
+      # personal-use plans), the built site is locked with the ratings key
+      # before it is kept, and unlocked only in the deploy and preview jobs.
+      - name: Pack the built site
+        env:
+          PACK_KEY: ${{ secrets.FINNHUB_API_KEY }}
+        run: |
+          tar czf site.tgz dist
+          if [ -n "$PACK_KEY" ]; then
+            openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:PACK_KEY -in site.tgz -out site.pack
+            rm site.tgz
+          else
+            mv site.tgz site.pack.tgz
+          fi
+
       - name: Keep the built site with the run
         uses: actions/upload-artifact@v7
         with:
           name: site
-          path: dist
+          path: site.pack*
           retention-days: 7
 
       # The sections data behind the pages (public SEC numbers and quotes),
@@ -178,7 +229,19 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: site
-          path: dist
+          path: pack
+
+      - name: Unpack the built site
+        env:
+          PACK_KEY: ${{ secrets.FINNHUB_API_KEY }}
+        run: |
+          if [ -f pack/site.pack ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -pass env:PACK_KEY -in pack/site.pack -out site.tgz
+          else
+            mv pack/site.pack.tgz site.tgz
+          fi
+          tar xzf site.tgz && rm -rf pack site.tgz
+          test -f dist/index.html
 
       - uses: actions/setup-node@v7
         with:
@@ -234,6 +297,8 @@ jobs:
     if: startsWith(github.ref, 'refs/heads/claude/')
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    env:
+      RATINGS_KEY_SET: ${{ secrets.FINNHUB_API_KEY != '' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -242,7 +307,19 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: site
-          path: dist
+          path: pack
+
+      - name: Unpack the built site
+        env:
+          PACK_KEY: ${{ secrets.FINNHUB_API_KEY }}
+        run: |
+          if [ -f pack/site.pack ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -pass env:PACK_KEY -in pack/site.pack -out site.tgz
+          else
+            mv pack/site.pack.tgz site.tgz
+          fi
+          tar xzf site.tgz && rm -rf pack site.tgz
+          test -f dist/index.html
 
       - uses: actions/setup-node@v7
         with:
@@ -330,8 +407,10 @@ jobs:
             echo "- https://shots-$NAME.$PROJECT.pages.dev/"
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # Screenshots of pages with analyst ratings stay on the private
+      # screenshots site, not in the public repo's run artifacts.
       - name: Keep the screenshots
-        if: always()
+        if: ${{ always() && env.RATINGS_KEY_SET != 'true' }}
         uses: actions/upload-artifact@v7
         with:
           name: visual-check-preview

@@ -37,8 +37,8 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: raw/strategy_packs
-          key: strategy-packs-v1-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: strategy-packs-v1-
+          key: strategy-packs-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: strategy-packs-v2-
 
       - name: Build packs
         env:
@@ -53,7 +53,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: raw/strategy_packs
-          key: strategy-packs-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          key: strategy-packs-v2-${{ github.run_id }}-${{ github.run_attempt }}
 
       # Artifacts can't be downloaded where the packs are read, so the
       # packs (extracts of public SEC filings only) go to a throwaway branch

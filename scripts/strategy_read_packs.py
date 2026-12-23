@@ -47,9 +47,9 @@ OVERVIEW_WORDS = 350
 PARA_MAX_WORDS = 170
 
 SECTIONS = {
-    "business": (r"\bItem\s*1\.?\s*[-–—:.]?\s*Business\b", r"\bItem\s*1A\.?"),
-    "risk": (r"\bItem\s*1A\.?\s*[-–—:.]?\s*Risk\s+Factors", r"\bItem\s*(?:1B|2)\.?\s"),
-    "mdna": (r"\bItem\s*7\.?\s*[-–—:.]?\s*Management", r"\bItem\s*(?:7A|8)\.?\s"),
+    "business": (r"\bItem\s*1\.?\s*[-–—:.]?\s*Business\b", r"\n\s*Item\s*1A\b"),
+    "risk": (r"\bItem\s*1A\.?\s*[-–—:.]?\s*Risk\s+Factors", r"\n\s*Item\s*(?:1B|1C|2)\b"),
+    "mdna": (r"\bItem\s*7\.?\s*[-–—:.]?\s*Management", r"\n\s*Item\s*(?:7A|8)\b"),
 }
 HEADING = re.compile(r"\n\s*Item\s*\d{1,2}[A-C]?\s*[.:\-–—]?\s", re.I)
 
@@ -79,7 +79,8 @@ TOPIC_RE = {k: re.compile(v, re.I) for k, v in TOPICS.items()}
 NUMBER = re.compile(r"\d+(?:\.\d+)?\s?%|\$\s?\d|\d{1,3}(?:,\d{3})+|\b\d+(?:\.\d+)?\s?(?:million|billion)\b",
                     re.I)
 BOILER = re.compile(r"forward-looking statements|safe harbor|incorporated (?:herein )?by reference|"
-                    r"table of contents", re.I)
+                    r"table of contents|indicate by check mark|aggregate market value|"
+                    r"securities registered pursuant|commission file number|large accelerated filer", re.I)
 YEAR = re.compile(r"(?<![\d,.$])(19[89]\d|20[0-3]\d)(?!\d|,\d)")
 SUFFIX = re.compile(r"[\s,]+(?:inc|incorporated|corp|corporation|co|company|ltd|limited|plc|n\.?v|"
                     r"s\.?a|ag|llc|l\.?p|holdings?|group|technologies|technology|the)\.?$", re.I)
@@ -162,6 +163,7 @@ def pick(secs: dict) -> tuple[str, list[tuple[str, str, list[str]]]]:
         for i, p in enumerate(paragraphs(secs[sname])):
             if p in taken:
                 continue
+            taken.add(p)
             tops = [k for k, rx in TOPIC_RE.items() if rx.search(p)]
             if not tops:
                 continue
@@ -351,6 +353,16 @@ def one_company(row: dict, deadline: float) -> tuple[int, int]:
             continue
         text = fast_text(body)
         secs = {k: section(text, a, b) for k, (a, b) in SECTIONS.items()}
+        fallback = []
+        for k in ("business", "mdna"):
+            if len(secs[k].split()) < 400:
+                # Some 10-Ks (Intel's since 2017) drop the usual item order;
+                # read the narrative before the financial statements instead.
+                cut = re.search(r"\n\s*(?:Consolidated Statements? of (?:Income|Operations)|"
+                                r"Report of Independent Registered)", text[len(text) // 5:], re.I)
+                end = len(text) // 5 + cut.start() if cut else int(len(text) * 0.6)
+                secs[k] = text[:end]
+                fallback.append(k)
         period = f.get("reportDate") or f["filingDate"]
         fy = int(period[:4])
         rows = filing_facts(facts, acc)
@@ -361,7 +373,7 @@ def one_company(row: dict, deadline: float) -> tuple[int, int]:
             "cik": cik, "ticker": row["tickers"][0], "name": row["name"], "group": row["group"],
             "accession": acc, "filed": f["filingDate"], "period": period, "fy": fy,
             "form": f["form"],
-            "found": {k: len(v.split()) for k, v in secs.items()},
+            "found": {k: len(v.split()) for k, v in secs.items()}, "fallback": fallback,
             "pack_masked": masked, "pack_named": named,
             "words": len(masked.split()),
         }))

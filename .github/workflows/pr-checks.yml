@@ -34,6 +34,9 @@ jobs:
       - name: Company card text
         run: python tests/card_text.py
 
+      - name: Product strategy opening line
+        run: python tests/strategy_wording.py
+
       # Ratings pieces on made-up input: cleaning, bar widths, captions,
       # sample label, neutral shades, and the pull skipping with no keys.
       - name: Analyst ratings checks
@@ -92,8 +95,9 @@ jobs:
           grep -q "Since FY2023" "$RUNNER_TEMP/dist/stock/CRWV/index.html"
           grep -q "Being checked" "$RUNNER_TEMP/dist/stock/CRM/index.html"
           grep -q "financial history from SEC filings isn" "$RUNNER_TEMP/dist/stock/ALAB/index.html"
-          test ! -e "$RUNNER_TEMP/dist/my-list"
-          if grep -rq -e "my-list/" -e "data-add=" -e "Add to my list" "$RUNNER_TEMP/dist" --include=*.html; then echo "::error::My list is held back but shows on a page"; exit 1; fi
+          # My list (design approved Dec 23): the page, the add buttons, and
+          # every stock page's economy drivers matching what My list counts.
+          python tests/my_list_check.py "$RUNNER_TEMP/dist"
           python -c "import json,sys; d=json.load(open(sys.argv[1])); assert d['stocks']['AAPL']['n']" "$RUNNER_TEMP/dist/assets/stocks.json"
 
       - name: Visual check (desktop and phone screenshots)
@@ -106,7 +110,11 @@ jobs:
           python -m http.server 8000 --directory "$RUNNER_TEMP/dist" > /dev/null 2>&1 &
           sleep 2
           python tests/visual_check.py http://localhost:8000/ --out "$RUNNER_TEMP/shots" \
-            --page "" --page stock/AAPL/ --page stock/CRWV/ --page stock/ALAB/ --page how-it-works/ --page sources/ --page all/
+            --page "" --page stock/AAPL/ --page stock/CRWV/ --page stock/ALAB/ --page how-it-works/ --page sources/ --page all/ \
+            --page my-list/ --page "my-list/#AAPL,ALAB,CRM,CRWV,MSFT,NVDA"
+          # My list in the browser: list rules, counts against stocks.json,
+          # the stock page button, no request carrying the list, wording.
+          python tests/my_list_flow.py http://localhost:8000/ "$RUNNER_TEMP/dist" --out "$RUNNER_TEMP/shots"
         env:
           PLAYWRIGHT: "1.49.1"
 

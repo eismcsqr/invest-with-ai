@@ -375,7 +375,8 @@ jobs:
           python tests/visual_check.py "$URL/" --out shots \
             --page "" --page stock/GOOGL/ --page stock/NVDA/ --page stock/AAPL/ \
             --page stock/MSFT/ --page stock/CRWV/ --page stock/ALAB/ \
-            --page how-it-works/ --page sources/ --page all/
+            --page how-it-works/ --page sources/ --page all/ \
+            --page my-list/ --page "my-list/#AAPL,AMZN,GOOGL,MSFT,NVDA"
 
       - name: Add the sections data to the screenshots
         if: always()

@@ -1098,6 +1098,8 @@ def main() -> int:
     ap.add_argument("--market", type=Path, help="analysts and investors JSON or its folder (default: latest in raw/market/)")
     ap.add_argument("--analysts", type=Path, help="analyst ratings JSON or its folder (default: latest in raw/analysts/); "
                     "used only when config/site_flags.json turns analyst_ratings on")
+    ap.add_argument("--flags", type=Path, default=SITE_FLAGS,
+                    help="site switches file (default: config/site_flags.json; PR checks pass others)")
     ap.add_argument("--show-ratings", action="store_true",
                     help="show analyst ratings whatever site_flags.json says (PR checks on made-up data only)")
     ap.add_argument("--out", type=Path, default=ROOT / "dist")
@@ -1130,7 +1132,7 @@ def main() -> int:
         print(f"Analysts and investors from {mk_file.name}: {len(MARKET_DATA)} companies")
     else:
         print("No analysts and investors file: that section says the data isn't available this week.")
-    flags = json.loads(SITE_FLAGS.read_text(encoding="utf-8")) if SITE_FLAGS.exists() else {}
+    flags = json.loads(a.flags.read_text(encoding="utf-8")) if a.flags.exists() else {}
     an_file = latest(a.analysts, "analysts_*.json") if a.analysts and a.analysts.is_dir() else \
         a.analysts or latest(ANALYSTS, "analysts_*.json")
     an_data = json.loads(an_file.read_text(encoding="utf-8")).get("companies", {}) \

@@ -366,6 +366,11 @@
         "Credit": "Short interest data from FINRA (Financial Industry Regulatory Authority), used for non-commercial display."
       },
       {
+        "Source": "Finnhub",
+        "Use": "Analyst rating counts on each stock page",
+        "Credit": "Analyst recommendation counts from Finnhub, on its free plan for personal, non-commercial use."
+      },
+      {
         "Source": "FRED",
         "Use": "Interest rates, inflation, retail sales, the dollar",
         "Credit": "Source: FRED, Federal Reserve Bank of St. Louis."
@@ -697,7 +702,7 @@
     "Ratings combine": "Buy counts strong buy and buy; Sell counts sell and strong sell.",
     "Ratings caption": "Counts from Finnhub, month of {month}; average target from Alpha Vantage, as of {date}. Their views, not ours.",
     "Ratings caption no target": "Counts from Finnhub, month of {month}. Their views, not ours.",
-    "Ratings caption sample": "Made-up numbers for this preview. Real counts come from Finnhub and the target from Alpha Vantage once the site is private.",
+    "Ratings caption sample": "Made-up numbers for this preview. Real counts come from Finnhub once the site is private.",
     "Ratings sample note": "Sample numbers to show the layout. These are not real analyst ratings.",
     "Bets kicker": "Who is betting which way",
     "Column who": "Who",

@@ -57,14 +57,18 @@ def tickers() -> list[str]:
         return [r["ticker"].strip() for r in csv.DictReader(f) if r.get("ticker", "").strip()]
 
 
-def fetch(base: str, params: dict, source: str):
-    """GET JSON. Returns None on any failure, without printing the key."""
+def fetch(base: str, params: dict, source: str, retry_wait: float = 20.0):
+    """GET JSON. Returns None on any failure, without printing the key.
+    A rate-limit answer (HTTP 429) gets one more try after a pause."""
     url = base + "?" + urllib.parse.urlencode(params)
     req = urllib.request.Request(url, headers={"User-Agent": "invest-with-ai site build"})
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
             return json.loads(r.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
+        if e.code == 429 and retry_wait:
+            time.sleep(retry_wait)
+            return fetch(base, params, source, retry_wait=0)
         print(f"  {source}: HTTP {e.code} for {params.get('symbol', '?')}")
     except (urllib.error.URLError, TimeoutError, ValueError) as e:
         print(f"  {source}: {type(e).__name__} for {params.get('symbol', '?')}")

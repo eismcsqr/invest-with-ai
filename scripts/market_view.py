@@ -163,15 +163,15 @@ def analysts_block(a: dict | None, name: str, sample: bool = False) -> str | Non
              f'<th scope="col">{E(M["Ratings col hold"])}</th><th scope="col">{E(M["Ratings col sell"])}</th>'
              f'</tr></thead><tbody>{trs}</tbody></table>')
     t = (a or {}).get("target") or {}
-    has_target = isinstance(t, dict) and isinstance(t.get("value"), (int, float)) and t["value"] > 0
+    with_target = has_target(a)
     if sample:
         cap = M["Ratings caption sample"]
-    elif has_target:
+    elif with_target:
         cap = M["Ratings caption"].format(month=month, date=nice(t.get("date", "")))
     else:
         cap = M["Ratings caption no target"].format(month=month)
     cap = M["Ratings combine"] + " " + cap
-    if has_target:
+    if with_target:
         tail = (f'<table class="kv"><caption>{E(cap)}</caption><tbody><tr>'
                 f'<th scope="row">{E(M["Ratings target"])}</th><td>${t["value"]:,.2f}</td></tr></tbody></table>')
     else:
@@ -183,6 +183,11 @@ def analysts_block(a: dict | None, name: str, sample: bool = False) -> str | Non
             f'<svg class="rbar5" viewBox="0 0 100 10" preserveAspectRatio="none" role="img" '
             f'aria-label="{E(label)}">{"".join(rects)}</svg>'
             f'<ul class="rleg">{legend}</ul>{trend}{tail}</div>')
+
+
+def has_target(a: dict | None) -> bool:
+    t = (a or {}).get("target") or {}
+    return isinstance(t, dict) and isinstance(t.get("value"), (int, float)) and t["value"] > 0
 
 
 def sample_ratings(ticker: str, today: dt.date) -> dict:
@@ -218,19 +223,20 @@ def market_part(m: dict | None, ticker: str, name: str, analysts: dict | None = 
                 f'{E(M["Analysts link"].format(ticker=ticker))}</a></p>'
                 f'<p class="tiny">{E(M["Analysts link note"])}</p></div>')
     real = bool(shown) and not sample
+    tgt = "" if has_target(analysts) else " counts"
     bets = (f'<div class="mkt-b"><p class="kicker">{E(M["Bets kicker"])}</p><div class="tblwrap">'
             f'<table class="dt pos"><thead><tr><th scope="col">{E(M["Column who"])}</th>'
             f'<th scope="col">{E(M["Column what"])}</th><th scope="col">{E(M["Column source"])}</th></tr></thead>'
             f'<tbody>{trs}</tbody></table></div></div>')
     how = "".join(f"<p>{M[k]}</p>" for k in ("How short", "How insiders", "How funds",
-                                              "How analysts shown" if real else "How analysts"))
+                                              f"How analysts shown{tgt}" if real else "How analysts"))
     st = C["stock"]
     details = (f'<details class="full"><summary><span class="see">{E(M["How heading"])}</span>'
                f'<span class="hide">{E(st["Show less"])}</span></summary><div class="full-body">'
                f'{how}<p class="disclaimer">{E(M["Disclaimer"])}</p></div></details>')
     return (f'<section class="sec part" id="market" aria-labelledby="h-market">'
             f'<div class="ph"><h2 id="h-market">{E(M["Heading"])}</h2>'
-            f'<span class="src" title="{E(M["Source tip shown" if real else "Source tip"])}">'
-            f'{E(M["Source shown" if real else "Source"])}</span></div>'
+            f'<span class="src" title="{E(M[f"Source tip shown{tgt}" if real else "Source tip"])}">'
+            f'{E(M[f"Source shown{tgt}" if real else "Source"])}</span></div>'
             f'<p class="small">{E(M["Caption"].format(name=name.rstrip(".")))}</p>'
             f'<div class="mkt">{shown or link_out}{bets}</div>{details}</section>')

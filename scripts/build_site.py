@@ -59,8 +59,9 @@ ANALYSTS = ROOT / "raw" / "analysts"
 SITE_FLAGS = ROOT / "config" / "site_flags.json"
 ANALYST_DATA: dict[str, dict] = {}      # ticker -> its entry in analysts_<date>.json (real ratings only)
 # "off": link out. "real": Finnhub and Alpha Vantage data, only when site_flags.json
-# turns analyst_ratings on (the private site). "sample": made-up, labelled numbers,
-# only when ANALYST_SAMPLE=1 (preview builds), never with real data.
+# turns analyst_ratings on, or on a preview build (ANALYST_PREVIEW=1, private behind
+# Cloudflare Access) that has a ratings file. "sample": made-up, labelled numbers,
+# on a preview build without a ratings file (or ANALYST_SAMPLE=1 in tests).
 RATINGS_MODE = ["off"]
 BUILD_DAY = [dt.datetime.now(dt.timezone.utc).date()]
 
@@ -609,6 +610,7 @@ def summary_table(v: dict, name: str, macro: dict) -> str:
     is based on. Product strategy and Analysts and investors carry no rating."""
     st = C["stock"]
     real_ratings = RATINGS_MODE[0] == "real" and bool(mv.ratings_rows(ANALYST_DATA.get(v["ticker"])))
+    tgt = "" if mv.has_target(ANALYST_DATA.get(v["ticker"])) else " counts"
     m = v["cards"]["macro"]
     co = v["cards"]["company"]
     items = economy_items(macro)
@@ -623,7 +625,7 @@ def summary_table(v: dict, name: str, macro: dict) -> str:
              st["Row product based on"].format(name=name), "SEC filings", "#product"),
             (st["Nav: market"], f'<span class="rd plain">{E(st["Row market reading"])}</span>',
              st["Row market based on shown" if real_ratings else "Row market based on"],
-             st["Row market source shown" if real_ratings else "Row market source"], "#market")]
+             st[f"Row market source shown{tgt}" if real_ratings else "Row market source"], "#market")]
     trs = "".join(f'<tr><td><a href="{h}">{E(a)}</a></td><td>{r}</td><td>{E(b)}</td><td class="src">{E(c)}</td></tr>'
                   for a, r, b, c, h in rows)
     return f"""<section class="sec part" id="summary" aria-labelledby="h-summary">
@@ -1104,17 +1106,21 @@ def main() -> int:
     else:
         print("No analysts and investors file: that section says the data isn't available this week.")
     flags = json.loads(SITE_FLAGS.read_text(encoding="utf-8")) if SITE_FLAGS.exists() else {}
-    if flags.get("analyst_ratings") is True or a.show_ratings:
-        an_file = latest(a.analysts, "analysts_*.json") if a.analysts and a.analysts.is_dir() else \
-            a.analysts or latest(ANALYSTS, "analysts_*.json")
-        if an_file and an_file.exists():
-            ANALYST_DATA.update(json.loads(an_file.read_text(encoding="utf-8")).get("companies", {}))
+    an_file = latest(a.analysts, "analysts_*.json") if a.analysts and a.analysts.is_dir() else \
+        a.analysts or latest(ANALYSTS, "analysts_*.json")
+    an_data = json.loads(an_file.read_text(encoding="utf-8")).get("companies", {}) \
+        if an_file and an_file.exists() else {}
+    preview = os.environ.get("ANALYST_PREVIEW") == "1"
+    if flags.get("analyst_ratings") is True or a.show_ratings or (preview and an_data):
+        # Real ratings: the switch is on, or a preview build (the private site
+        # behind Cloudflare Access) has a ratings file to show.
+        ANALYST_DATA.update(an_data)
         RATINGS_MODE[0] = "real"
-        print(f"Analyst ratings on: {len(ANALYST_DATA)} companies"
-              + (f" from {an_file.name}" if an_file and an_file.exists() else " (no ratings file: pages link out)"))
-    elif os.environ.get("ANALYST_SAMPLE") == "1":
+        print(f"Analyst ratings on{' (preview)' if preview else ''}: {len(ANALYST_DATA)} companies"
+              + (f" from {an_file.name}" if an_data else " (no ratings file: pages link out)"))
+    elif preview or os.environ.get("ANALYST_SAMPLE") == "1":
         RATINGS_MODE[0] = "sample"
-        print("Analyst ratings: labelled sample numbers (preview build); no real ratings shown.")
+        print("Analyst ratings: labelled sample numbers (preview build, no ratings file); no real ratings shown.")
     else:
         print("Analyst ratings off: pages link out (config/site_flags.json).")
     symbols = price_symbols()

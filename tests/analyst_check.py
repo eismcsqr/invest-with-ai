@@ -13,9 +13,11 @@ With --built, checks a built site against what it should show:
   page names Finnhub or Alpha Vantage as a source;
 - real: no sample label; every company with ratings in --data shows the
   block with the counts from that file, the rest link out.
-- auto: off or sample from ANALYST_SAMPLE and config/site_flags.json, the
-  way the Site workflow builds. This is what keeps sample numbers off the
-  live site and real ratings off until the flag is turned on.
+- auto: what the Site workflow should have built: real when
+  config/site_flags.json turns ratings on, or on a preview build
+  (ANALYST_PREVIEW=1, private behind Cloudflare Access) with a ratings file;
+  sample on a preview build without one; otherwise off. This keeps sample
+  numbers off the live site and real ratings off it until the switch is on.
 
     python tests/analyst_check.py
     python tests/analyst_check.py --built DIST --expect off|sample|real|auto [--data FILE_OR_DIR]
@@ -133,18 +135,17 @@ def page(dist: Path, t: str) -> str:
 
 
 def built_checks(dist: Path, expect: str, data_path: Path | None) -> None:
+    files = (sorted(data_path.glob("analysts_*.json")) if data_path.is_dir() else [data_path]) \
+        if data_path and data_path.exists() else []
+    data = json.loads(files[-1].read_text(encoding="utf-8")).get("companies", {}) if files else {}
     if expect == "auto":
         flags = json.loads((ROOT / "config" / "site_flags.json").read_text(encoding="utf-8"))
-        expect = ("real" if flags.get("analyst_ratings") is True
-                  else "sample" if os.environ.get("ANALYST_SAMPLE") == "1" else "off")
+        preview = os.environ.get("ANALYST_PREVIEW") == "1"
+        expect = ("real" if flags.get("analyst_ratings") is True or (preview and data)
+                  else "sample" if preview or os.environ.get("ANALYST_SAMPLE") == "1" else "off")
         print(f"Expecting analyst ratings: {expect}")
     pages = sorted(p.parent.name for p in (dist / "stock").glob("*/index.html"))
     want(bool(pages), "built site has stock pages")
-    data = {}
-    files = (sorted(data_path.glob("analysts_*.json")) if data_path.is_dir() else [data_path]) \
-        if data_path and data_path.exists() else []
-    if files:
-        data = json.loads(files[-1].read_text(encoding="utf-8")).get("companies", {})
     shown = 0
     for t in pages:
         h = page(dist, t)

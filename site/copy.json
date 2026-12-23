@@ -108,7 +108,8 @@
     "Key peers": "Compared with",
     "Key peers value": "{n} companies",
     "Row market based on shown": "What analysts, short sellers, insiders and funds are doing",
-    "Row market source shown": "Finnhub, Alpha Vantage, FINRA, SEC"
+    "Row market source shown": "Finnhub, Alpha Vantage, FINRA, SEC",
+    "Row market source shown counts": "Finnhub, FINRA, SEC"
   },
   "summary_names": {
     "rates": "interest rates",
@@ -669,6 +670,8 @@
     "Source tip": "Short interest from FINRA; insider trades and fund holdings from SEC filings",
     "Source shown": "Finnhub · Alpha Vantage · FINRA · SEC",
     "Source tip shown": "Analyst rating counts from Finnhub; average target from Alpha Vantage; short interest from FINRA; insider trades and fund holdings from SEC filings",
+    "Source shown counts": "Finnhub · FINRA · SEC",
+    "Source tip shown counts": "Analyst rating counts from Finnhub; short interest from FINRA; insider trades and fund holdings from SEC filings",
     "Caption": "What others think and do about {name}. These are their views and trades, shown as reported. Invest with AI makes no buy or sell call.",
     "Analysts kicker": "Analyst ratings",
     "Analysts text": "We don't show analyst ratings yet: the free sources we checked don't allow them on a public site.",
@@ -728,6 +731,7 @@
     "How funds": "<strong>Large funds</strong> managing over $100 million report holdings each quarter, up to 45 days after it ends, so this is weeks old. Some holdings are reported twice, so the total can run high.",
     "How analysts": "<strong>Analyst ratings</strong> are what research analysts at banks and brokers say. Targets are their guesses for the price in about a year; they are often wrong.",
     "How analysts shown": "<strong>Analyst ratings</strong> are what research analysts at banks and brokers say, counted by Finnhub each month; the average target comes from Alpha Vantage. Targets are their guesses for the price in about a year; they are often wrong.",
+    "How analysts shown counts": "<strong>Analyst ratings</strong> are what research analysts at banks and brokers say, counted by Finnhub each month. They are often wrong, and they change.",
     "Disclaimer": "For learning only. These are other people's views and trades, not a forecast or a recommendation to buy or sell."
   }
 }

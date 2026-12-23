@@ -1,73 +1,73 @@
 factor,broad_group,passes,why,quarters,mean_spread_pct,check_run
-growth,NoDur,N,pooled test not passed,102,+0.88,2026-12-02
-growth,Durbl,N,pooled test not passed; negative in this group,102,-0.03,2026-12-02
-growth,Manuf,N,pooled test not passed,102,+0.20,2026-12-02
-growth,Enrgy,N,pooled test not passed; negative in this group; positive in 0 of 3 periods in this group,102,-1.68,2026-12-02
-growth,Chems,N,pooled test not passed; negative in this group; positive in 1 of 3 periods in this group,102,-1.57,2026-12-02
-growth,BusEq,N,pooled test not passed,102,+0.70,2026-12-02
-growth,Telcm,N,pooled test not passed; negative in this group; positive in 1 of 3 periods in this group,102,-0.10,2026-12-02
-growth,Utils,N,pooled test not passed; negative in this group; positive in 1 of 3 periods in this group,102,-0.79,2026-12-02
-growth,Shops,N,pooled test not passed,102,+0.68,2026-12-02
-growth,Hlth,N,pooled test not passed,102,+0.13,2026-12-02
-growth,Money,N,pooled test not passed,102,+0.97,2026-12-02
-growth,Other,N,pooled test not passed; positive in 1 of 3 periods in this group,102,+0.08,2026-12-02
-profitability,NoDur,N,pooled test not passed,102,+0.67,2026-12-02
-profitability,Durbl,N,pooled test not passed,102,+3.52,2026-12-02
-profitability,Manuf,N,pooled test not passed,102,+0.24,2026-12-02
-profitability,Enrgy,N,pooled test not passed,102,+0.51,2026-12-02
-profitability,Chems,N,pooled test not passed,102,+1.15,2026-12-02
-profitability,BusEq,N,pooled test not passed,102,+1.42,2026-12-02
-profitability,Telcm,N,pooled test not passed; positive in 1 of 3 periods in this group,102,+0.87,2026-12-02
-profitability,Utils,N,pooled test not passed,102,+0.31,2026-12-02
-profitability,Shops,N,pooled test not passed,102,+1.97,2026-12-02
-profitability,Hlth,N,pooled test not passed,102,+2.54,2026-12-02
-profitability,Money,N,pooled test not passed,102,+0.69,2026-12-02
-profitability,Other,N,pooled test not passed,102,+1.36,2026-12-02
-balance,NoDur,Y,passes,102,+1.23,2026-12-02
-balance,Durbl,Y,passes,102,+4.03,2026-12-02
-balance,Manuf,Y,passes,102,+0.23,2026-12-02
-balance,Enrgy,Y,passes,102,+0.03,2026-12-02
-balance,Chems,Y,passes,102,+0.79,2026-12-02
-balance,BusEq,Y,passes,102,+1.55,2026-12-02
-balance,Telcm,Y,passes,102,+0.26,2026-12-02
-balance,Utils,N,negative in this group; positive in 1 of 3 periods in this group,102,-0.15,2026-12-02
-balance,Shops,Y,passes,102,+1.10,2026-12-02
-balance,Hlth,Y,passes,102,+1.68,2026-12-02
-balance,Money,Y,passes,102,+0.30,2026-12-02
-balance,Other,Y,passes,102,+1.50,2026-12-02
-capital,NoDur,Y,passes,102,+1.50,2026-12-02
-capital,Durbl,Y,passes,102,+4.11,2026-12-02
-capital,Manuf,Y,passes,102,+1.50,2026-12-02
-capital,Enrgy,Y,passes,102,+2.20,2026-12-02
-capital,Chems,Y,passes,102,+3.60,2026-12-02
-capital,BusEq,Y,passes,102,+2.24,2026-12-02
-capital,Telcm,Y,passes,102,+1.94,2026-12-02
-capital,Utils,Y,passes,102,+2.44,2026-12-02
-capital,Shops,Y,passes,102,+2.65,2026-12-02
-capital,Hlth,Y,passes,102,+2.13,2026-12-02
-capital,Money,Y,passes,102,+0.26,2026-12-02
-capital,Other,Y,passes,102,+2.12,2026-12-02
-surprise,NoDur,N,pooled test not passed,102,+0.47,2026-12-02
-surprise,Durbl,N,pooled test not passed; negative in this group; positive in 1 of 3 periods in this group,102,-0.24,2026-12-02
-surprise,Manuf,N,pooled test not passed; negative in this group; positive in 1 of 3 periods in this group,102,-0.46,2026-12-02
-surprise,Enrgy,N,pooled test not passed,102,+1.17,2026-12-02
-surprise,Chems,N,pooled test not passed; positive in 1 of 3 periods in this group,102,+0.21,2026-12-02
-surprise,BusEq,N,pooled test not passed,102,+0.13,2026-12-02
-surprise,Telcm,N,pooled test not passed,102,+1.22,2026-12-02
-surprise,Utils,N,pooled test not passed,102,+0.38,2026-12-02
-surprise,Shops,N,pooled test not passed,102,+0.84,2026-12-02
-surprise,Hlth,N,pooled test not passed,102,+0.18,2026-12-02
-surprise,Money,N,pooled test not passed,102,+0.60,2026-12-02
-surprise,Other,N,pooled test not passed,102,+0.43,2026-12-02
-owner,NoDur,N,pooled test not passed; negative in this group; positive in 1 of 3 periods in this group,70,-0.46,2026-12-02
-owner,Durbl,N,pooled test not passed; negative in this group; positive in 0 of 3 periods in this group,67,-1.69,2026-12-02
-owner,Manuf,N,pooled test not passed; negative in this group; positive in 0 of 3 periods in this group,70,-0.58,2026-12-02
-owner,Enrgy,N,pooled test not passed; negative in this group; positive in 1 of 3 periods in this group,56,-0.43,2026-12-02
-owner,Chems,N,pooled test not passed; negative in this group; positive in 1 of 3 periods in this group,67,-0.33,2026-12-02
-owner,BusEq,N,pooled test not passed; negative in this group; positive in 0 of 3 periods in this group,70,-0.59,2026-12-02
-owner,Telcm,N,pooled test not passed; negative in this group; positive in 0 of 3 periods in this group,55,-1.53,2026-12-02
-owner,Utils,N,pooled test not passed; positive in 1 of 3 periods in this group,60,+0.01,2026-12-02
-owner,Shops,N,pooled test not passed; negative in this group; positive in 0 of 3 periods in this group,71,-1.77,2026-12-02
-owner,Hlth,N,pooled test not passed; negative in this group; positive in 0 of 3 periods in this group,68,-0.98,2026-12-02
-owner,Money,N,pooled test not passed; negative in this group; positive in 0 of 3 periods in this group,64,-0.60,2026-12-02
-owner,Other,N,pooled test not passed,70,+0.78,2026-12-02
+growth,NoDur,N,pooled test not passed,102,+0.90,2026-12-22
+growth,Durbl,N,pooled test not passed,102,+0.00,2026-12-22
+growth,Manuf,N,pooled test not passed,102,+0.23,2026-12-22
+growth,Enrgy,N,pooled test not passed; negative in this group; positive in 0 of 3 periods in this group,102,-1.70,2026-12-22
+growth,Chems,N,pooled test not passed; negative in this group; positive in 1 of 3 periods in this group,102,-1.65,2026-12-22
+growth,BusEq,N,pooled test not passed,102,+0.66,2026-12-22
+growth,Telcm,N,pooled test not passed; negative in this group; positive in 1 of 3 periods in this group,102,-0.07,2026-12-22
+growth,Utils,N,pooled test not passed; negative in this group; positive in 1 of 3 periods in this group,102,-0.76,2026-12-22
+growth,Shops,N,pooled test not passed,102,+0.64,2026-12-22
+growth,Hlth,N,pooled test not passed,102,+0.12,2026-12-22
+growth,Money,N,pooled test not passed,102,+0.96,2026-12-22
+growth,Other,N,pooled test not passed; positive in 1 of 3 periods in this group,102,+0.05,2026-12-22
+profitability,NoDur,N,pooled test not passed,102,+0.70,2026-12-22
+profitability,Durbl,N,pooled test not passed,102,+3.55,2026-12-22
+profitability,Manuf,N,pooled test not passed; positive in 1 of 3 periods in this group,102,+0.24,2026-12-22
+profitability,Enrgy,N,pooled test not passed,102,+0.54,2026-12-22
+profitability,Chems,N,pooled test not passed,102,+1.19,2026-12-22
+profitability,BusEq,N,pooled test not passed,102,+1.36,2026-12-22
+profitability,Telcm,N,pooled test not passed; positive in 1 of 3 periods in this group,102,+0.86,2026-12-22
+profitability,Utils,N,pooled test not passed,102,+0.23,2026-12-22
+profitability,Shops,N,pooled test not passed,102,+1.99,2026-12-22
+profitability,Hlth,N,pooled test not passed,102,+2.49,2026-12-22
+profitability,Money,N,pooled test not passed,102,+0.69,2026-12-22
+profitability,Other,N,pooled test not passed,102,+1.36,2026-12-22
+balance,NoDur,Y,passes,102,+1.27,2026-12-22
+balance,Durbl,Y,passes,102,+4.06,2026-12-22
+balance,Manuf,Y,passes,102,+0.22,2026-12-22
+balance,Enrgy,Y,passes,102,+0.05,2026-12-22
+balance,Chems,Y,passes,102,+0.81,2026-12-22
+balance,BusEq,Y,passes,102,+1.55,2026-12-22
+balance,Telcm,Y,passes,102,+0.33,2026-12-22
+balance,Utils,N,negative in this group; positive in 1 of 3 periods in this group,102,-0.23,2026-12-22
+balance,Shops,Y,passes,102,+1.07,2026-12-22
+balance,Hlth,Y,passes,102,+1.70,2026-12-22
+balance,Money,Y,passes,102,+0.30,2026-12-22
+balance,Other,Y,passes,102,+1.48,2026-12-22
+capital,NoDur,Y,passes,102,+1.45,2026-12-22
+capital,Durbl,Y,passes,102,+4.07,2026-12-22
+capital,Manuf,Y,passes,102,+1.48,2026-12-22
+capital,Enrgy,Y,passes,102,+2.25,2026-12-22
+capital,Chems,Y,passes,102,+3.64,2026-12-22
+capital,BusEq,Y,passes,102,+2.24,2026-12-22
+capital,Telcm,Y,passes,102,+1.98,2026-12-22
+capital,Utils,Y,passes,102,+2.35,2026-12-22
+capital,Shops,Y,passes,102,+2.62,2026-12-22
+capital,Hlth,Y,passes,102,+2.13,2026-12-22
+capital,Money,Y,passes,102,+0.26,2026-12-22
+capital,Other,Y,passes,102,+2.11,2026-12-22
+surprise,NoDur,N,pooled test not passed,102,+0.45,2026-12-22
+surprise,Durbl,N,pooled test not passed; negative in this group; positive in 1 of 3 periods in this group,102,-0.22,2026-12-22
+surprise,Manuf,N,pooled test not passed; negative in this group; positive in 1 of 3 periods in this group,102,-0.47,2026-12-22
+surprise,Enrgy,N,pooled test not passed,102,+1.17,2026-12-22
+surprise,Chems,N,pooled test not passed; positive in 1 of 3 periods in this group,102,+0.19,2026-12-22
+surprise,BusEq,N,pooled test not passed,102,+0.14,2026-12-22
+surprise,Telcm,N,pooled test not passed,102,+1.23,2026-12-22
+surprise,Utils,N,pooled test not passed,102,+0.36,2026-12-22
+surprise,Shops,N,pooled test not passed,102,+0.83,2026-12-22
+surprise,Hlth,N,pooled test not passed,102,+0.20,2026-12-22
+surprise,Money,N,pooled test not passed,102,+0.60,2026-12-22
+surprise,Other,N,pooled test not passed,102,+0.44,2026-12-22
+owner,NoDur,N,pooled test not passed; negative in this group; positive in 1 of 3 periods in this group,70,-0.48,2026-12-22
+owner,Durbl,N,pooled test not passed; negative in this group; positive in 0 of 3 periods in this group,67,-1.67,2026-12-22
+owner,Manuf,N,pooled test not passed; negative in this group; positive in 0 of 3 periods in this group,70,-0.62,2026-12-22
+owner,Enrgy,N,pooled test not passed; negative in this group; positive in 1 of 3 periods in this group,56,-0.42,2026-12-22
+owner,Chems,N,pooled test not passed; negative in this group; positive in 1 of 3 periods in this group,66,-0.19,2026-12-22
+owner,BusEq,N,pooled test not passed; negative in this group; positive in 0 of 3 periods in this group,70,-0.60,2026-12-22
+owner,Telcm,N,pooled test not passed; negative in this group; positive in 0 of 3 periods in this group,55,-1.49,2026-12-22
+owner,Utils,N,pooled test not passed; negative in this group; positive in 1 of 3 periods in this group,59,-0.03,2026-12-22
+owner,Shops,N,pooled test not passed; negative in this group; positive in 0 of 3 periods in this group,71,-1.78,2026-12-22
+owner,Hlth,N,pooled test not passed; negative in this group; positive in 0 of 3 periods in this group,68,-1.02,2026-12-22
+owner,Money,N,pooled test not passed; negative in this group; positive in 0 of 3 periods in this group,64,-0.58,2026-12-22
+owner,Other,N,pooled test not passed; positive in 1 of 3 periods in this group,70,+0.77,2026-12-22

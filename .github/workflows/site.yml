@@ -10,6 +10,9 @@ name: Site
 #                           which SEC asks automated clients to send; without it
 #                           SEC may refuse the bulk filings file and the run
 #                           falls back to one request per company (slower)
+#   CF_ACCESS_CLIENT_ID     optional: a Cloudflare Access service token, for
+#   CF_ACCESS_CLIENT_SECRET when the site is private to its owner behind
+#                           Access; the checks below send it to the site only
 # Optional repository variable:
 #   CF_PAGES_PROJECT        the Pages project name (default: invest-with-ai)
 #
@@ -69,7 +72,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
@@ -79,7 +82,7 @@ jobs:
 
       # SIC codes change rarely; keep the per-company lookups between runs.
       - name: Restore SIC code cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: raw/edgar/sic.csv
           key: sic-${{ github.run_id }}
@@ -100,7 +103,7 @@ jobs:
       # Filing text and XBRL files don't change once filed; keep them
       # between runs so a weekly run asks SEC only for what's new.
       - name: Restore SEC filing cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: raw/sections_cache
           key: sections-${{ github.run_id }}
@@ -117,7 +120,7 @@ jobs:
       # Downloads that never change (Form 4 XML, 13F and fails-to-deliver
       # files), kept between runs.
       - name: Restore market data cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: raw/market_cache
           key: market-${{ github.run_id }}
@@ -180,7 +183,7 @@ jobs:
         run: python tests/sections_check.py dist raw/sections --min-financials 0.9
 
       - name: Keep the built site with the run
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: site
           path: dist
@@ -190,7 +193,7 @@ jobs:
       # for review beside the preview's screenshots. Never published live.
       - name: Keep the sections data with the run
         if: ${{ !cancelled() && steps.build_site.outcome == 'success' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sections-data
           path: |
@@ -206,12 +209,12 @@ jobs:
     timeout-minutes: 15
     environment: production
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: site
           path: dist
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
 
@@ -238,11 +241,19 @@ jobs:
       - name: Check the published site answers
         env:
           URL: ${{ steps.publish.outputs.url }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
         run: |
           [ -n "$URL" ] || { echo "No deploy address found in the log."; exit 0; }
+          # The site is private behind Cloudflare Access; a service token lets
+          # this check in. Without one it gets Access's sign-in page.
+          auth=()
+          if [ -n "$CF_ACCESS_CLIENT_ID" ] && [ -n "$CF_ACCESS_CLIENT_SECRET" ]; then
+            auth=(-H "CF-Access-Client-Id: $CF_ACCESS_CLIENT_ID" -H "CF-Access-Client-Secret: $CF_ACCESS_CLIENT_SECRET")
+          fi
           for i in 1 2 3 4 5 6; do
-            if curl -fsS "$URL/" | grep -q "Understand any tech stock" && \
-               curl -fsS "$URL/stock/AAPL/" | grep -q "Product strategy"; then
+            if curl -fsS "${auth[@]}" "$URL/" | grep -q "Understand any tech stock" && \
+               curl -fsS "${auth[@]}" "$URL/stock/AAPL/" | grep -q "Product strategy"; then
               echo "Site is up at $URL"; exit 0
             fi
             sleep 10
@@ -258,16 +269,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: site
           path: dist
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
 
@@ -307,11 +318,17 @@ jobs:
         env:
           URL: ${{ steps.deploy.outputs.url }}
           PLAYWRIGHT: "1.49.1"
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
         run: |
           pip install --quiet "playwright==$PLAYWRIGHT" "pillow==11.0.0"
           python -m playwright install --with-deps chromium > /dev/null
+          auth=()
+          if [ -n "$CF_ACCESS_CLIENT_ID" ] && [ -n "$CF_ACCESS_CLIENT_SECRET" ]; then
+            auth=(-H "CF-Access-Client-Id: $CF_ACCESS_CLIENT_ID" -H "CF-Access-Client-Secret: $CF_ACCESS_CLIENT_SECRET")
+          fi
           # Wait until the new deployment answers.
-          for i in $(seq 1 30); do curl -fsS -o /dev/null "$URL/" && break; sleep 5; done
+          for i in $(seq 1 30); do curl -fsS -o /dev/null "${auth[@]}" "$URL/" && break; sleep 5; done
           python tests/visual_check.py "$URL/" --out shots \
             --page "" --page stock/GOOGL/ --page stock/NVDA/ --page stock/AAPL/ \
             --page stock/MSFT/ --page stock/CRWV/ --page stock/ALAB/ \
@@ -320,7 +337,7 @@ jobs:
       - name: Add the sections data to the screenshots
         if: always()
         continue-on-error: true
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: sections-data
           path: shots/data
@@ -349,7 +366,7 @@ jobs:
 
       - name: Keep the screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: visual-check-preview
           path: shots

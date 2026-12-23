@@ -110,6 +110,9 @@ jobs:
       - name: Letter-grade test on sample data
         run: python tests/score_grades_sample.py "$RUNNER_TEMP/scoregrades"
 
+      - name: Actions lane on sample data
+        run: python tests/score_investors_sample.py "$RUNNER_TEMP/scoreinvestors"
+
       - name: No raw or per-company files tracked
         run: |
           bad=$(git ls-files | grep -E '^(raw|dist)/|company_scores_|stock_view_[0-9]|coming_up_[0-9]|\.env$|\.pem$' || true)

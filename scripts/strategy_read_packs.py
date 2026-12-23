@@ -44,7 +44,7 @@ OLDER = "https://data.sec.gov/submissions/{name}"
 ARCHIVE = "https://www.sec.gov/Archives/edgar/data/{cik}/{acc_nd}/{doc}"
 PACK_WORDS = 2600          # picked paragraphs (the overview comes on top)
 OVERVIEW_WORDS = 350
-PARA_MAX_WORDS = 170
+PARA_MAX_WORDS = 160
 
 SECTIONS = {
     "business": (r"\bItem\s*1\.?\s*[-–—:.]?\s*Business\b", r"\n\s*Item\s*1A\b"),
@@ -110,14 +110,21 @@ def log(*a):
 
 
 def fast_text(body: bytes) -> str:
+    """Plain text with blank lines between paragraphs (HTML block ends, or
+    the blank lines of an old plain-text filing)."""
     raw = body.decode("utf-8", "replace")
-    raw = re.sub(r"(?is)<ix:header>.*?</ix:header>|<script.*?</script>|<style.*?</style>", " ", raw)
-    raw = re.sub(r"(?i)<(?:br|/p|/div|/tr|/li|/h\d|/table)[^>]*>", "\n", raw)
-    raw = re.sub(r"(?i)</t[dh]>", " | ", raw)
-    raw = re.sub(r"<[^>]+>", " ", raw)
+    is_html = re.search(r"(?i)<(?:p|div|font|td)\b", raw) is not None
+    if is_html:
+        raw = re.sub(r"(?is)<ix:header>.*?</ix:header>|<script.*?</script>|<style.*?</style>", " ", raw)
+        raw = re.sub(r"[\r\n]+", " ", raw)
+        raw = re.sub(r"(?i)<(?:br)[^>]*>", "\n", raw)
+        raw = re.sub(r"(?i)<(?:/p|/div|/tr|/li|/h\d|/table)[^>]*>", "\n\n", raw)
+        raw = re.sub(r"(?i)</t[dh]>", " | ", raw)
+        raw = re.sub(r"<[^>]+>", " ", raw)
     raw = html.unescape(raw).replace("\xa0", " ")
     lines = [re.sub(r"[ \t\r\f\v]+", " ", ln).strip(" |") for ln in raw.split("\n")]
-    return "\n".join(ln for ln in lines if ln.strip())
+    text = "\n".join(lines)
+    return re.sub(r"\n{3,}", "\n\n", text)
 
 
 def section(text: str, start_rx: str, end_rx: str) -> str:
@@ -136,15 +143,25 @@ def section(text: str, start_rx: str, end_rx: str) -> str:
 
 
 def paragraphs(text: str) -> list[str]:
+    """Paragraphs of 25+ words; long ones split at sentence ends so that no
+    piece passes PARA_MAX_WORDS (nothing is cut off mid-sentence)."""
     out = []
-    for ln in text.split("\n"):
-        w = ln.split()
-        if len(w) < 25 or BOILER.search(ln):
+    for block in re.split(r"\n\s*\n", text):
+        p = re.sub(r"\s+", " ", block).strip()
+        if len(p.split()) < 25 or BOILER.search(p) or p.count("|") > 6:
             continue
-        if len(w) > PARA_MAX_WORDS:
-            ln = " ".join(w[:PARA_MAX_WORDS]) + " ..."
-        out.append(ln)
-    return out
+        if len(p.split()) <= PARA_MAX_WORDS:
+            out.append(p)
+            continue
+        cur = []
+        for sent in re.split(r"(?<=[.;])\s+(?=[A-Z(])", p):
+            if cur and len(" ".join(cur + [sent]).split()) > PARA_MAX_WORDS:
+                out.append(" ".join(cur))
+                cur = []
+            cur.append(sent)
+        if cur and len(" ".join(cur).split()) >= 25:
+            out.append(" ".join(cur))
+    return [p for p in out if len(p.split()) <= PARA_MAX_WORDS * 2]
 
 
 def pick(secs: dict) -> tuple[str, list[tuple[str, str, list[str]]]]:
@@ -383,9 +400,19 @@ def one_company(row: dict, deadline: float) -> tuple[int, int]:
 
 def mvp_rows() -> list[dict]:
     by_cik: dict[str, dict] = {}
+    lookup = None
     with open(ROOT / "config" / "mvp_list.csv", newline="") as fh:
         for r in csv.DictReader(fh):
-            cik = r["cik"].strip().zfill(10)
+            cik = r["cik"].strip()
+            if not cik:
+                if lookup is None:
+                    raw = ss.fetch_json(ss.SEC_TICKERS) or {}
+                    lookup = {v["ticker"].upper(): str(v["cik_str"]) for v in raw.values()}
+                cik = lookup.get(r["ticker"].upper(), "")
+                if not cik:
+                    log(f"no CIK for {r['ticker']}")
+                    continue
+            cik = cik.zfill(10)
             if cik in by_cik:
                 by_cik[cik]["tickers"].append(r["ticker"])
                 continue

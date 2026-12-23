@@ -121,6 +121,30 @@ def unit_checks() -> None:
     flags = json.loads((ROOT / "config" / "site_flags.json").read_text(encoding="utf-8"))
     want(flags.get("analyst_ratings") in (True, False), "site_flags.json has analyst_ratings true or false")
 
+    # One retry on a rate limit or server error, none on a client error.
+    import urllib.error
+    calls = []
+
+    def fake_urlopen(req, timeout=30):
+        calls.append(1)
+        code = codes.pop(0)
+        if code:
+            raise urllib.error.HTTPError(req.full_url, code, "x", {}, None)
+        class R:
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read(self): return b'[{"period": "2026-12-01", "buy": 1}]'
+        return R()
+    real_open = ad.urllib.request.urlopen
+    ad.urllib.request.urlopen = fake_urlopen
+    try:
+        for seq, ok, n in (([502, 0], True, 2), ([429, 0], True, 2), ([502, 502], False, 2), ([404], False, 1)):
+            codes, calls[:] = list(seq), []
+            got = ad.fetch("https://example.invalid/x", {"symbol": "T"}, "Test", retry_wait=0.01)
+            want((got is not None) == ok and len(calls) == n, f"fetch with answers {seq}: {len(calls)} calls")
+    finally:
+        ad.urllib.request.urlopen = real_open
+
     env = {k: v for k, v in os.environ.items() if k not in ("FINNHUB_API_KEY", "ALPHAVANTAGE_API_KEY")}
     before = set((ROOT / "raw" / "analysts").glob("*")) if (ROOT / "raw" / "analysts").exists() else set()
     p = subprocess.run([sys.executable, str(ROOT / "scripts" / "analyst_data.py")], env=env,

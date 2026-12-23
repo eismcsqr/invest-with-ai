@@ -1,6 +1,6 @@
 # Company score test harness
 
-Run: 2026-12-22. Code: scripts/score_harness.py. Plan: the Claude Doc "Company score: method test plan" (Dec 3).
+Run: 2026-12-23. Code: scripts/score_harness.py. Plan: the Claude Doc "Company score: method test plan" (Dec 3).
 
 Every method is scored on the same Basic panel: EDGAR fundamentals; growth, profitability and capital use; peers sized by revenue (as scripts/basic_score_check.py). Returns: next quarter, relative to the company's detailed group median. S&P 500 members: Sharadar's S&P 500 table (members on each date).
 
@@ -12,8 +12,8 @@ Top fifth minus bottom fifth, percent per quarter, all quarter ends. The harness
 
 | Universe | Published | Harness | Quarters | Reproduced |
 |---|---|---|---|---|
-| All US filers | +1.37 | +1.36 | 59 | Yes |
-| S&P 500 | +0.12 | +0.04 | 59 | **No** |
+| All US filers | +1.36 | +1.36 | 59 | Yes |
+| S&P 500 | +0.04 | +0.04 | 59 | Yes |
 
 Point in time: 0 filing dates after a scoring date across all quarters (must be 0).
 

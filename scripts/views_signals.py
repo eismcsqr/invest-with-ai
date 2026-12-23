@@ -43,7 +43,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "raw" / "views"
 CLAIMS = OUT / "claims.csv"
-TONE = OUT / "tone.csv"
+TONE_CSV = OUT / "tone.csv"
 ACTUALS = OUT / "actuals.csv"
 NAMES = OUT / "names.csv"
 DONE = OUT / "done_ciks.txt"
@@ -232,7 +232,7 @@ def main() -> int:
     print(f"{len(ciks):,} tech filers; {len(done):,} done before; {len(todo):,} to read",
           flush=True)
     files = {CLAIMS: ["cik", "accession", "filed", "low", "high"],
-             TONE: ["cik", "accession", "filed", "ceo", "words", "confident", "cautious", "promo"],
+             TONE_CSV: ["cik", "accession", "filed", "ceo", "words", "confident", "cautious", "promo"],
              ACTUALS: ["cik", "end", "value", "filed"], NAMES: ["cik", "name"]}
     handles = {}
     for p, head in files.items():
@@ -267,7 +267,7 @@ def main() -> int:
                     print(f"error ({type(e).__name__})", flush=True)
                     continue
                 w[CLAIMS].writerows(cl)
-                w[TONE].writerows(tn)
+                w[TONE_CSV].writerows(tn)
                 w[ACTUALS].writerows(ac)
                 w[NAMES].writerow([c, name])
                 for h in handles.values():

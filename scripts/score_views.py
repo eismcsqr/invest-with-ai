@@ -317,7 +317,7 @@ def main() -> int:
     t0 = time.time()
     if not vsig.COMPLETE.exists():
         raise SystemExit("Views data isn't complete yet (scripts/views_signals.py).")
-    claims, tones = rows(vsig.CLAIMS), rows(vsig.TONE)
+    claims, tones = rows(vsig.CLAIMS), rows(vsig.TONE_CSV)
     actuals = rows(vsig.ACTUALS)
     names = {r["cik"]: r["name"] for r in rows(vsig.NAMES) if r.get("name")}
     scored = score_claims(claims, actuals)

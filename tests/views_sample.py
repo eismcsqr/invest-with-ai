@@ -140,6 +140,42 @@ def check_voices_and_report(out: Path) -> None:
     print("voices, shortlist, rank check on development quarters, report without tickers: ok")
 
 
+def check_data_loop(out: Path) -> None:
+    """The reader's main loop on three made-up companies: tables written,
+    companies marked done, complete flag set; a rerun reads nothing."""
+    import types
+    keep = {n: getattr(vs, n) for n in ["OUT", "CLAIMS", "TONE_CSV", "ACTUALS", "NAMES",
+                                        "DONE", "COMPLETE", "one_company"]}
+    old_np = sys.modules.get("new_products")
+    try:
+        vs.OUT = out / "views"
+        for n in ["CLAIMS", "TONE_CSV", "ACTUALS", "NAMES", "DONE", "COMPLETE"]:
+            setattr(vs, n, vs.OUT / keep[n].name)
+        fake = types.ModuleType("new_products")
+        fake.tech_ciks = lambda: ["1", "2", "3"]
+        sys.modules["new_products"] = fake
+        calls = []
+        def one(c):
+            calls.append(c)
+            return ([[c, "a", "2020-01-01", "1000000", "2000000"]],
+                    [[c, "a", "2020-01-01", "Pat Doe", 300, 1, 0, 0]],
+                    [[c, "2020-03-31", "5", "2020-05-01"]], f"Company {c}")
+        vs.one_company = one
+        vs.main()
+        assert vs.COMPLETE.exists() and len(sv.rows(vs.CLAIMS)) == 3
+        assert len(sv.rows(vs.TONE_CSV)) == 3 and len(sv.rows(vs.NAMES)) == 3
+        vs.main()
+        assert len(calls) == 3, calls
+    finally:
+        for n, v in keep.items():
+            setattr(vs, n, v)
+        if old_np is not None:
+            sys.modules["new_products"] = old_np
+        else:
+            sys.modules.pop("new_products", None)
+    print("reader loop: tables, done list, complete flag, no rereads: ok")
+
+
 def main() -> int:
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("/tmp/views_sample")
     if out.exists():
@@ -147,6 +183,7 @@ def main() -> int:
     out.mkdir(parents=True)
     check_reading()
     check_claims()
+    check_data_loop(out)
     check_voices_and_report(out)
     print("all checks passed")
     return 0

@@ -9,6 +9,13 @@ name: Letter-grade score test (filings signals)
 # SEC_USER_AGENT is optional.
 on:
   workflow_dispatch:
+  # Workflows outside main can't be dispatched by hand, so a push of this
+  # one file starts the run. The script itself refuses a second locked run.
+  push:
+    branches:
+      - "claude/**"
+    paths:
+      - config/run_grades.txt
 
 permissions:
   contents: write

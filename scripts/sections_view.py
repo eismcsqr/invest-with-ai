@@ -198,7 +198,10 @@ def product_part(sec: dict | None, name: str) -> str:
         top.append('<p class="push">' + S["Main push"].format(line=E(push["name"]),
                                                               direction=E(S["Push: " + push["tag"]])) + "</p>")
     else:
-        top.append(f'<p class="push">{E(S["No push"].format(name=name))}</p>')
+        # Design approved Dec 22: one line for each reason there is no main push.
+        has_lines = bool((((sec or {}).get("segments") or {}).get("lines") or {}).get("rows"))
+        why = "small lines" if fresh else "no quote" if has_lines else "no lines"
+        top.append(f'<p class="push">{E(S["No push: " + why].format(name=name))}</p>')
     rows = [_row(x) for x in fresh[:4]]
     if rows:
         top.append(f'<div class="tblwrap"><table class="prod"><thead><tr>'

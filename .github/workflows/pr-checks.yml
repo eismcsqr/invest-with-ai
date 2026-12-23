@@ -34,6 +34,9 @@ jobs:
       - name: Company card text
         run: python tests/card_text.py
 
+      - name: Product strategy opening line
+        run: python tests/strategy_wording.py
+
       # Ratings pieces on made-up input: cleaning, bar widths, captions,
       # sample label, neutral shades, and the pull skipping with no keys.
       - name: Analyst ratings checks

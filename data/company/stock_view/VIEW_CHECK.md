@@ -1,6 +1,6 @@
 # Stock view check
 
-Built from `company_scores_2026-12-22.csv` (company results stay on the runner). 5,485 companies. Counts only; no company is named here.
+Built from `company_scores_2026-12-23.csv` (company results stay on the runner). 5,484 companies. Counts only; no company is named here.
 
 Answer line rule: pillars at Medium confidence or better reach it; Low ones stay on their cards.
 
@@ -8,18 +8,18 @@ Answer line rule: pillars at Medium confidence or better reach it; Low ones stay
 
 | | Companies | Share |
 |---|---|---|
-| The readings lean unfavorable | 1,990 | 36% |
+| The readings lean unfavorable | 1,989 | 36% |
 | Neutral readings | 1,463 | 27% |
-| The readings lean favorable | 1,232 | 22% |
-| Mixed readings | 765 | 14% |
+| The readings lean favorable | 1,231 | 22% |
+| Mixed readings | 766 | 14% |
 | Not enough to call | 35 | 1% |
 
 ### Pillars that reach the answer line
 
 | | Companies | Share |
 |---|---|---|
-| company + macro | 1,372 | 25% |
-| macro | 1,173 | 21% |
+| company + macro | 1,370 | 25% |
+| macro | 1,174 | 21% |
 | company + industry | 987 | 18% |
 | company + industry + macro | 958 | 17% |
 | industry | 561 | 10% |
@@ -31,10 +31,10 @@ Answer line rule: pillars at Medium confidence or better reach it; Low ones stay
 
 | | Companies | Share |
 |---|---|---|
-| In line with peers | 2,387 | 44% |
-| Below peers | 1,274 | 23% |
-| Above peers | 885 | 16% |
-| Not scored | 770 | 14% |
+| In line with peers | 2,385 | 43% |
+| Below peers | 1,275 | 23% |
+| Above peers | 884 | 16% |
+| Not scored | 771 | 14% |
 | Well below peers | 154 | 3% |
 | Well above peers | 15 | 0% |
 
@@ -42,7 +42,7 @@ Answer line rule: pillars at Medium confidence or better reach it; Low ones stay
 
 | | Companies | Share |
 |---|---|---|
-| Neutral | 2,399 | 44% |
+| Neutral | 2,398 | 44% |
 | Strong headwind | 1,426 | 26% |
 | Headwind | 838 | 15% |
 | Strong tailwind | 810 | 15% |
@@ -53,28 +53,28 @@ Answer line rule: pillars at Medium confidence or better reach it; Low ones stay
 | | Companies | Share |
 |---|---|---|
 | Neutral | 3,249 | 59% |
-| Headwind | 1,356 | 25% |
+| Headwind | 1,355 | 25% |
 | Tailwind | 880 | 16% |
 
 ### Confidence by pillar
 
 | | Companies | Share |
 |---|---|---|
-| macro: Medium | 3,432 | 63% |
+| macro: Medium | 3,431 | 63% |
 | industry: Medium | 2,867 | 52% |
-| company: Medium | 2,663 | 49% |
-| industry: Low | 2,618 | 48% |
+| company: Medium | 2,660 | 49% |
+| industry: Low | 2,617 | 48% |
 | macro: Low | 1,621 | 30% |
 | company: Low | 1,360 | 25% |
-| company: not scored | 770 | 14% |
-| company: High | 692 | 13% |
+| company: not scored | 771 | 14% |
+| company: High | 693 | 13% |
 | macro: High | 432 | 8% |
 
 ### Price card
 
 | | Companies | Share |
 |---|---|---|
-| TradingView symbol | 5,472 | 100% |
+| TradingView symbol | 5,471 | 100% |
 | no symbol (no chart) | 13 | 0% |
 
 ### Economy card by broad group
@@ -90,6 +90,6 @@ Answer line rule: pillars at Medium confidence or better reach it; Low ones stay
 | Telecom | Neutral 91 |
 | Utilities | Headwind 129, Strong headwind 1 |
 | Retail and wholesale | Headwind 341 |
-| Healthcare | Neutral 960, Headwind 2 |
+| Healthcare | Neutral 959, Headwind 2 |
 | Finance | Neutral 1,342, Strong headwind 2 |
 | Other | Strong headwind 841 |

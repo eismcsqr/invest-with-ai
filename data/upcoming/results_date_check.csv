@@ -1,6 +1,6 @@
 basis,releases,exact,within_1_day,within_3_days,within_7_days,off_by_over_14_days,median_days_off
-all,2996,51%,65%,71%,89%,7%,0
-same quarter last year,2883,53%,66%,73%,90%,6%,0
-"same quarter last year, from 10-Q/10-K",12,25%,25%,67%,83%,0%,3
-usual gap,97,20%,28%,33%,55%,35%,7
-"usual gap, from 10-Q/10-K",4,0%,0%,0%,25%,50%,18
+all,16368,36%,51%,59%,78%,16%,1
+same quarter last year,12980,43%,58%,66%,86%,9%,1
+"same quarter last year, from 10-Q/10-K",1238,18%,37%,53%,73%,18%,3
+usual gap,1264,8%,14%,20%,30%,60%,23
+"usual gap, from 10-Q/10-K",886,6%,13%,20%,29%,63%,32

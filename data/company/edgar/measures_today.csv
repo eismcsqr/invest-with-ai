@@ -1,32 +1,32 @@
 key,measure,factor,scored,applies_to,sharadar_has,edgar_has,both_have,rank_correlation,mean_percentile_gap
-rev_growth,Revenue growth,Growth,yes,5487,4225,3179,3151,0.91,5.5
-rev_accel,Change in revenue growth,Growth,yes,5487,3987,2938,2902,0.88,6.2
-earn_growth,Earnings change ÷ market value,Growth,yes,4888,4076,3201,3185,0.97,3.0
-deferred_growth,Deferred revenue growth,Growth,yes,816,508,467,380,0.91,4.4
+rev_growth,Revenue growth,Growth,yes,5485,4226,3178,3151,0.91,5.5
+rev_accel,Change in revenue growth,Growth,yes,5485,3987,2937,2902,0.88,6.2
+earn_growth,Earnings change ÷ market value,Growth,yes,4886,4076,3200,3184,0.97,3.0
+deferred_growth,Deferred revenue growth,Growth,yes,815,507,466,379,0.92,3.9
 deposit_growth,Deposit growth,Growth,yes,466,329,284,283,0.99,1.0
 tbvps_growth,Tangible book per share growth,Growth,yes,599,522,450,447,0.95,3.6
-roe,Return on equity,Profitability,yes,5487,4451,3574,3553,0.99,2.4
-op_margin,Operating margin,Profitability,yes,4888,3889,2630,2597,0.98,4.0
-roic,Return on invested capital,Profitability,yes,4888,4127,3296,3096,0.93,8.9
-margin_stability,Operating margin swings (3 years),Profitability,yes,4888,3490,2677,2665,0.98,3.9
-gross_margin,Gross margin,Profitability,yes,1578,1470,983,981,0.93,5.1
-incr_margin,Incremental margin,Profitability,yes,394,322,244,241,0.90,7.1
+roe,Return on equity,Profitability,yes,5485,4449,3573,3551,0.99,2.4
+op_margin,Operating margin,Profitability,yes,4886,3888,2629,2596,0.98,4.1
+roic,Return on invested capital,Profitability,yes,4886,4124,3295,3094,0.93,8.9
+margin_stability,Operating margin swings (3 years),Profitability,yes,4886,3489,2676,2664,0.98,3.9
+gross_margin,Gross margin,Profitability,yes,1577,1469,982,980,0.93,5.0
+incr_margin,Incremental margin,Profitability,yes,394,322,244,241,0.90,6.9
 ebitda_margin,EBITDA margin,Profitability,yes,91,72,59,58,0.95,5.9
 roa,Return on assets,Profitability,yes,466,431,374,373,1.00,1.7
 efficiency,Efficiency ratio (costs ÷ revenue),Profitability,yes,466,421,348,345,0.80,7.9
-net_debt_ebitda,Net debt ÷ EBITDA,Balance sheet,yes,4888,3330,2744,2678,0.92,6.7
-interest_cover,Interest cover,Balance sheet,yes,4888,3509,2232,2080,0.92,5.7
-short_debt,Share of debt due within a year,Balance sheet,yes,4888,4423,3555,3430,0.62,13.6
-inventory_turns,Inventory turns,Balance sheet,yes,1471,987,686,679,0.99,3.1
-cash_runway,Cash runway (years of cash burn),Balance sheet,yes,962,899,778,775,0.99,2.1
+net_debt_ebitda,Net debt ÷ EBITDA,Balance sheet,yes,4886,3329,2743,2677,0.92,6.7
+interest_cover,Interest cover,Balance sheet,yes,4886,3507,2230,2078,0.92,5.8
+short_debt,Share of debt due within a year,Balance sheet,yes,4886,4420,3553,3427,0.62,13.6
+inventory_turns,Inventory turns,Balance sheet,yes,1470,986,686,679,0.99,3.3
+cash_runway,Cash runway (years of cash burn),Balance sheet,yes,962,898,778,774,0.99,2.1
 tangible_equity,Tangible equity ÷ tangible assets,Balance sheet,yes,599,570,507,507,1.00,1.7
 debt_equity,Debt ÷ equity,Balance sheet,yes,133,131,122,122,0.74,11.0
-payout_yield,Total payout yield (dividends + buybacks),Capital use,yes,5487,5309,4064,4063,0.81,13.3
-share_change,Change in share count,Capital use,yes,5487,5023,3826,3820,0.95,3.7
-fcf_yield,Free cash flow yield,Capital use,yes,4888,4294,3390,3368,0.92,6.0
-sbc_share,Share-based pay ÷ revenue,Capital use,yes,816,689,548,547,0.93,4.6
-capex_depr,Capex ÷ depreciation,Capital use,yes,394,353,280,278,0.85,7.9
+payout_yield,Total payout yield (dividends + buybacks),Capital use,yes,5485,5306,4063,4061,0.81,13.3
+share_change,Change in share count,Capital use,yes,5485,5021,3825,3819,0.95,3.7
+fcf_yield,Free cash flow yield,Capital use,yes,4886,4291,3389,3366,0.92,6.0
+sbc_share,Share-based pay ÷ revenue,Capital use,yes,815,688,547,546,0.93,4.6
+capex_depr,Capex ÷ depreciation,Capital use,yes,394,353,280,278,0.85,8.0
 capex_rev,Capex ÷ revenue,Capital use,yes,91,76,51,51,0.87,6.9
-rnd_share,R&D ÷ revenue,Profitability,no,1778,1396,892,879,0.96,6.1
+rnd_share,R&D ÷ revenue,Profitability,no,1777,1395,891,878,0.96,6.1
 reinvest_rate,Reinvestment rate (capex ÷ operating cash),Capital use,no,145,116,58,56,0.85,8.7
 payout_ratio,Dividend payout ratio,Capital use,no,130,87,67,65,0.69,10.5

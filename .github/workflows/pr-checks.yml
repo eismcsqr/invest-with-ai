@@ -34,6 +34,9 @@ jobs:
       - name: Company card text
         run: python tests/card_text.py
 
+      - name: Product strategy opening line
+        run: python tests/strategy_wording.py
+
       - name: Site builds on sample data
         run: |
           python tests/site_sample.py "$RUNNER_TEMP/sample"

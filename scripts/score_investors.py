@@ -360,6 +360,12 @@ def tfmt(x) -> str:
     return "" if x is None else f"{x:.1f}"
 
 
+def code_of(name: str) -> str:
+    """The holdings table's 6-character investor code: the first six letters
+    and digits of the filer's name (a digit replaces the last on a clash)."""
+    return re.sub(r"[^A-Z0-9]", "", name.upper())[:6]
+
+
 def known_ids(names: list, ciks: dict | None = None) -> dict:
     """{label: {investor index}}: by name, or by SEC number when the table
     gives ids (ciks = {label: {cik as int}})."""
@@ -370,7 +376,10 @@ def known_ids(names: list, ciks: dict | None = None) -> dict:
             if n.isdigit():
                 num_of.setdefault(int(n), set()).add(k)
     for label, frag in KNOWN.items():
-        ks = {k for k, n in enumerate(names) if frag in n.upper()}
+        code = code_of(frag)
+        ks = {k for k, n in enumerate(names)
+              if frag in n.upper() or n.upper() == code
+              or (len(n) == 6 and n[:5].upper() == code[:5] and n[5].isdigit())}
         for c in (ciks or {}).get(label, ()):
             ks |= num_of.get(c, set())
         ids[label] = ks
@@ -378,13 +387,13 @@ def known_ids(names: list, ciks: dict | None = None) -> dict:
 
 
 def known_rows(cl: dict, outcomes: list, dates: list, names: list,
-               ids: dict | None = None) -> list:
+               ids: dict | None = None, cut: int | None = None) -> list:
     """Every tech call of investors people may know, pooled over development
     years with no minimum per quarter: (label, None) or a summary."""
     if ids is None:
         ids = known_ids(names)
     want = set().union(*ids.values()) if ids else set()
-    got = defaultdict(lambda: ([], []))
+    got = defaultdict(lambda: ([], [], [], []))
     cache = {}
     for (k, q), (buys, sells) in cl.items():
         if k not in want:
@@ -395,8 +404,12 @@ def known_rows(cl: dict, outcomes: list, dates: list, names: list,
         if i is None:
             continue
         o = outcomes[i]
-        got[k][0].extend(o[t] for t in buys if o.get(t) is not None)
-        got[k][1].extend(o[t] for t in sells if o.get(t) is not None)
+        bb = [o[t] for t in buys if o.get(t) is not None]
+        ss_ = [o[t] for t in sells if o.get(t) is not None]
+        got[k][0].extend(bb)
+        got[k][1].extend(ss_)
+        if cut is not None and bb and ss_:
+            (got[k][2] if i < cut else got[k][3]).append(statistics.mean(bb) - statistics.mean(ss_))
     out = []
     for label, ks in ids.items():
         b = [x for k in ks for x in got[k][0]]
@@ -404,9 +417,14 @@ def known_rows(cl: dict, outcomes: list, dates: list, names: list,
         if len(b) < 10:
             out.append((label, None))
             continue
+        old = [x for k in ks for x in got[k][2]]
+        new = [x for k in ks for x in got[k][3]]
         out.append((label, {"buys": len(b), "buy_mean": statistics.mean(b),
                             "sells": len(s), "sell_mean": statistics.mean(s) if s else None,
-                            "gap": statistics.mean(b) - statistics.mean(s) if s else None}))
+                            "gap": statistics.mean(b) - statistics.mean(s) if s else None,
+                            "old": statistics.mean(old) if old else None,
+                            "new": statistics.mean(new) if new else None,
+                            "old_q": len(old), "new_q": len(new)}))
     return out
 
 
@@ -456,14 +474,15 @@ def report(out: Path, ev: dict, known: list, ins: dict, dates: list, cut: int,
     lines += ["", "## Names you may know", "",
               "Every tech call in development years, pooled, with no minimum per quarter "
               "(12-month return against all tech filers).", "",
-              "| Investor | Buys | Average buy | Sells | Average sell | Buys minus sells |",
+              "| Investor | Buys | Sells | Buys minus sells | Older half (quarters) | Newer half (quarters) |",
               "|---|---|---|---|---|---|"]
     for label, k in known:
         if k is None:
             lines.append(f"| {label} | fewer than 10 tech buys | | | | |")
         else:
-            lines.append(f"| {label} | {k['buys']:,} | {pct(k['buy_mean'])} | {k['sells']:,} | "
-                         f"{pct(k['sell_mean'])} | {pct(k['gap'])} |")
+            lines.append(f"| {label} | {k['buys']:,} | {k['sells']:,} | {pct(k['gap'])} | "
+                         f"{pct(k.get('old'))} ({k.get('old_q', 0)}) | "
+                         f"{pct(k.get('new'))} ({k.get('new_q', 0)}) |")
     s = summ(ins["series"]) if ins["series"] else {}
     lines += ["", "## Insiders (group rule, not per person)", ""]
     if s.get("mean") is not None:
@@ -538,7 +557,6 @@ def main() -> int:
     kid = known_ids(names, ciks)
     print("known investors matched in holdings: "
           + ", ".join(f"{l.split(' (')[0]} {len(v)}" for l, v in kid.items()), flush=True)
-    known = known_rows(cl, outcomes, dates, names, kid)
     series = skill_series(cl, outcomes, dates)
     n_calls = sum(len(v) for v in series.values())
     covered = sorted({i for v in series.values() for i, _, _ in v})
@@ -547,6 +565,7 @@ def main() -> int:
         return 1
     cut = covered[len(covered) // 2]
     ev = evaluate(series, names, cut)
+    known = known_rows(cl, outcomes, dates, names, kid, cut)
     wanted = {r["k"] for r in ev["rows"]
               if r["passed"] or (r["old_t"] is not None and r["old_t"] >= T_MIN)}
     wanted |= {r["k"] for r in sorted(ev["rows"], key=lambda r: (not r["passed"], -r["new_mean"]))[:200]}

@@ -1,1 +1,1 @@
-Run the Actions lane (phase 3): investors' tech calls, development years only. Dec 23, second run: holdings table gives investor ids.
+Run the Actions lane (phase 3). Dec 23, third run: match known investors by the holdings table's 6-character codes, older and newer halves.

@@ -101,7 +101,12 @@ def check_ids() -> None:
     fake = lambda u: b'{"name": "Scion Asset Management, LLC"}' if "0001649339" in u else None
     shown = si.display_names(["1649339", "999"], {0, 1}, fake)
     assert shown == ["Scion Asset Management, LLC (SEC 1649339)", "SEC filer 999"], shown
-    print("investor ids and SEC names: ok")
+    assert si.code_of("Scion Asset") == "SCIONA"
+    ids = si.known_ids(["SCIONA", "BERKS1", "COATUE", "XYZ"])
+    assert ids["Scion Asset Management (Michael Burry)"] == {0}
+    assert ids["Berkshire Hathaway (Warren Buffett)"] == {1}
+    assert ids["Coatue"] == {2}
+    print("investor ids, codes and SEC names: ok")
 
 
 def check_lag() -> None:
@@ -158,7 +163,8 @@ def check_skill(out: Path) -> None:
     ins = {"series": [(i, 0.01 * ((-1) ** i)) for i in range(12)]}
     names_k = list(names)
     names_k[1] = "SCION ASSET MANAGEMENT LLC"
-    known = si.known_rows(cl, outcomes, dates, names_k)
+    known = si.known_rows(cl, outcomes, dates, names_k, None, cut)
+    assert known[0][1]["old_q"] > 0 and known[0][1]["new_q"] > 0
     assert known[0][0].startswith("Scion") and known[0][1]["buys"] > 10, known[0]
     assert known[1][1] is None
     si.report(out, ev, known, ins, dates, cut, list(range(len(dates))), 1234, len(names),

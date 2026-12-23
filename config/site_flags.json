@@ -1,4 +1,4 @@
 {
-  "_about": "Site switches. analyst_ratings shows Finnhub rating counts and the Alpha Vantage average target on the stock pages. Both free plans are personal use only, so turn it on only once the site is private to Kshitij (Cloudflare Access) and both keys are repo secrets.",
-  "analyst_ratings": false
+  "_about": "Site switches. analyst_ratings shows Finnhub's analyst rating counts on the stock pages. Finnhub's free plan is personal use only, so this stays on only while the site is private to Kshitij (Cloudflare Access). Turned on Dec 23 after the site went private and the keys went in.",
+  "analyst_ratings": true
 }

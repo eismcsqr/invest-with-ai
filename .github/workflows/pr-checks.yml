@@ -57,13 +57,14 @@ jobs:
             --analysts "$RUNNER_TEMP/analysts" --show-ratings \
             --out "$RUNNER_TEMP/dist" --min-pages 4 --min-scored 3
           python tests/analyst_check.py --built "$RUNNER_TEMP/dist" --expect real --data "$RUNNER_TEMP/analysts"
-          # Same data with ratings off (the live default), then as a preview
-          # build with labelled sample numbers.
-          python scripts/build_site.py --scores "$(ls "$RUNNER_TEMP"/sample/company_scores_*.csv)" \
+          # Same data with ratings switched off, then as a preview build with
+          # labelled sample numbers (no ratings file).
+          echo '{"analyst_ratings": false}' > "$RUNNER_TEMP/flags-off.json"
+          python scripts/build_site.py --flags "$RUNNER_TEMP/flags-off.json" --scores "$(ls "$RUNNER_TEMP"/sample/company_scores_*.csv)" \
             --sections "$RUNNER_TEMP/sections" --market "$RUNNER_TEMP/market" --analysts "$RUNNER_TEMP/analysts" \
             --out "$RUNNER_TEMP/dist-off" --min-pages 4 --min-scored 3 > /dev/null
           python tests/analyst_check.py --built "$RUNNER_TEMP/dist-off" --expect off
-          ANALYST_SAMPLE=1 python scripts/build_site.py --scores "$(ls "$RUNNER_TEMP"/sample/company_scores_*.csv)" \
+          ANALYST_SAMPLE=1 python scripts/build_site.py --flags "$RUNNER_TEMP/flags-off.json" --scores "$(ls "$RUNNER_TEMP"/sample/company_scores_*.csv)" \
             --sections "$RUNNER_TEMP/sections" --market "$RUNNER_TEMP/market" \
             --out "$RUNNER_TEMP/dist-sample" --min-pages 4 --min-scored 3 > /dev/null
           python tests/analyst_check.py --built "$RUNNER_TEMP/dist-sample" --expect sample

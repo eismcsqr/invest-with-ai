@@ -126,9 +126,17 @@ def alpha_part(syms: list[str], key: str, per_run: int, today: dt.date) -> dict[
         asked += 1
         data = fetch(ALPHA, {"function": "OVERVIEW", "symbol": s.replace(".", "-"), "apikey": key},
                      "Alpha Vantage")
-        if not isinstance(data, dict) or ("Note" in data or "Information" in data) and "Symbol" not in data:
-            print("  Alpha Vantage: daily limit reached or no answer; keeping earlier targets")
+        if not isinstance(data, dict):
+            print("  Alpha Vantage: no answer; keeping earlier targets")
             break
+        if ("Note" in data or "Information" in data) and "Symbol" not in data:
+            # Alpha Vantage's own notice (daily limit, key problem). It never holds
+            # the key, but scrub anything that looks like one before printing.
+            msg = str(data.get("Note") or data.get("Information"))[:200]
+            print("  Alpha Vantage said: " + (msg.replace(key, "***") if key else msg))
+            break
+        if "Error Message" in data:
+            print(f"  Alpha Vantage: no overview for {s}")
         cache[s] = {"value": clean_target(data.get("AnalystTargetPrice")), "checked": today.isoformat()}
     CACHE.parent.mkdir(parents=True, exist_ok=True)
     CACHE.write_text(json.dumps(cache, indent=1, sort_keys=True), encoding="utf-8")

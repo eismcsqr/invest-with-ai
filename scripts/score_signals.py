@@ -324,7 +324,7 @@ if NP_KEPT is not None:
 
 # -------------------------------------------------------------------- panel --
 
-def load(stage: str):
+def load(stage: str, extra=None):
     """Every quarter whose 12 months have ended, built with the eight tech
     peer groups. outcomes[t] = (against all tech, against the eight-group
     median)."""
@@ -342,11 +342,11 @@ def load(stage: str):
     last_px = max((ds[-1] for ds in data.px_d.values() if len(ds)), default=0)
     spans, sp_err = bsc.load_sp500()
     g8 = dc.assign(ed.info, dc.sic_codes(), dc.mvp_groups())
-    rel, cik_of = {}, {}
+    rel = {}
+    cik_of = {t: c for c, ts in cik_map.items() for t in ts}
     if stage == "newprod":
         import new_products as npd
         rel = load_releases(npd.RELEASES)
-        cik_of = {t: c for c, ts in cik_map.items() for t in ts}
     print(f"loaded in {time.time() - t0:,.0f}s; {len(g8):,} filers in the eight groups",
           flush=True)
     dates = [d for d in cc.quarter_ends(sh.FIRST_DATE, today)
@@ -372,6 +372,8 @@ def load(stage: str):
         si.enrich(ed, res, asof, q["features"])
         add_rnd(q["features"])
         add_newprod(q["features"])
+        if extra is not None:
+            extra(ed, res, asof, q, cik_of)
         q["date"] = d
         q["coverage"] = coverage(q["features"])
         panel.append(q)

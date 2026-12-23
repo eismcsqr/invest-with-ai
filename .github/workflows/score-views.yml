@@ -1,0 +1,76 @@
+name: Views lane, whose forward claims came true (phase 4)
+
+# Phase 4 of the stock score plan (scripts/score_views.py): chief executives'
+# guidance records from SEC filings, and whether credibility, tone and
+# promotional talk line up with 12-month returns in development years. The
+# locked quarters are not read and no try is used. Commits only records from
+# public filings and summaries to data/company/harness_12m/.
+#
+# Needs SHARADAR_API_KEY; SEC_USER_AGENT is optional.
+on:
+  workflow_dispatch:
+  # Workflows outside main can't be dispatched by hand, so a push of this
+  # one file starts the run.
+  push:
+    branches:
+      - "claude/**"
+    paths:
+      - config/run_views.txt
+
+permissions:
+  contents: write
+
+concurrency:
+  group: score-views-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Restore views data
+        uses: actions/cache/restore@v4
+        with:
+          path: raw/views
+          key: views-v1-none
+          restore-keys: views-v1-
+
+      - name: Download Sharadar tables
+        env:
+          SHARADAR_API_KEY: ${{ secrets.SHARADAR_API_KEY }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python scripts/fetch_company_data.py
+
+      - name: Score whose claims came true
+        env:
+          SHARADAR_API_KEY: ${{ secrets.SHARADAR_API_KEY }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python scripts/score_views.py
+
+      - name: Commit results
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -d data/company/harness_12m ] && git add data/company/harness_12m
+          if git diff --cached --quiet; then
+            echo "No changes."
+            exit 0
+          fi
+          git commit -m "Update Views lane results ($(date -u +%Y-%m-%d))"
+          git checkout -- . && git clean -fdq -e raw/
+          for attempt in 1 2 3; do
+            if git push; then exit 0; fi
+            git pull --rebase
+          done
+          echo "::error::Could not push the results commit."
+          exit 1

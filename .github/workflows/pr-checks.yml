@@ -116,6 +116,9 @@ jobs:
       - name: Large-company bars check on sample data
         run: python tests/grades_large_sample.py
 
+      - name: Views lane on sample data
+        run: python tests/views_sample.py "$RUNNER_TEMP/views"
+
       - name: No raw or per-company files tracked
         run: |
           bad=$(git ls-files | grep -E '^(raw|dist)/|company_scores_|stock_view_[0-9]|coming_up_[0-9]|\.env$|\.pem$' || true)

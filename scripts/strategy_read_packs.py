@@ -405,7 +405,7 @@ def main() -> int:
     total = len(list((OUT / "packs").glob("*.json"))) if (OUT / "packs").exists() else 0
     log(f"done: {made} new packs, {total} total, {skipped} skipped, {failed} companies failed")
     if time.time() <= deadline and not failed:
-        (OUT / "complete.txt").write_text(f"{total} packs {dt.datetime.utcnow().isoformat()}Z\n")
+        (OUT / "complete.txt").write_text(f"{total} packs {dt.datetime.now(dt.timezone.utc).isoformat()}\n")
     return 0
 
 

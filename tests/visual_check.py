@@ -403,8 +403,8 @@ def main():
                             entry["problems"].append({"kind": "page failed", "detail": f"HTTP {resp.status if resp else 'none'}"})
                         if page.locator("[data-list-view]").count():
                             # My list draws itself from stocks.json after the page loads.
-                            page.wait_for_function(
-                                "() => !document.querySelector('[data-list-view] .loading')", timeout=15000)
+                            # A locator wait, not wait_for_function: the site's CSP refuses eval.
+                            page.locator("[data-list-view] .loading").wait_for(state="detached", timeout=15000)
                         wait_for_embeds(page)
                         res = page.evaluate(PAGE_JS)
                         entry["problems"] += res["problems"]

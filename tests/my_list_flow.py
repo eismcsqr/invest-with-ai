@@ -76,7 +76,7 @@ def main() -> int:
             return page.evaluate("() => JSON.parse(localStorage.getItem('iwai.mylist') || '[]')")
 
         def wait_list():
-            page.wait_for_function("() => !document.querySelector('[data-list-view] .loading')", timeout=15000)
+            page.locator("[data-list-view] .loading").wait_for(state="detached", timeout=15000)
 
         # 1. Empty.
         page.goto(base + "my-list/")

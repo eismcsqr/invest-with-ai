@@ -46,6 +46,7 @@ import argparse
 import io
 import json
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -394,12 +395,16 @@ def main():
                     add_access(ctx, host, token)
                     page = ctx.new_page()
                     url = base + path
-                    slug = (path.strip("/").replace("/", "-") or "home") + f"-{view}-{scheme}"
+                    slug = (re.sub(r"[^A-Za-z0-9]+", "-", path).strip("-") or "home") + f"-{view}-{scheme}"
                     entry = {"url": url, "view": view, "scheme": scheme, "shot": slug + ".png", "problems": []}
                     try:
                         resp = page.goto(url, wait_until="load", timeout=45000)
                         if resp is None or resp.status >= 400:
                             entry["problems"].append({"kind": "page failed", "detail": f"HTTP {resp.status if resp else 'none'}"})
+                        if page.locator("[data-list-view]").count():
+                            # My list draws itself from stocks.json after the page loads.
+                            page.wait_for_function(
+                                "() => !document.querySelector('[data-list-view] .loading')", timeout=15000)
                         wait_for_embeds(page)
                         res = page.evaluate(PAGE_JS)
                         entry["problems"] += res["problems"]

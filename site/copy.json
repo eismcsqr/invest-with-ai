@@ -476,7 +476,7 @@
     ],
     "My list section (hidden for now)": {
       "Heading": "My list",
-      "Text": "The stocks you add to My list are kept in your browser's local storage and in the page address after the # sign, which browsers don't send to websites. They aren't sent to us. Removing them, or clearing this site's data in your browser, deletes them."
+      "Text": "The stocks you add to My list are kept in your browser's local storage and in the page address after the # sign, which browsers don't send to websites. They aren't sent to us. Removing them, or clearing this site's data in your browser, deletes them. The small price charts on My list come from TradingView, which sees each company it draws, as on the stock pages."
     }
   },
   "not_found": {

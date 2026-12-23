@@ -24,23 +24,23 @@ Passed both halves: 2 of 1,056 eligible investors. By luck alone (sign-flip chec
 
 Every tech call in development years, pooled, with no minimum per quarter (12-month return against all tech filers).
 
-| Investor | Buys | Average buy | Sells | Average sell | Buys minus sells |
+| Investor | Buys | Sells | Buys minus sells | Older half (quarters) | Newer half (quarters) |
 |---|---|---|---|---|---|
-| Scion Asset Management (Michael Burry) | fewer than 10 tech buys | | | | |
-| Berkshire Hathaway (Warren Buffett) | fewer than 10 tech buys | | | | |
-| ARK Investment Management (Cathie Wood) | fewer than 10 tech buys | | | | |
+| Scion Asset Management (Michael Burry) | 16 | 19 | +13.0% | -48.7% (1) | -21.7% (4) |
+| Berkshire Hathaway (Warren Buffett) | 332 | 292 | -4.1% | +0.3% (14) | -0.4% (35) |
+| ARK Investment Management (Cathie Wood) | 546 | 286 | -0.1% | +15.2% (5) | -2.2% (20) |
 | Pershing Square (Bill Ackman) | fewer than 10 tech buys | | | | |
-| Tiger Global | fewer than 10 tech buys | | | | |
-| Coatue | 401 | +15.0% | 416 | +8.9% | +6.1% |
-| Duquesne Family Office (Stanley Druckenmiller) | fewer than 10 tech buys | | | | |
+| Tiger Global | 192 | 261 | -2.4% | +8.0% (18) | +5.1% (20) |
+| Coatue | 401 | 416 | +6.1% | -7.4% (19) | +4.3% (20) |
+| Duquesne Family Office (Stanley Druckenmiller) | 256 | 263 | +5.9% | -7.1% (17) | +7.0% (20) |
 | Baillie Gifford | fewer than 10 tech buys | | | | |
-| Appaloosa (David Tepper) | fewer than 10 tech buys | | | | |
+| Appaloosa (David Tepper) | 87 | 86 | +5.7% | +7.5% (16) | +0.2% (8) |
 | Third Point (Dan Loeb) | fewer than 10 tech buys | | | | |
 | Lone Pine Capital | fewer than 10 tech buys | | | | |
-| Soros Fund Management | fewer than 10 tech buys | | | | |
-| Renaissance Technologies | fewer than 10 tech buys | | | | |
-| Fundsmith | fewer than 10 tech buys | | | | |
-| Altimeter Capital (Brad Gerstner) | fewer than 10 tech buys | | | | |
+| Soros Fund Management | 668 | 619 | -3.3% | -2.6% (19) | -3.7% (20) |
+| Renaissance Technologies | 343 | 303 | -1.2% | -4.2% (30) | -5.5% (37) |
+| Fundsmith | 54 | 25 | -9.4% | -16.0% (2) | -8.0% (6) |
+| Altimeter Capital (Brad Gerstner) | 125 | 113 | +12.8% | +11.3% (16) | +27.6% (17) |
 
 ## Insiders (group rule, not per person)
 

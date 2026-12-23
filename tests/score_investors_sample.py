@@ -86,6 +86,24 @@ def check_reading() -> None:
     print("holdings, buys, sells and splits: ok")
 
 
+def check_ids() -> None:
+    # The direct API gives investorid in place of investorname, and no price.
+    header = ["ticker", "investorid", "securitytype", "date", "value", "units"]
+    rows = [["AAA", "1649339", "SHR", "2014-03-31", "1000", "10"],
+            ["AAA", "1649339", "SHR", "2014-06-30", "1000", "40"]]   # units x4, price /4
+    pos, filed, names, _ = si.read_holdings(header, iter(rows), {"AAA"}, d2o, num)
+    assert names == ["1649339"] and pos[(0, "AAA")][D(2014, 3, 31)] == (10.0, 100.0)
+    assert not any(v[0] or v[1] for v in si.calls(pos, filed).values())
+    atom = b"<feed><entry><content><cik>0001649339</cik></content></entry></feed>"
+    assert si.sec_ciks("SCION ASSET", lambda u: atom) == {1649339}
+    ids = si.known_ids(["1649339", "999"], {"Scion Asset Management (Michael Burry)": {1649339}})
+    assert ids["Scion Asset Management (Michael Burry)"] == {0}
+    fake = lambda u: b'{"name": "Scion Asset Management, LLC"}' if "0001649339" in u else None
+    shown = si.display_names(["1649339", "999"], {0, 1}, fake)
+    assert shown == ["Scion Asset Management, LLC (SEC 1649339)", "SEC filer 999"], shown
+    print("investor ids and SEC names: ok")
+
+
 def check_lag() -> None:
     dates = [d.toordinal() for d in quarter_ends(6, (2014, 3, 31))]
     # Holdings for 2014-03-31 are public mid-May: judged from 2014-06-30.
@@ -159,6 +177,7 @@ def main() -> int:
         shutil.rmtree(out)
     out.mkdir(parents=True)
     check_reading()
+    check_ids()
     check_lag()
     check_skill(out)
     print("all checks passed")

@@ -35,11 +35,14 @@ from __future__ import annotations
 
 import csv
 import datetime as dt
+import json
 import math
 import random
+import re
 import statistics
 import sys
 import time
+import urllib.parse
 from collections import defaultdict
 from pathlib import Path
 
@@ -98,6 +101,8 @@ def read_holdings(header: list, rows, keep: set, d2o, num):
     ix = {h: i for i, h in enumerate(header)}
     if "calendardate" not in ix and "date" in ix:
         ix["calendardate"] = ix["date"]
+    if "investorname" not in ix and "investorid" in ix:
+        ix["investorname"] = ix["investorid"]     # the direct API gives an id
     need = ("ticker", "investorname", "calendardate", "units")
     if any(c not in ix for c in need):
         raise SystemExit("holdings table columns not recognised: " + ", ".join(header[:12]))
@@ -259,7 +264,7 @@ def evaluate(series: dict, names: list, cut: int) -> dict:
         if len(old) < MIN_QUARTERS or len(new) < MIN_QUARTERS:
             continue
         calls_q = statistics.mean(n for _, _, n in ser)
-        rows.append({"investor": names[k], "old_q": len(old), "old_mean": statistics.mean(old),
+        rows.append({"k": k, "investor": names[k], "old_q": len(old), "old_mean": statistics.mean(old),
                      "old_t": tstat(old), "new_q": len(new), "new_mean": statistics.mean(new),
                      "new_t": tstat(new), "calls_per_q": calls_q,
                      "passed": passes(old, new)})
@@ -303,6 +308,44 @@ def insider_check(panel_out: list, dates: list, ins: dict, cik_of: dict, dev: li
     return {"series": diffs}
 
 
+# ---------------------------------------------------------------- SEC names --
+
+CIK_RX = re.compile(r"<cik>\s*(\d+)\s*</cik>|CIK=(\d{10})", re.I)
+
+
+def sec_name(cik: str, fetch) -> str | None:
+    """A filer's name from SEC's submissions record."""
+    body = fetch(f"https://data.sec.gov/submissions/CIK{int(cik):010d}.json")
+    if not body:
+        return None
+    try:
+        return json.loads(body).get("name") or None
+    except ValueError:
+        return None
+
+
+def sec_ciks(name: str, fetch) -> set:
+    """13F filers whose name contains name, from EDGAR's company search."""
+    q = urllib.parse.quote_plus(name)
+    body = fetch("https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&company="
+                 f"{q}&type=13F-HR&dateb=&owner=include&count=40&output=atom")
+    if not body:
+        return set()
+    text = body.decode("utf-8", "replace")
+    return {int(a or b) for a, b in CIK_RX.findall(text)}
+
+
+def display_names(names: list, wanted: set, fetch) -> list:
+    """names with SEC filer names in place of numeric ids, for wanted only."""
+    out = list(names)
+    for k in wanted:
+        n = names[k]
+        if n.isdigit():
+            nm = sec_name(n, fetch)
+            out[k] = f"{nm} (SEC {int(n)})" if nm else f"SEC filer {int(n)}"
+    return out
+
+
 # ------------------------------------------------------------------- report --
 
 def pct(x) -> str:
@@ -317,12 +360,29 @@ def tfmt(x) -> str:
     return "" if x is None else f"{x:.1f}"
 
 
-def known_rows(cl: dict, outcomes: list, dates: list, names: list) -> list:
+def known_ids(names: list, ciks: dict | None = None) -> dict:
+    """{label: {investor index}}: by name, or by SEC number when the table
+    gives ids (ciks = {label: {cik as int}})."""
+    ids = {}
+    num_of = {}
+    if ciks:
+        for k, n in enumerate(names):
+            if n.isdigit():
+                num_of.setdefault(int(n), set()).add(k)
+    for label, frag in KNOWN.items():
+        ks = {k for k, n in enumerate(names) if frag in n.upper()}
+        for c in (ciks or {}).get(label, ()):
+            ks |= num_of.get(c, set())
+        ids[label] = ks
+    return ids
+
+
+def known_rows(cl: dict, outcomes: list, dates: list, names: list,
+               ids: dict | None = None) -> list:
     """Every tech call of investors people may know, pooled over development
     years with no minimum per quarter: (label, None) or a summary."""
-    ids = {}
-    for label, frag in KNOWN.items():
-        ids[label] = {k for k, n in enumerate(names) if frag in n.upper()}
+    if ids is None:
+        ids = known_ids(names)
     want = set().union(*ids.values()) if ids else set()
     got = defaultdict(lambda: ([], []))
     cache = {}
@@ -466,7 +526,19 @@ def main() -> int:
           f"{len(positions):,} tech positions", flush=True)
     cl = calls(positions, filed)
     del positions
-    known = known_rows(cl, outcomes, dates, names)
+    numeric = sum(n.isdigit() for n in names)
+    print(f"investor ids that are numbers: {numeric:,} of {len(names):,}", flush=True)
+    import new_products as npd
+    ciks = {}
+    if numeric:
+        for label, frag in KNOWN.items():
+            ciks[label] = sec_ciks(frag, npd.fetch_once)
+        print("known investors found at SEC: "
+              + ", ".join(f"{l.split(' (')[0]} {len(c)}" for l, c in ciks.items()), flush=True)
+    kid = known_ids(names, ciks)
+    print("known investors matched in holdings: "
+          + ", ".join(f"{l.split(' (')[0]} {len(v)}" for l, v in kid.items()), flush=True)
+    known = known_rows(cl, outcomes, dates, names, kid)
     series = skill_series(cl, outcomes, dates)
     n_calls = sum(len(v) for v in series.values())
     covered = sorted({i for v in series.values() for i, _, _ in v})
@@ -475,6 +547,12 @@ def main() -> int:
         return 1
     cut = covered[len(covered) // 2]
     ev = evaluate(series, names, cut)
+    wanted = {r["k"] for r in ev["rows"]
+              if r["passed"] or (r["old_t"] is not None and r["old_t"] >= T_MIN)}
+    wanted |= {r["k"] for r in sorted(ev["rows"], key=lambda r: (not r["passed"], -r["new_mean"]))[:200]}
+    shown = display_names(names, wanted, npd.fetch_once)
+    for r in ev["rows"]:
+        r["investor"] = shown[r["k"]]
     print(f"eligible {ev['eligible']:,}, passed {ev['passed']:,}, by luck {ev['null']:.1f}",
           flush=True)
     cik_map, _ = ec.sharadar_ciks()

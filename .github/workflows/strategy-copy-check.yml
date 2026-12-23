@@ -1,6 +1,6 @@
 name: Strategy copy check (temporary)
-# One-off, read-only: lists which stock pages show which Product strategy
-# opening line, from the sections data of the latest site build. Delete after use.
+# One-off, read-only: prints the Product strategy opening line of every page in
+# the claude/strategy-wording preview build. Delete after use.
 on:
   push:
     branches: [claude/strategy-copy-check]
@@ -13,31 +13,23 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: sections-data
-          path: data
-          run-id: 50982901046
+          name: site
+          path: dist
+          run-id: 51254016942
           github-token: ${{ github.token }}
       - name: Summarize
         run: |
           python3 - <<'PY'
-          import json, glob
-          f = sorted(glob.glob("data/**/sections_*.json", recursive=True))[-1]
-          cos = json.load(open(f))["companies"]
-          a, b, c1, c2 = [], [], [], []
-          for t, c in sorted(cos.items()):
-              st = c.get("strategy") or {}
-              fresh = [x for x in st.get("lines", []) if x.get("fresh")]
-              seg = ((c.get("segments") or {}).get("lines") or {}).get("rows") or []
-              if st.get("push"):
-                  a.append(f"{t}: {st['push']['name']} ({st['push']['tag']})")
-              elif fresh:
-                  b.append(f"{t}: " + "; ".join(f"{x['name']} {x.get('share')}% {x['tag']}" for x in fresh[:4]))
-              elif seg or st.get("lines"):
-                  c1.append(f"{t} (lines {len(seg)}, old quotes {len(st.get('lines', []))})")
-              else:
-                  c2.append(t)
-          for name, rows in [("A main push", a), ("B lines but no push", b), ("C1 business lines, no fresh quote", c1), ("C2 no business lines", c2)]:
-              print(f"== {name}: {len(rows)}")
-              for r in rows: print("  " + r)
-          print("keys sample:", list(next(iter(cos.values())).keys()))
+          import glob, re, html, collections
+          seen = collections.Counter()
+          for f in sorted(glob.glob("dist/stock/*/index.html")):
+              t = f.split("/")[-2]
+              s = open(f).read()
+              m = re.search(r'id="product".*?<p class="push">(.*?)</p>', s, re.S)
+              line = html.unescape(re.sub("<[^>]+>", "", m.group(1))) if m else "(none)"
+              rows = len(re.findall(r'<td class="pn"', s.split('id="product"')[1].split('</section>')[0])) if 'id="product"' in s else 0
+              kind = "push" if line.startswith("Main push") else "small" if "biggest" in line else "noquote" if "six months" in line else "nolines" if "split" in line else "OTHER"
+              seen[kind] += 1
+              print(f"{t:6} {kind:8} rows={rows} {line[:120]}")
+          print(dict(seen), "couldn't match left:", sum("couldn't match" in open(f).read() for f in glob.glob("dist/stock/*/index.html")))
           PY

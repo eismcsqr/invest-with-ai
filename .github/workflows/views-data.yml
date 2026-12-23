@@ -42,8 +42,8 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: raw/views
-          key: views-v1-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: views-v1-
+          key: views-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: views-v2-
 
       - name: Download Sharadar tables
         env:
@@ -61,4 +61,4 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: raw/views
-          key: views-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          key: views-v2-${{ github.run_id }}-${{ github.run_attempt }}

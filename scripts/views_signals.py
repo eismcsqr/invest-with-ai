@@ -46,6 +46,7 @@ CLAIMS = OUT / "claims.csv"
 TONE_CSV = OUT / "tone.csv"
 ACTUALS = OUT / "actuals.csv"
 NAMES = OUT / "names.csv"
+TEXTS = OUT / "text"                 # one gzip JSON-lines file per company
 DONE = OUT / "done_ciks.txt"
 COMPLETE = OUT / "complete.txt"
 FACTS = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"
@@ -64,6 +65,7 @@ YEAR_ONLY = re.compile(r"\b(full[- ]year|fiscal (?:year|20\d\d)|for the year|ann
 MONEY = re.compile(r"\$\s?(\d[\d,]*(?:\.\d+)?)\s*(billion|million|thousand|[BMK]\b)?", re.I)
 RANGE_GLUE = re.compile(r"^\s*(?:billion|million|thousand)?\s*(?:to|and|-|–|—)\s*$", re.I)
 PLUS_MINUS = re.compile(r"\s*,?\s*(?:plus or minus|\+/-|±)\s*(\d+(?:\.\d+)?)\s*%", re.I)
+OUTLOOK_HEAD = re.compile(r"\b(outlook|guidance|expects?|expected|anticipates?)\b", re.I)
 SCALE = {"billion": 1e9, "b": 1e9, "million": 1e6, "m": 1e6, "thousand": 1e3, "k": 1e3}
 
 
@@ -73,12 +75,19 @@ def money(m: re.Match, unit: str | None) -> float:
     return v * SCALE.get(u, 1.0)
 
 
-def guidance(sentence: str) -> tuple[float, float] | None:
-    """(low, high) revenue guidance for the quarter in progress, or None."""
+def guidance(sentence: str, before: str = "") -> tuple[float, float] | None:
+    """(low, high) revenue guidance for the quarter in progress, or None.
+    before: the text just ahead of the sentence, for guidance listed under
+    an outlook heading that names the quarter ("Outlook for the third
+    quarter: Revenue is expected to be...")."""
+    heading = bool(OUTLOOK_HEAD.search(before)) and bool(QUARTER.search(before))
     if not (FORWARD.search(sentence) and REVENUE.search(sentence)
-            and QUARTER.search(sentence)) or PAST.search(sentence):
+            and (QUARTER.search(sentence) or heading)) or PAST.search(sentence):
         return None
     if YEAR_ONLY.search(sentence) and not re.search(r"\bquarter\b", sentence, re.I):
+        return None
+    if YEAR_ONLY.search(sentence + " " + before[-150:]) and not QUARTER.search(sentence) \
+            and not re.search(r"\bquarter\b", before[-150:], re.I):
         return None
     rv = REVENUE.search(sentence)
     tail = sentence[rv.end():]
@@ -120,6 +129,8 @@ WORDS = re.compile(r"[A-Za-z]{2,}")
 NAME = r"([A-Z][a-z]+(?:[- ][A-Z]\.?)?(?:\s+[A-Z][a-z]+)?\s+[A-Z][A-Za-z'’-]+)"
 CEO_TITLE = r"(?:chief executive officer|ceo)"
 CEO_PATTERNS = [
+    re.compile(r"\bsaid\s+(?:[A-Z][\w&.'’-]*\s+){0,4}?(?:(?:chair(?:man|woman)?|president|founder)"
+               r"(?:,)?\s+(?:and\s+)?)*" + CEO_TITLE + r"\s+(?:Dr\.\s+)?" + NAME, re.I),
     re.compile(r"[\"”]\s*,?\s*said\s+" + NAME + r"\s*,[^.\"“”]{0,120}?" + CEO_TITLE, re.I),
     re.compile(r"\bsaid\s+" + NAME + r"\s*,[^.\"“”]{0,120}?" + CEO_TITLE, re.I),
     re.compile(NAME + r"\s*,[^.\"“”]{0,120}?" + CEO_TITLE + r"[^.\"“”]{0,60}?,\s*said\b", re.I),
@@ -146,9 +157,13 @@ def read_release(text: str) -> tuple[list, dict]:
     """([(low, high)], tone counts with ceo) from one release's text."""
     import stock_sections as ss
     claims = []
+    pos = 0
     for s in ss.sentences(text):
+        at = text.find(s[:40], pos)
+        if at >= 0:
+            pos = at
         if 30 <= len(s) <= 600:
-            g = guidance(s)
+            g = guidance(s, text[max(0, pos - 400):pos])
             if g:
                 claims.append(g)
     t = tone(text)
@@ -192,9 +207,53 @@ def quarterly_revenue(facts: dict) -> list[tuple[str, float, str]]:
 
 # -------------------------------------------------------------- companies --
 
+def save_texts(cik: str, texts: list) -> None:
+    import gzip
+    TEXTS.mkdir(parents=True, exist_ok=True)
+    with gzip.open(TEXTS / f"{cik}.jsonl.gz", "wt", encoding="utf-8") as fh:
+        for acc, filed, text in texts:
+            fh.write(json.dumps({"accession": acc, "filed": filed, "text": text}) + "\n")
+
+
+def load_texts(path: Path) -> list:
+    import gzip
+    with gzip.open(path, "rt", encoding="utf-8") as fh:
+        return [json.loads(line) for line in fh if line.strip()]
+
+
+def rows_from_texts(cik: str, texts: list) -> tuple[list, list]:
+    claims, tones = [], []
+    for r in texts:
+        cl, t = read_release(r["text"])
+        for lo, hi in cl:
+            claims.append([cik, r["accession"], r["filed"], f"{lo:.0f}", f"{hi:.0f}"])
+        tones.append([cik, r["accession"], r["filed"], t["ceo"], t["words"], t["confident"],
+                      t["cautious"], t["promo"]])
+    return claims, tones
+
+
+def reread() -> int:
+    """Rebuild claims and tone from the saved release texts, with no download
+    (VIEWS_REREAD=1), after a change to the reading rules."""
+    files = sorted(TEXTS.glob("*.jsonl.gz"))
+    n_c = n_t = 0
+    with CLAIMS.open("w", newline="") as fc, TONE_CSV.open("w", newline="") as ft:
+        wc, wt = csv.writer(fc), csv.writer(ft)
+        wc.writerow(["cik", "accession", "filed", "low", "high"])
+        wt.writerow(["cik", "accession", "filed", "ceo", "words", "confident", "cautious", "promo"])
+        for p in files:
+            cl, tn = rows_from_texts(p.name.split(".")[0], load_texts(p))
+            wc.writerows(cl)
+            wt.writerows(tn)
+            n_c += len(cl)
+            n_t += len(tn)
+    print(f"reread {len(files):,} companies: {n_t:,} releases, {n_c:,} claims", flush=True)
+    return 0
+
+
 def one_company(cik: str) -> tuple[list, list, list, str]:
     import new_products as npd
-    claims, tones = [], []
+    texts = []
     for f in npd.earnings_filings(cik):
         acc = f["accessionNumber"]
         body = npd.fetch_once(npd.FULL_TXT.format(cik=int(cik), acc_nd=acc.replace("-", ""),
@@ -204,11 +263,10 @@ def one_company(cik: str) -> tuple[list, list, list, str]:
         text = npd.release_text(body)
         if not text:
             continue
-        cl, t = read_release(text)
-        for lo, hi in cl:
-            claims.append([cik, acc, f["filingDate"], f"{lo:.0f}", f"{hi:.0f}"])
-        tones.append([cik, acc, f["filingDate"], t["ceo"], t["words"], t["confident"],
-                      t["cautious"], t["promo"]])
+        texts.append((acc, f["filingDate"], text))
+    save_texts(cik, texts)
+    claims, tones = rows_from_texts(cik, [{"accession": a, "filed": fd, "text": t}
+                                          for a, fd, t in texts])
     acts, name = [], ""
     body = npd.fetch_once(FACTS.format(cik=int(cik)))
     if body:
@@ -222,6 +280,8 @@ def one_company(cik: str) -> tuple[list, list, list, str]:
 
 
 def main() -> int:
+    if os.environ.get("VIEWS_REREAD") == "1" and TEXTS.exists():
+        return reread()
     import new_products as npd
     budget = float(os.environ.get("VIEWS_MINUTES", "300")) * 60
     t0 = time.time()

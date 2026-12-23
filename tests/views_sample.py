@@ -44,6 +44,12 @@ def check_reading() -> None:
     assert vs.ceo_name("“A record quarter,” said Jensen Huang, founder and CEO of NVIDIA.") == "Jensen Huang"
     assert vs.ceo_name("Lisa Su, AMD chair and CEO, said, “We delivered.”") == "Lisa Su"
     assert vs.ceo_name("“Great,” said Amy Hood, chief financial officer.") == ""
+    assert vs.ceo_name("“A strong year,” said AMD Chair and CEO Dr. Lisa Su.") == "Lisa Su"
+    head = "NVIDIA's outlook for the third quarter of fiscal 2025 is as follows:"
+    lo, hi = g("Revenue is expected to be $32.5 billion, plus or minus 2%.", head)
+    assert abs(lo - 31.85e9) < 1
+    assert g("Revenue is expected to be $32.5 billion, plus or minus 2%.",
+             "Fiscal 2025 annual outlook as follows:") is None
     t = vs.tone("We are confident. Demand is unprecedented and incredible, despite macroeconomic headwinds.")
     assert (t["confident"], t["promo"], t["cautious"]) == (1, 2, 2), t
     facts = {"facts": {"us-gaap": {"Revenues": {"units": {"USD": [
@@ -130,6 +136,7 @@ def check_voices_and_report(out: Path) -> None:
     uni = lambda q, u, mvp: q["members"] if u == "pit" else q["features"].keys()
     rc = sv.rank_check(panel, dev, cik_of, s_idx, t_idx, set(), ec.spearman, uni)
     m = s12.summ(rc["res"]["tech8"]["credibility"])
+    assert len(rc["count"]["pit"]["credibility"]) == len(dev)
     assert m["mean"] > 0.3 and len(rc["res"]["tech8"]["credibility"]) == len(dev), m
     sv.report(out, scored, 500, v, rc, s12.summ, ec.spearman, 480, 400)
     for f in (sv.REPORT, sv.TABLE):
@@ -145,11 +152,11 @@ def check_data_loop(out: Path) -> None:
     companies marked done, complete flag set; a rerun reads nothing."""
     import types
     keep = {n: getattr(vs, n) for n in ["OUT", "CLAIMS", "TONE_CSV", "ACTUALS", "NAMES",
-                                        "DONE", "COMPLETE", "one_company"]}
+                                        "DONE", "COMPLETE", "TEXTS", "one_company"]}
     old_np = sys.modules.get("new_products")
     try:
         vs.OUT = out / "views"
-        for n in ["CLAIMS", "TONE_CSV", "ACTUALS", "NAMES", "DONE", "COMPLETE"]:
+        for n in ["CLAIMS", "TONE_CSV", "ACTUALS", "NAMES", "DONE", "COMPLETE", "TEXTS"]:
             setattr(vs, n, vs.OUT / keep[n].name)
         fake = types.ModuleType("new_products")
         fake.tech_ciks = lambda: ["1", "2", "3"]
@@ -166,6 +173,17 @@ def check_data_loop(out: Path) -> None:
         assert len(sv.rows(vs.TONE_CSV)) == 3 and len(sv.rows(vs.NAMES)) == 3
         vs.main()
         assert len(calls) == 3, calls
+        # Saved texts rebuild the tables with no download (VIEWS_REREAD=1).
+        vs.TEXTS = vs.OUT / "text"
+        vs.save_texts("9", [("acc9", "2021-02-01", "For the first quarter, we expect revenue "
+                             "between $10 million and $12 million. “Good,” said Pat Doe, CEO.")])
+        import os
+        os.environ["VIEWS_REREAD"] = "1"
+        vs.main()
+        os.environ.pop("VIEWS_REREAD")
+        cl = sv.rows(vs.CLAIMS)
+        assert len(cl) == 1 and cl[0]["low"] == "10000000", cl
+        assert sv.rows(vs.TONE_CSV)[0]["ceo"] == "Pat Doe"
     finally:
         for n, v in keep.items():
             setattr(vs, n, v)

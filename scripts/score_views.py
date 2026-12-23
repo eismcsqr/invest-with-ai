@@ -180,6 +180,7 @@ SIGNALS = [("credibility", "Credibility: share of the last claims met or beaten"
 def rank_check(panel: list, dev: list, cik_of: dict, sc: dict, tn: dict, mvp: set,
                spearman, universe) -> dict:
     res = defaultdict(lambda: defaultdict(list))
+    cnt = defaultdict(lambda: defaultdict(list))
     cov = defaultdict(list)
     for i in dev:
         q = panel[i]
@@ -200,7 +201,9 @@ def rank_check(panel: list, dev: list, cik_of: dict, sc: dict, tn: dict, mvp: se
                     r = spearman([a for a, _ in pairs], [b for _, b in pairs])
                     if r is not None:
                         res[u][key].append((q["date"], r))
-    return {"res": res, "coverage": {k: statistics.mean(v) for k, v in cov.items()}}
+                        cnt[u][key].append(len(pairs))
+    return {"res": res, "count": cnt,
+            "coverage": {k: statistics.mean(v) for k, v in cov.items()}}
 
 
 # ------------------------------------------------------------------- report --
@@ -276,15 +279,17 @@ def report(out: Path, scored: list, n_claims: int, v: dict, rc: dict | None, sum
         lines += ["", "## Does it matter for the stock? (development quarters only, no try)", "",
                   "Rank correlation of each signal known on the date with the 12-month return "
                   "against all tech filers.", "",
-                  "| Signal | Share of tech filers with it | All tech filers | Range | The 81 as they were | Range |",
-                  "|---|---|---|---|---|---|"]
+                  "| Signal | Share of tech filers with it | All tech filers | Range | The 81 as they were | Range | Quarters inside the 81 | Companies a quarter inside the 81 |",
+                  "|---|---|---|---|---|---|---|---|"]
         for key, label, _ in SIGNALS:
             a = summ(rc["res"]["tech8"].get(key, []))
             b = summ(rc["res"]["pit"].get(key, []))
             f = lambda s: (f"{s['mean']:+.3f}", f"{s['low']:+.3f} to {s['high']:+.3f}") \
                 if s.get("mean") is not None else ("", "")
+            nq = rc.get("count", {}).get("pit", {}).get(key, [])
             lines.append(f"| {label} | {share(rc['coverage'].get(key))} | {f(a)[0]} | {f(a)[1]} | "
-                         f"{f(b)[0]} | {f(b)[1]} |")
+                         f"{f(b)[0]} | {f(b)[1]} | {len(nq)} | "
+                         f"{'' if not nq else round(statistics.mean(nq))} |")
     lines += ["", "## Notes", "",
               "- Only revenue guidance for the quarter in progress is scored; yearly guidance, "
               "margins and product claims are not yet read.",

@@ -80,14 +80,21 @@ def ver(name):
     fetches the new file as soon as it changes (assets are cached an hour)."""
     return hashlib.sha256((ASSETS / name).read_bytes()).hexdigest()[:10]
 LAUNCH = dt.date(2026, 12, 4)       # "Last updated" on Terms
-PRIVACY_UPDATED = dt.date(2026, 12, 8)   # price tiles on the home page
-MY_LIST = False   # held back until a legal read (fast follow); the page and its text stay ready
+PRIVACY_UPDATED = dt.date(2026, 12, 23)  # My list (kept in the browser)
+MY_LIST = True    # design approved Dec 23 (private site, so the legal-read hold is lifted)
 LATE_DAYS = 9                       # the page says the update is late after this
 
 E = html.escape
 FONTS = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
 SEARCH_ICON = ('<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" '
                'aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>')
+PLUS_ICON = ('<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" '
+             'aria-hidden="true"><path d="M8 3v10M3 8h10"></path></svg>')
+LINK_ICON = ('<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">'
+             '<path d="M6.5 9.5l3-3"></path><path d="M7 4.5l1.2-1.2a2.8 2.8 0 0 1 4 4L11 8.5"></path>'
+             '<path d="M9 11.5l-1.2 1.2a2.8 2.8 0 0 1-4-4L5 7.5"></path></svg>')
+X_ICON = ('<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">'
+          '<path d="M4 4l8 8M12 4l-8 8"></path></svg>')
 LOGO = ('<svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="11" width="24" height="6" '
         'rx="3" fill="currentColor" opacity=".18"/><rect x="2" y="11" width="24" height="6" rx="3" '
         'fill="none" stroke="currentColor" stroke-opacity=".5"/><circle cx="18" cy="14" r="4.5" '
@@ -838,10 +845,12 @@ def stock_page(v: dict, sp_name: str, updated: str, coming: str, macro: dict,
                      for k, lab in navs)
     has_sections = v.get("sections") is not None
     keys = keys_panel(v) if has_sections else ""
+    add = (f'<div class="addrow"><button class="btn ghost" type="button" data-add="{E(t)}" '
+           f'aria-pressed="false" hidden>Add to My list</button></div>') if MY_LIST else ""
     body = f"""<div class="wrap">
 <p class="crumbs"><a href="../../">{E(st["Breadcrumb home"])}</a> / <a href="../../all/">{E(st["Breadcrumb list"])}</a> / {E(t)}</p>
 <div class="quote"><div class="who"><h1>{E(sp_name)}</h1>
-<p class="tk"><span class="chip">{E(t)}</span>{tk}</p></div>{quote}</div>
+<p class="tk"><span class="chip">{E(t)}</span>{tk}</p>{add}</div>{quote}</div>
 <p class="lead">{E(lead_line(v))}</p>{low}
 <p class="late" data-updated="{E(updated)}" hidden>{E(st["Late update"].format(date=nice_date(updated)))}</p>
 </div>
@@ -896,7 +905,7 @@ def home_page(stocks: list[tuple[str, str, str]], tiles: list[tuple]) -> str:
 <button type="submit">{E(h["Search button"])}</button>
 <ul class="suggest" id="q-list" role="listbox" hidden></ul></form></section>
 {popular}
-<p><a class="morelink" href="all/">{E(h["Browse link"].format(n=n))}</a></p>{SHARE if MY_LIST else ""}"""
+<p><a class="morelink" href="all/">{E(h["Browse link"].format(n=n))}</a></p>"""
     return page(h["Page title"], body, 0, search=False)
 
 
@@ -924,21 +933,24 @@ def all_page(stocks: list[tuple[str, str, str]]) -> str:
 
 
 def my_list_page() -> str:
-    """Built in the browser from assets/stocks.json. The list lives in the
-    page address (after #) and in this browser; nothing is sent to us."""
-    body = """<p class="crumbs"><a href="../">Home</a> / My list</p>
-<div class="who"><h1>My list</h1><p class="small">Up to 10 stocks. See the drivers they share.</p></div>
-<div class="list-bar"><ul class="chips" data-chips></ul>
-<button class="chip add" type="button" data-open-add>+ Add a stock</button></div>
-<div data-list-view><p class="small">Loading…</p></div>
-<p class="tiny">No sign-in. The list lives in this page's address and in your browser, so the link is the list. It counts shared drivers only; it doesn't weigh, rank or suggest anything to buy or sell.</p>
+    """My list (design approved Dec 23): up to 10 stocks, what moves them
+    together and the dates coming up for them. Built in the browser from
+    assets/stocks.json. The list lives in the page address (after #) and in
+    this browser; nothing is sent to us."""
+    body = f"""<p class="crumbs"><a href="../">Home</a> / My list</p>
+<div class="lhead"><div><h1>My list</h1><p class="sub" data-list-sub>Up to 10 stocks</p></div>
+<div class="acts"><button class="btn" type="button" data-open-add hidden>{PLUS_ICON}Add a stock</button>
+<button class="btn ghost" type="button" data-copy-link hidden>{LINK_ICON}<span>Copy link</span></button></div></div>
+<p class="tiny list-msg" data-list-msg aria-live="polite"></p>
+<div class="lgrid"><div class="main" data-list-view><p class="small loading">Loading…</p></div>
+<aside class="rail" data-list-rail aria-label="Coming up for your list"></aside></div>
 <noscript><p class="small">My list needs JavaScript to work.</p></noscript>
 <dialog class="sheet" data-add-sheet aria-labelledby="h-add"><form method="dialog" class="sheet-in">
-<h2 id="h-add">Add a stock</h2>
-<label class="vh" for="aq">Search a company or ticker</label>
-<input id="aq" type="search" autocomplete="off" spellcheck="false" placeholder="Search a company or ticker">
+<div class="sh-top"><h2 id="h-add">Add a stock</h2><button class="xbtn" value="close" aria-label="Close">{X_ICON}</button></div>
+<div class="field"><label class="vh" for="aq">Search a company or ticker</label>{SEARCH_ICON}
+<input id="aq" type="search" autocomplete="off" spellcheck="false" placeholder="Search a company or ticker"></div>
 <ul class="pick" data-pick></ul>
-<button class="btn ghost" value="close">Close</button></form></dialog>"""
+<p class="tiny" data-pick-note></p></form></dialog>"""
     return page("My list · Invest with AI", body, 1)
 
 
@@ -971,7 +983,7 @@ def how_page() -> str:
 
 
 HOW_MY_LIST = """<h2>My list</h2>
-<p>Add up to 10 stocks to see which economy drivers they share and which dates test several of them at once. It counts shared drivers only. It doesn't weigh, rank or suggest anything. The list is kept in your browser and in the page address, and isn't sent to us.</p>
+<p>Add up to 10 stocks to see which economy drivers they share, which way each is pulling now, and the dates coming up for them. It counts shared drivers only. It doesn't weigh, rank or suggest anything. The list is kept in your browser and in the page address, and isn't sent to us. The small price charts come from TradingView, which sees each company it draws.</p>
 """
 
 
@@ -1039,16 +1051,29 @@ def sgn(x) -> int:
     return 1 if x and x > 0 else -1 if x and x < 0 else 0
 
 
-def stocks_json(index: dict, market: list[dict], today: dt.date) -> str:
-    """What search and My list read in the browser: name, broad group,
-    company peer word and, per economy driver, [has the group tended to
-    react (sign), which way it pulls now (sign)]. Plus the next market dates
-    and which drivers each tests."""
+def next_results(row: dict | None, today: dt.date) -> str:
+    """The company's next expected results date from the coming-up file, or ""."""
+    for k in (1, 2, 3):
+        d, ev = (row or {}).get(f"date_{k}"), (row or {}).get(f"event_{k}")
+        if d and ev and ev.startswith("Results") and d >= today.isoformat():
+            return d
+    return ""
+
+
+def stocks_json(index: dict, market: list[dict], today: dt.date, now: dict | None = None) -> str:
+    """What search and My list read in the browser. Per stock: name (n),
+    broad group (g), the MVP list group (p), TradingView symbol (s), company
+    peer word (w), next expected results date (r) and, per economy driver,
+    [has the group tended to react (sign), which way it pulls now (sign)] (e).
+    Plus the next market dates and which drivers each tests, each driver's
+    name, and how each stands now ("Interest rates are rising")."""
     ahead = [m for m in market if m["date"] >= today.isoformat()][:6]
     dates = [[m["date"], m["label"], EVENT_TESTS.get(m["label"], [])] for m in ahead]
     names = {"rates": "Interest rates", "inflation": "Inflation",
-             "spending": "Consumer spending", "dollar": "The US dollar"}
-    return json.dumps({"drivers": names, "dates": dates,
+             "spending": "Consumer spending", "dollar": "US dollar"}
+    ec = C["economy"]
+    up = {f: ec[f"{f} up"] for f in names}
+    return json.dumps({"drivers": names, "dates": dates, "now": now or {}, "up": up,
                        "stocks": dict(sorted(index.items(), key=lambda kv: kv[1]["n"].lower()))},
                       separators=(",", ":"))
 
@@ -1138,7 +1163,7 @@ def main() -> int:
         LOGO.replace('aria-hidden="true"', 'xmlns="http://www.w3.org/2000/svg"')
             .replace("var(--accent)", "#C99A2E"), encoding="utf-8")
 
-    pages, scored, listed, index, tiles = 0, 0, [], {}, []
+    pages, scored, listed, index, tiles, now = 0, 0, [], {}, [], {}
     for c in rows:
         t = c["ticker"]
         if t not in sp:
@@ -1156,9 +1181,14 @@ def main() -> int:
         card = coming_up_card(coming.get(t), market, today, name, v["broad_group"], macro, co)
         write(out, f"stock/{slug(t)}/index.html", stock_page(v, name, updated, card, macro, sp[t]))
         listed.append((t, name, v["detailed_group"]))
-        index[t] = {"n": name, "g": v["broad_group"],
+        index[t] = {"n": name, "g": v["broad_group"], "p": sp[t].get("group", ""),
+                    "s": (v.get("price") or {}).get("symbol") or "",
                     "w": co["label"] if co["state"] == "scored" else "",
+                    "r": next_results(coming.get(t), today),
                     "e": {f: [sgn(x["exposure"]), sgn(x["effect"])] for f, x in macro.items()}}
+        for f, x in macro.items():
+            if x.get("move") and f not in now:
+                now[f] = [f'{C["economy"][f + " now"]} {x["move"]}', x["move"]]
         if t in POPULAR:
             tiles.append((t, name, v["price"]["symbol"], index[t]["w"]))
         pages += 1
@@ -1169,7 +1199,7 @@ def main() -> int:
     write(out, "all/index.html", all_page(listed))
     if MY_LIST:
         write(out, "my-list/index.html", my_list_page())
-    write(out, "assets/stocks.json", stocks_json(index, market, today))
+    write(out, "assets/stocks.json", stocks_json(index, market, today, now))
     write(out, "how-it-works/index.html", how_page())
     write(out, "terms/index.html", terms_page())
     write(out, "privacy/index.html", privacy_page())

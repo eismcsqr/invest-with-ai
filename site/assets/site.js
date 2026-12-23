@@ -48,17 +48,23 @@
     });
   }
 
+  var PLUS = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 3v10M3 8h10"></path></svg>';
+  var TICK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8.5l3.2 3L13 5"></path></svg>';
+  var XSVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg>';
+
+  // "Add to My list" at the top of a stock page; it turns into "On My list".
   function addButton() {
     var b = document.querySelector('[data-add]');
     if (!b) return;
     var t = b.getAttribute('data-add');
     var msg = el('p', 'tiny list-msg');
     msg.setAttribute('aria-live', 'polite');
-    b.parentNode.insertBefore(msg, b.nextSibling);
+    b.parentNode.appendChild(msg);
     function paint() {
       var on = readList().indexOf(t) !== -1;
       b.setAttribute('aria-pressed', String(on));
-      b.textContent = on ? 'On my list ✓' : 'Add to my list';
+      b.classList.toggle('on', on);
+      b.innerHTML = (on ? TICK : PLUS) + '<span>' + (on ? 'On My list' : 'Add to My list') + '</span>';
     }
     b.addEventListener('click', function () {
       var list = readList();
@@ -176,27 +182,71 @@
   }
 
   // ------------------------------------------------------- my list page --
+  // Design approved Dec 23: Your stocks, What moves your list, and Coming up
+  // for your list. Everything comes from assets/stocks.json on this site.
   function lower(s) { return s.charAt(0).toLowerCase() + s.slice(1); }
+  function upper(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function short(n) { return n.replace(/ Inc\.$/, '').replace(/ \(Class [A-Z]\)$/, ''); }
   function names(ts, d) {
-    var n = ts.map(function (t) { return d.stocks[t].n; });
+    var n = ts.map(function (t) { return short(d.stocks[t].n); });
     return n.length < 2 ? n.join('') : n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1];
   }
-  function nowWord(s) { return s > 0 ? 'helping now' : s < 0 ? 'weighing now' : 'no clear pull now'; }
   function niceDate(iso) {
     var p = iso.split('-');
     var m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][Number(p[1]) - 1];
-    return m + ' ' + Number(p[2]);
+    return m + ' ' + Number(p[2]) + ', ' + p[0];
   }
-  function leans(d, t, k) { return d.stocks[t].e[k] && d.stocks[t].e[k][0] !== 0; }
+  function leans(d, t, k) { return !!(d.stocks[t].e[k] && d.stocks[t].e[k][0] !== 0); }
+  var MARKS = { 'Well above peers': 5, 'Above peers': 4, 'In line with peers': 3, 'Below peers': 2, 'Well below peers': 1 };
+  function pillEl(label) {
+    var n = MARKS[label];
+    var s = el('span', 'rd' + (n ? '' : ' plain muted'));
+    if (n) {
+      var m = el('span', 'mark pos' + n);
+      m.setAttribute('aria-hidden', 'true');
+      for (var i = 0; i < 5; i++) m.appendChild(el('i'));
+      s.appendChild(m);
+    }
+    s.appendChild(document.createTextNode(n ? label : 'Not compared yet'));
+    return s;
+  }
+  function count(k, n) { return k === n ? (n === 2 ? 'Both' : 'All ' + n) : k + ' of ' + n; }
+
+  // Which way a driver pulls on the stocks that lean on it, in a few words.
+  function pullWords(d, who, k) {
+    var help = who.filter(function (t) { return d.stocks[t].e[k][1] > 0; });
+    var hurt = who.filter(function (t) { return d.stocks[t].e[k][1] < 0; });
+    var one = function (ts) { return ts.length === who.length ? (who.length === 1 ? names(ts, d) : (who.length === 2 ? 'both' : 'all ' + who.length)) : (ts.length <= 2 ? names(ts, d) : ts.length); };
+    if (!help.length && !hurt.length) return 'no clear pull';
+    var parts = [];
+    if (help.length) parts.push('helping ' + one(help));
+    if (hurt.length) parts.push('weighing on ' + one(hurt));
+    return parts.join(', ');
+  }
+  // "have tended to do better when the dollar strengthens", by the group's lean.
+  function tendWords(d, who, k) {
+    var up = (d.up && d.up[k]) || lower(d.drivers[k]) + ' rises';
+    var better = who.filter(function (t) { return d.stocks[t].e[k][0] > 0; });
+    var worse = who.filter(function (t) { return d.stocks[t].e[k][0] < 0; });
+    var has = function (ts) { return ts.length === 1 ? ' has' : ' have'; };
+    var parts = [];
+    if (better.length) parts.push(names(better, d) + has(better) + ' tended to do better when ' + up);
+    if (worse.length) parts.push(names(worse, d) + has(worse) + ' tended to do worse when ' + up);
+    return parts.join('; ');
+  }
 
   function myListPage() {
     var view = document.querySelector('[data-list-view]');
     if (!view) return;
-    var chips = document.querySelector('[data-chips]');
+    var rail = document.querySelector('[data-list-rail]');
+    var sub = document.querySelector('[data-list-sub]');
+    var note = document.querySelector('[data-list-msg]');
     var sheet = document.querySelector('[data-add-sheet]');
     var openBtn = document.querySelector('[data-open-add]');
+    var copyBtn = document.querySelector('[data-copy-link]');
     var aq = document.getElementById('aq');
     var pick = document.querySelector('[data-pick]');
+    var pickNote = document.querySelector('[data-pick-note]');
 
     data().then(function (d) {
       function clean(list) {
@@ -218,136 +268,255 @@
         try { history.replaceState(null, '', window.location.pathname + window.location.search + h); } catch (e) { /* ignore */ }
         render();
       }
+      function dname(k) { return k === 'dollar' ? 'US dollar' : lower(d.drivers[k]); }
+      function nowLine(k) { return d.now && d.now[k] ? d.now[k] : null; }
+      function byName(a, b) { return d.stocks[a].n.toLowerCase() < d.stocks[b].n.toLowerCase() ? -1 : 1; }
+      function addBtn(label, cls, onClick) {
+        var b = el('button', cls);
+        b.type = 'button';
+        b.innerHTML = PLUS;
+        b.appendChild(el('span', '', label));
+        b.addEventListener('click', onClick);
+        return b;
+      }
 
-      function render() {
-        chips.innerHTML = '';
-        list.forEach(function (t) {
-          var li = el('li', 'chip');
-          var a = el('a', '', t);
-          a.href = stockHref(t);
-          a.title = d.stocks[t].n;
-          var x = el('button', 'x', '×');
-          x.type = 'button';
-          x.setAttribute('aria-label', 'Remove ' + d.stocks[t].n);
-          x.addEventListener('click', function () { setList(list.filter(function (y) { return y !== t; })); });
-          li.appendChild(a);
-          li.appendChild(x);
-          chips.appendChild(li);
-        });
-        openBtn.hidden = list.length >= MAX;
-        view.innerHTML = '';
-        if (!list.length) {
-          var empty = el('section', 'card');
-          empty.appendChild(el('h2', '', 'Start with the stocks you own or follow'));
-          empty.appendChild(el('p', 'small', 'Add two or more to see which economy drivers they share and which dates test several of them at once.'));
-          var b = el('button', 'btn', 'Add a stock');
-          b.type = 'button';
-          b.addEventListener('click', openSheet);
-          empty.appendChild(b);
-          view.appendChild(empty);
-          return;
+      function renderEmpty() {
+        var box = el('section', 'empty');
+        box.setAttribute('aria-labelledby', 'h-empty');
+        var h = el('h2', '', 'Start with the stocks you own or follow');
+        h.id = 'h-empty';
+        box.appendChild(h);
+        box.appendChild(el('p', '', 'Add two or more to see which economy drivers they share and which dates test several of them at once. You can keep up to ' + MAX + '.'));
+        box.appendChild(addBtn('Add a stock', 'btn', openSheet));
+        var picks = ['GOOGL', 'AAPL', 'MSFT'].filter(function (t) { return d.stocks[t]; });
+        if (picks.length) {
+          var q = el('div', 'quick');
+          q.appendChild(el('span', 'lbl', 'Or start with'));
+          picks.forEach(function (t) {
+            var b = addBtn(short(d.stocks[t].n), 'btn ghost sm', function () { setList(list.concat([t])); });
+            b.setAttribute('aria-label', 'Add ' + short(d.stocks[t].n) + ' to My list');
+            q.appendChild(b);
+          });
+          box.appendChild(q);
         }
-        var n = list.length;
+        view.appendChild(box);
+        var steps = el('div', 'steps3');
+        [['Add from anywhere', 'Use Add to My list at the top of any stock page, or Add a stock here.'],
+         ['See what they share', 'Which economy drivers move several of your stocks, and which way each is pulling now.'],
+         ['Know what\u2019s coming', 'The dates that test your stocks, with how many each one touches.']].forEach(function (x) {
+          var s = el('div');
+          s.appendChild(el('h3', '', x[0]));
+          s.appendChild(el('p', '', x[1]));
+          steps.appendChild(s);
+        });
+        view.appendChild(steps);
+      }
+
+      function renderStocks(sorted) {
+        var sec = el('section', 'sec');
+        sec.setAttribute('aria-labelledby', 'h-yours');
+        var ph = el('div', 'ph');
+        var h = el('h2', '', 'Your stocks');
+        h.id = 'h-yours';
+        ph.appendChild(h);
+        ph.appendChild(el('span', 'src', 'Listed A to Z. We never rank stocks.'));
+        sec.appendChild(ph);
+        var wrap = el('div', 'tblwrap');
+        var table = el('table', 'wl mine');
+        var thead = el('thead');
+        var hr = el('tr');
+        ['Company', 'Price, past year', 'Vs similar companies', ''].forEach(function (x, i) {
+          var th = el('th', '', x);
+          th.scope = 'col';
+          if (i === 3) th.appendChild(el('span', 'vh', 'Remove'));
+          hr.appendChild(th);
+        });
+        thead.appendChild(hr);
+        table.appendChild(thead);
+        var tb = el('tbody');
+        sorted.forEach(function (t) {
+          var s = d.stocks[t];
+          var tr = el('tr');
+          var co = el('td', 'co');
+          var a = el('a', '', s.n);
+          a.href = stockHref(t);
+          co.appendChild(a);
+          co.appendChild(el('span', '', t + (s.p ? ' \u00b7 ' + s.p : '')));
+          tr.appendChild(co);
+          var sp = el('td', 'spark');
+          if (s.s) {
+            var box = el('div', 'tradingview-widget-container mini-chart');
+            box.setAttribute('data-symbol', s.s);
+            box.setAttribute('aria-hidden', 'true');
+            box.appendChild(el('div', 'tradingview-widget-container__widget'));
+            sp.appendChild(box);
+          }
+          tr.appendChild(sp);
+          var band = el('td', 'band');
+          band.appendChild(pillEl(s.w));
+          tr.appendChild(band);
+          var xc = el('td', 'xcell');
+          var x = el('button', 'xbtn');
+          x.type = 'button';
+          x.innerHTML = XSVG;
+          x.setAttribute('aria-label', 'Remove ' + short(s.n) + ' from My list');
+          x.addEventListener('click', function () { setList(list.filter(function (y) { return y !== t; })); });
+          xc.appendChild(x);
+          tr.appendChild(xc);
+          tb.appendChild(tr);
+        });
+        table.appendChild(tb);
+        wrap.appendChild(table);
+        sec.appendChild(wrap);
+        sec.appendChild(el('p', 'tiny after-table', 'Price charts come from TradingView and run a little behind. Open a company for its price and full page.'));
+        view.appendChild(sec);
+      }
+
+      function renderMoves(n) {
+        var sec = el('section', 'sec');
+        sec.setAttribute('aria-labelledby', 'h-moves');
+        var ph = el('div', 'ph');
+        var h = el('h2', '', 'What moves your list');
+        h.id = 'h-moves';
+        ph.appendChild(h);
+        var src = el('span', 'src', 'Official data');
+        src.title = 'FRED and the Kenneth R. French Data Library';
+        ph.appendChild(src);
+        sec.appendChild(ph);
         var rows = Object.keys(d.drivers).map(function (k) {
-          return { k: k, who: list.filter(function (t) { return leans(d, t, k); }) };
+          return { k: k, who: list.filter(function (t) { return leans(d, t, k); }).sort(byName) };
         }).filter(function (r) { return r.who.length; })
           .sort(function (a, b) { return b.who.length - a.who.length; });
-
-        // The headline: the driver most of the list leans on.
-        var call = el('section', 'call');
+        var call = el('div', 'call');
         var top = rows[0];
         if (n === 1) {
-          call.appendChild(el('h2', '', 'Add one more to compare'));
-          call.appendChild(el('p', 'small', 'With two or more stocks, this shows which drivers they share.'));
+          call.appendChild(el('h3', '', 'Add one more to compare'));
+          call.appendChild(el('p', '', 'With two or more stocks, this shows which drivers they share.'));
         } else if (top && top.who.length >= 2) {
-          call.appendChild(el('h2', '', top.who.length + ' of ' + n + ' lean on ' + lower(d.drivers[top.k])));
-          call.appendChild(el('p', 'small', names(top.who, d) + ' are in groups that have tended to react to ' +
-            lower(d.drivers[top.k]) + '. A shift in it could move them together.'));
+          call.appendChild(el('h3', '', count(top.who.length, n) + ' lean on ' + (top.k === 'dollar' ? 'the ' : '') + dname(top.k)));
+          var nl = nowLine(top.k);
+          var all = top.who.length === n ? (n === 2 ? 'both' : 'all ' + n) : 'these ' + top.who.length;
+          call.appendChild(el('p', '', (nl ? nl[0] + ' now. ' : '') +
+            tendWords(d, top.who, top.k) + '. A shift in it could move ' + all + ' together.'));
         } else {
-          call.appendChild(el('h2', '', 'No economy driver is shared'));
-          call.appendChild(el('p', 'small', 'None of the drivers we test moves two or more of these stocks.'));
+          call.appendChild(el('h3', '', 'No economy driver is shared'));
+          call.appendChild(el('p', '', 'None of the drivers we test moves two or more of these stocks.'));
         }
-        view.appendChild(call);
-
-        // Shared drivers.
-        var box = el('section', 'card');
-        box.appendChild(el('h2', '', 'Shared drivers'));
-        box.appendChild(el('p', 'small', 'How many of your stocks each economy driver has tended to move. Open one to see which way it leans for each.'));
-        var ul = el('ul', 'shared');
+        sec.appendChild(call);
+        var ul = el('ul', 'shd');
+        ul.setAttribute('aria-label', 'Economy drivers your stocks share');
         rows.forEach(function (r) {
           var li = el('li');
-          var det = el('details');
-          var sum = el('summary');
-          var head = el('span', 'row');
-          head.appendChild(el('span', 'name', d.drivers[r.k]));
-          head.appendChild(el('span', 'tiny', r.who.length + ' of ' + n));
-          sum.appendChild(head);
-          var met = el('span', 'met');
+          li.appendChild(el('span', 'name', d.drivers[r.k]));
+          var met = el('span', 'meter');
+          var m = el('span', 'm');
+          m.setAttribute('aria-hidden', 'true');
           var fill = el('i');
-          fill.style.width = (r.who.length / n * 100) + '%';
-          met.appendChild(fill);
-          sum.appendChild(met);
-          det.appendChild(sum);
-          var inner = el('ul', 'whos');
-          r.who.forEach(function (t) {
-            var w = el('li');
-            var a = el('a', '', d.stocks[t].n);
-            a.href = stockHref(t);
-            w.appendChild(a);
-            w.appendChild(el('span', 'tiny', nowWord(d.stocks[t].e[r.k][1])));
-            inner.appendChild(w);
-          });
-          det.appendChild(inner);
-          li.appendChild(det);
+          fill.style.width = Math.round(r.who.length / n * 100) + '%';
+          m.appendChild(fill);
+          met.appendChild(m);
+          met.appendChild(document.createTextNode(r.who.length + ' of ' + n));
+          li.appendChild(met);
+          var nl = nowLine(r.k);
+          li.appendChild(el('span', 'now', (nl ? upper(nl[1]) + ' now \u00b7 ' : '') + pullWords(d, r.who, r.k)));
+          var who = el('span', 'who');
+          who.appendChild(el('b', '', count(r.who.length, n) + ':'));
+          who.appendChild(document.createTextNode(' ' + tendWords(d, r.who, r.k)));
+          li.appendChild(who);
           ul.appendChild(li);
         });
         if (!rows.length) ul.appendChild(el('li', 'small', 'None of the economy drivers we test moves these stocks clearly.'));
-        box.appendChild(ul);
+        sec.appendChild(ul);
         var groups = {};
-        list.forEach(function (t) { var g = d.stocks[t].g; (groups[g] = groups[g] || []).push(t); });
-        Object.keys(groups).filter(function (g) { return groups[g].length >= 2; }).forEach(function (g) {
-          box.appendChild(el('p', 'small', 'Same industry group, ' + lower(g) + ': ' + names(groups[g], d) +
-            ' (' + groups[g].length + ' of ' + n + '). They share one industry reading.'));
+        list.forEach(function (t) { var g = d.stocks[t].p; if (g) (groups[g] = groups[g] || []).push(t); });
+        Object.keys(groups).filter(function (g) { return groups[g].length >= 2; }).sort().forEach(function (g) {
+          var p = el('p', 'same');
+          p.appendChild(el('b', '', 'Same group:'));
+          p.appendChild(document.createTextNode(' ' + names(groups[g].sort(byName), d) + ' are in the same group on our list, ' + lower(g) + '.'));
+          sec.appendChild(p);
         });
-        box.appendChild(el('p', 'tiny', 'Company readings are each company\'s own, so they aren\'t counted as shared.'));
-        view.appendChild(box);
+        sec.appendChild(el('p', 'tiny', 'Each company\u2019s own results and product plans aren\u2019t shared, so they aren\u2019t counted here. Based on moves over the last 6 months. A recent lean, not a forecast.'));
+        view.appendChild(sec);
+        view.appendChild(el('p', 'note-box', 'My list shows what your stocks share. It doesn\u2019t weigh, rank or suggest anything to buy or sell. The list is kept in this browser and in the page link, and isn\u2019t sent to us.'));
+      }
 
-        // Dates that test several at once.
+      function evLi(name, date, tests, who) {
+        var li = el('li');
+        var top = el('span', 'ev-top');
+        top.appendChild(el('span', 'ev-name', name));
+        top.appendChild(el('span', 'ev-date', date));
+        li.appendChild(top);
+        if (tests) li.appendChild(el('span', 'ev-tests', tests));
+        if (who) li.appendChild(el('span', 'ev-who', who));
+        return li;
+      }
+      function renderRail(n, sorted) {
+        var sec = el('section', 'panel');
+        sec.setAttribute('aria-labelledby', 'h-up');
+        var ph = el('div', 'ph');
+        var h = el('h3', '', 'Coming up for your list');
+        h.id = 'h-up';
+        ph.appendChild(h);
+        ph.appendChild(el('span', 'src', 'Official data'));
+        sec.appendChild(ph);
         var dates = d.dates.map(function (x) {
           return { date: x[0], label: x[1], tests: x[2],
-                   who: list.filter(function (t) { return x[2].some(function (k) { return leans(d, t, k); }); }) };
+                   who: list.filter(function (t) { return x[2].some(function (k) { return leans(d, t, k); }); }).sort(byName) };
         }).filter(function (x) { return x.who.length; });
-        if (dates.length) {
-          var dbox = el('section', 'card');
-          dbox.appendChild(el('h2', '', 'Dates that test several at once'));
-          var dl = el('ul', 'events');
-          dates.forEach(function (x) {
-            var li = el('li');
-            var top2 = el('span', 'ev-top');
-            top2.appendChild(el('span', 'ev-name', x.label));
-            top2.appendChild(el('span', 'ev-date', niceDate(x.date)));
-            li.appendChild(top2);
-            li.appendChild(el('span', 'ev-tests', 'Tests ' + x.tests.map(function (k) { return lower(d.drivers[k]); }).join(' and ') +
-              ' · ' + x.who.length + ' of your ' + n));
-            dl.appendChild(li);
-          });
-          dbox.appendChild(dl);
-          view.appendChild(dbox);
+        sec.appendChild(el('p', 'kicker', 'Economy dates'));
+        var ul = el('ul', 'events');
+        dates.forEach(function (x) {
+          var whoTxt = x.who.length === n ? (n === 1 ? names(x.who, d) : 'all ' + n + ' of yours')
+            : x.who.length + ' of your ' + n + ' \u00b7 ' + (x.who.length <= 3 ? names(x.who, d)
+              : 'all but ' + names(list.filter(function (t) { return x.who.indexOf(t) === -1; }).sort(byName), d));
+          ul.appendChild(evLi(x.label, niceDate(x.date),
+            'Tests ' + x.tests.map(function (k) { return (k === 'dollar' ? 'the ' : '') + dname(k); }).join(' and '), whoTxt));
+        });
+        if (!dates.length) ul.appendChild(el('li', 'small', 'None of the next economy dates tests a driver your stocks lean on.'));
+        sec.appendChild(ul);
+        var res = sorted.filter(function (t) { return d.stocks[t].r; })
+          .sort(function (a, b) { return d.stocks[a].r < d.stocks[b].r ? -1 : 1; });
+        if (res.length) {
+          sec.appendChild(el('p', 'kicker', 'Results'));
+          var rl = el('ul', 'events');
+          res.forEach(function (t) { rl.appendChild(evLi(short(d.stocks[t].n), niceDate(d.stocks[t].r), 'Quarterly results, expected')); });
+          sec.appendChild(rl);
+          sec.appendChild(el('p', 'tiny', 'Results dates are our estimate from each company\u2019s past filing dates until it announces one.'));
         }
+        rail.appendChild(sec);
+      }
+
+      function render() {
+        var n = list.length;
+        view.innerHTML = '';
+        rail.innerHTML = '';
+        sub.textContent = n ? n + ' of ' + MAX + ' stocks \u00b7 saved in this browser' : '0 of ' + MAX + ' stocks';
+        openBtn.hidden = !n || n >= MAX;
+        copyBtn.hidden = !n;
+        note.textContent = n >= MAX ? 'My list is full at ' + MAX + ' stocks. Remove one to add another.' : '';
+        view.parentNode.classList.toggle('is-empty', !n);
+        if (!n) { renderEmpty(); return; }
+        var sorted = list.slice().sort(byName);
+        renderStocks(sorted);
+        renderMoves(n);
+        renderRail(n, sorted);
+        if (window.PriceChart) window.PriceChart.renderAll();
       }
 
       function paintPick() {
         pick.innerHTML = '';
+        pickNote.textContent = list.length + ' of ' + MAX + ' on your list. Stocks already on it don\u2019t show here.';
         if (!norm(aq.value)) { pick.appendChild(el('li', 'tiny', 'Type a company name or ticker.')); return; }
         var hits = matches(d.stocks, aq.value, list);
-        if (!hits.length) { pick.appendChild(el('li', 'tiny', msg('none', 'No S&P 500 company matches.'))); return; }
+        if (!hits.length) { pick.appendChild(el('li', 'tiny', msg('none', 'No company on our list matches.'))); return; }
         hits.forEach(function (t) {
           var li = el('li');
-          var b = el('button', 'pick-b');
-          b.type = 'button';
-          b.appendChild(el('span', '', d.stocks[t].n));
-          b.appendChild(el('span', 'tk', t));
-          b.addEventListener('click', function () { setList(list.concat([t])); sheet.close(); });
+          var co = el('span', 'co');
+          co.appendChild(el('b', '', d.stocks[t].n));
+          co.appendChild(el('span', '', t));
+          li.appendChild(co);
+          var b = addBtn('Add', 'btn sm', function () { setList(list.concat([t])); sheet.close(); });
+          b.setAttribute('aria-label', 'Add ' + d.stocks[t].n + ' to My list');
           li.appendChild(b);
           pick.appendChild(li);
         });
@@ -368,11 +537,21 @@
       });
       sheet.addEventListener('click', function (e) { if (e.target === sheet) sheet.close(); });
       openBtn.addEventListener('click', openSheet);
+      copyBtn.addEventListener('click', function () {
+        var label = copyBtn.querySelector('span');
+        var done = function (ok) {
+          label.textContent = ok ? 'Link copied' : 'Copy the address bar';
+          setTimeout(function () { label.textContent = 'Copy link'; }, 2500);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(window.location.href).then(function () { done(true); }, function () { done(false); });
+        } else { done(false); }
+      });
       window.addEventListener('hashchange', function () { setList(fromHash() || []); });
       setList(list);
     }).catch(function () {
       view.innerHTML = '';
-      view.appendChild(el('p', 'small', 'My list couldn\'t load just now. Try again in a moment.'));
+      view.appendChild(el('p', 'small', 'My list couldn\u2019t load just now. Try again in a moment.'));
     });
   }
 

@@ -34,6 +34,7 @@ jobs:
       # Saved texts are reread with the current rules, no download. Set to
       # "0" to read new filings from SEC.
       VIEWS_REREAD: "1"
+      VIEWS_DEBUG_CIKS: "0001045810,1045810,0000097476,97476"
     steps:
       - uses: actions/checkout@v4
 

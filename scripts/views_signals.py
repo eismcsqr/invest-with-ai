@@ -239,9 +239,27 @@ def rows_from_texts(cik: str, texts: list) -> tuple[list, list]:
     return claims, tones
 
 
+def ceo_snippet(text: str) -> str:
+    """The text a chief executive name was read from (for checking a name)."""
+    for rx in CEO_PATTERNS:
+        for m in rx.finditer(text):
+            if not OTHER_TITLE.search(m.group(0)):
+                return m.group(0)[:200]
+    return ""
+
+
 def reread() -> int:
     """Rebuild claims and tone from the saved release texts, with no download
-    (VIEWS_REREAD=1), after a change to the reading rules."""
+    (VIEWS_REREAD=1), after a change to the reading rules. VIEWS_DEBUG_CIKS
+    (comma-separated) prints where the name in the latest releases of those
+    public filers was read from."""
+    for c in filter(None, os.environ.get("VIEWS_DEBUG_CIKS", "").split(",")):
+        p = TEXTS / f"{c.strip()}.jsonl.gz"
+        if p.exists():
+            for r in sorted(load_texts(p), key=lambda r: r["filed"])[-2:]:
+                print(f"name check {c} {r['filed']}: {ceo_snippet(r['text'])!r}", flush=True)
+        else:
+            print(f"name check {c}: no saved texts ({', '.join(x.name for x in list(TEXTS.glob('*'))[:3])})", flush=True)
     files = sorted(TEXTS.glob("*.jsonl.gz"))
     n_c = n_t = 0
     with CLAIMS.open("w", newline="") as fc, TONE_CSV.open("w", newline="") as ft:

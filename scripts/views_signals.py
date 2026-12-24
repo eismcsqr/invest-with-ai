@@ -139,10 +139,15 @@ CEO_PATTERNS = [   # the name part is case-sensitive, so "and President" isn't a
 ]
 
 
+OTHER_TITLE = re.compile(r"chief financial|\bcfo\b|chief operating|\bcoo\b|chief technology|"
+                         r"\bcto\b|chief marketing|\bcmo\b|vice president", re.I)
+
+
 def ceo_name(text: str) -> str:
     for rx in CEO_PATTERNS:
-        m = rx.search(text)
-        if m:
+        for m in rx.finditer(text):
+            if OTHER_TITLE.search(m.group(0)):
+                continue                 # a finance or operating chief, not the CEO
             name = re.sub(r"\s+", " ", m.group(1)).strip()
             if name.split()[0].lower() not in {"the", "our", "we", "said", "chief"}:
                 return name

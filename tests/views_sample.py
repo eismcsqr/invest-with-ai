@@ -47,6 +47,10 @@ def check_reading() -> None:
     assert vs.ceo_name("“A strong year,” said AMD Chair and CEO Dr. Lisa Su.") == "Lisa Su"
     assert vs.ceo_name("“Strong,” said Teradyne CEO and President Mark Jagiela.") == "Mark Jagiela"
     assert vs.ceo_name("“Strong,” said Mark Jagiela, CEO and President.") == "Mark Jagiela"
+    assert vs.ceo_name("CFO commentary: Colette Kress, executive vice president and chief financial "
+                       "officer, reviews results with the CEO, said the company.") == ""
+    assert vs.ceo_name("Colette Kress, executive vice president and chief financial officer, spoke. "
+                       "“A record quarter,” said Jensen Huang, founder and CEO of NVIDIA.") == "Jensen Huang"
     head = "NVIDIA's outlook for the third quarter of fiscal 2025 is as follows:"
     lo, hi = g("Revenue is expected to be $32.5 billion, plus or minus 2%.", head)
     assert abs(lo - 31.85e9) < 1

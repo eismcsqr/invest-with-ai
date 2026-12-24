@@ -1,17 +1,17 @@
 ticker,company,group,chief_executive,chief_executive_first_quoted,forecasts,met_or_beaten,forecasts_from_2019,met_or_beaten_from_2019,ceo_forecasts,ceo_met_or_beaten,last_forecast_filed,last_quarter_checked,status
 AAPL,Apple Inc.,Hardware and storage,John Ternus,2026-11-02,11,1.000,0,,0,,2012-10-25,2012-12-29,record
-ACN,Accenture,IT services,Julie Sweet,2019-09-26,58,1.000,25,1.000,23,1.000,2024-12-19,2025-02-28,record
+ACN,Accenture,IT services,,,58,1.000,25,1.000,0,,2024-12-19,2025-02-28,record
 ADBE,Adobe Inc.,Software,Anil Chakravarthy,2026-12-09,0,,0,,0,,,,no revenue guidance in releases
 ADI,Analog Devices,Chips,Vincent Roche,2013-05-21,0,,0,,0,,,,no revenue guidance in releases
 ADSK,Autodesk,Software,Andrew Anagnost,2017-08-24,8,1.000,0,,0,,2011-08-18,2011-10-31,record
-AKAM,Akamai Technologies,IT services,Tom Leighton,2013-02-06,0,,0,,0,,,,no revenue guidance in releases
+AKAM,Akamai Technologies,IT services,,,0,,0,,0,,,,no revenue guidance in releases
 ALAB,Astera Labs,Chips,,,0,,0,,0,,,,no revenue guidance in releases
 AMAT,Applied Materials,Chip equipment,Gary Dickerson,2013-11-14,31,0.903,22,0.864,31,0.903,2024-11-14,2025-01-26,record
-AMD,Advanced Micro Devices,Chips,Lisa Su,2016-04-21,36,0.861,32,0.906,16,0.875,2026-08-04,2026-09-26,record
+AMD,Advanced Micro Devices,Chips,,,36,0.861,32,0.906,0,,2026-08-04,2026-09-26,record
 AMZN,Amazon,Internet platforms,Andy Jassy,2021-07-29,68,0.985,31,1.000,21,1.000,2026-07-30,2026-09-30,record
 ANET,Arista Networks,Networking,Jayshree Ullal,2021-08-02,0,,0,,0,,,,no revenue guidance in releases
 APH,Amphenol,Electronic parts,,,29,0.966,27,0.963,0,,2026-07-29,2026-09-30,record
-APP,AppLovin,Software,Adam Foroughi,2021-05-12,0,,0,,0,,,,no revenue guidance in releases
+APP,AppLovin,Software,,,0,,0,,0,,,,no revenue guidance in releases
 AVGO,Broadcom,Chips,Hock Tan,2018-06-07,24,1.000,24,1.000,24,1.000,2026-09-02,2026-11-01,record
 CDNS,Cadence Design Systems,Software,Anirudh Devgan,2022-02-22,51,1.000,19,1.000,7,1.000,2023-10-23,2023-12-31,record
 CDW,CDW Corporation,Electronic parts,Christine A. Leahy,2019-02-07,1,0.000,1,0.000,1,0.000,2020-04-16,2020-06-30,too few forecasts to show
@@ -20,11 +20,11 @@ CRM,Salesforce,Software,Marc Benioff,2009-02-25,53,0.981,25,0.960,51,0.980,2026-
 CRWD,CrowdStrike,Software,George Kurtz,2019-07-18,0,,0,,0,,,,no revenue guidance in releases
 CRWV,CoreWeave,IT services,,,0,,0,,0,,,,no revenue guidance in releases
 CSCO,Cisco,Networking,Chuck Robbins,2015-08-12,3,1.000,3,1.000,3,1.000,2025-11-12,2026-01-24,too few forecasts to show
-CTSH,Cognizant,IT services,Brian Humphries,2019-05-02,37,0.946,24,0.917,9,0.778,2026-07-29,2026-09-30,record
+CTSH,Cognizant,IT services,,,37,0.946,24,0.917,0,,2026-07-29,2026-09-30,record
 DASH,DoorDash,Internet platforms,,,0,,0,,0,,,,no revenue guidance in releases
 DDOG,Datadog,Software,Olivier Pomel,2019-11-12,0,,0,,0,,,,no revenue guidance in releases
-DELL,Dell Technologies,Hardware and storage,Michael Dell,2018-09-06,6,1.000,6,1.000,0,,2026-05-28,2026-07-31,record
-FFIV,"F5, Inc.",Networking,Ankur Singla,2021-01-07,56,0.964,28,1.000,1,1.000,2025-07-30,2025-09-30,record
+DELL,Dell Technologies,Hardware and storage,,,6,1.000,6,1.000,0,,2026-05-28,2026-07-31,record
+FFIV,"F5, Inc.",Networking,,,56,0.964,28,1.000,0,,2025-07-30,2025-09-30,record
 FICO,Fair Isaac,Software,Will Lansing,2012-04-25,1,0.000,0,,1,0.000,2013-10-15,2013-12-31,too few forecasts to show
 FLEX,Flex Ltd.,Electronic parts,Revathi Advaithi,2019-04-30,33,0.939,0,,0,,2018-10-25,2018-12-31,record
 FSLR,First Solar,Chips,Mark Widmar,2016-08-03,0,,0,,0,,,,no revenue guidance in releases
@@ -37,7 +37,7 @@ GOOGL,Alphabet Inc. (Class A),Internet platforms,Sundar Pichai,2019-07-25,0,,0,,
 HPE,Hewlett Packard Enterprise,Hardware and storage,Antonio Neri,2018-02-22,18,0.778,18,0.778,18,0.778,2026-09-02,2026-10-31,record
 HPQ,HP Inc.,Hardware and storage,Bruce Broussard,2026-02-24,7,0.857,0,,0,,2011-08-18,2011-10-31,record
 IBM,IBM,IT services,Arvind Krishna,2020-04-20,1,1.000,1,1.000,1,1.000,2025-04-23,2025-06-30,too few forecasts to show
-INTC,Intel,Chips,Michelle Johnston Holthaus,2025-01-30,22,0.500,5,0.400,0,,2022-04-28,2022-07-02,record
+INTC,Intel,Chips,,,22,0.500,5,0.400,0,,2022-04-28,2022-07-02,record
 INTU,Intuit,Software,Sasan Goodarzi,2019-02-21,2,0.000,1,0.000,1,0.000,2020-05-07,2020-07-31,too few forecasts to show
 IT,Gartner,IT services,,,0,,0,,0,,,,no revenue guidance in releases
 JBL,Jabil,Electronic parts,Mike Dastoor,2024-06-20,0,,0,,0,,,,no revenue guidance in releases
@@ -58,7 +58,7 @@ NTAP,NetApp,Hardware and storage,George Kurian,2015-08-19,32,0.875,1,1.000,14,0.
 NVDA,Nvidia,Chips,Colette Kress,2026-11-17,60,0.917,32,0.938,0,,2026-08-26,2026-10-25,record
 NXPI,NXP Semiconductors,Chips,Rafael Sotomayor,2025-10-28,3,0.667,3,0.667,0,,2021-11-02,2021-12-31,too few forecasts to show
 ON,ON Semiconductor,Chips,Hassane El-Khoury,2021-02-01,18,1.000,0,,0,,2018-10-29,2018-12-31,record
-ORCL,Oracle Corporation,Software,Larry Ellison,2009-06-23,0,,0,,0,,,,no revenue guidance in releases
+ORCL,Oracle Corporation,Software,,,0,,0,,0,,,,no revenue guidance in releases
 PANW,Palo Alto Networks,Software,Nikesh Arora,2018-09-06,0,,0,,0,,,,no revenue guidance in releases
 PLTR,Palantir Technologies,Software,Alex Karp,2023-02-13,2,1.000,2,1.000,0,,2022-08-08,2022-09-30,too few forecasts to show
 PTC,PTC Inc.,Software,Neil Barua,2024-05-01,9,0.778,0,,0,,2015-04-06,2015-07-04,record
@@ -70,12 +70,12 @@ SNDK,Sandisk,Hardware and storage,David Goeckeler,2025-05-07,5,1.000,5,1.000,5,1
 SNPS,Synopsys,Software,Sassine Ghazi,2024-02-21,0,,0,,0,,,,no revenue guidance in releases
 STX,Seagate Technology,Hardware and storage,Dave Mosley,2017-10-23,6,1.000,1,1.000,0,,2025-07-30,2025-10-03,record
 SWKS,Skyworks Solutions,Chips,Phil Brace,2025-05-07,48,0.896,31,0.903,6,1.000,2026-07-28,2026-10-02,record
-TDY,Teledyne Technologies,Electronic parts,Robert Mehrabian,2009-01-22,2,0.500,2,0.500,0,,2021-01-04,2021-04-04,too few forecasts to show
+TDY,Teledyne Technologies,Electronic parts,,,2,0.500,2,0.500,0,,2021-01-04,2021-04-04,too few forecasts to show
 TEL,TE Connectivity,Electronic parts,Terrence Curtin,2017-04-26,47,0.702,14,0.643,19,0.684,2025-04-23,2025-06-27,record
 TER,Teradyne,Chip equipment,Greg Smith,2023-04-27,56,1.000,26,1.000,7,1.000,2026-07-29,2026-09-27,record
 TRMB,Trimble Inc.,Software,Rob Painter,2020-02-12,52,0.885,19,0.947,15,1.000,2026-08-12,2026-10-02,record
 TWLO,Twilio,Software,Khozema Shipchandler,2024-02-14,0,,0,,0,,,,no revenue guidance in releases
-TXN,Texas Instruments,Chips,Rich Templeton,2009-01-26,51,1.000,31,1.000,0,,2026-07-22,2026-09-30,record
+TXN,Texas Instruments,Chips,,,51,1.000,31,1.000,0,,2026-07-22,2026-09-30,record
 TYL,Tyler Technologies,Software,Lynn Moore,2019-07-31,0,,0,,0,,,,no revenue guidance in releases
 VRSN,Verisign,IT services,Jim Bidzos,2009-02-05,0,,0,,0,,,,no revenue guidance in releases
 WDAY,"Workday, Inc.",Software,Aneel Bhusri,2012-11-28,23,1.000,11,1.000,22,1.000,2023-08-24,2023-10-31,record

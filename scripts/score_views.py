@@ -39,6 +39,8 @@ import views_signals as vsig          # noqa: E402
 
 TARGET_DAYS = 120
 PLAUSIBLE = 2.0
+MISREAD = 0.4             # reported revenue this far from the guided middle:
+                          # most likely a segment's guidance read as the total
 SPLIT_YEAR = "2019"
 MIN_CLAIMS = 8
 MIN_HALF = 3
@@ -89,6 +91,8 @@ def score_claims(claims: list, actuals: list) -> list[dict]:
         if target is None:
             continue
         end, actual, a_filed = target
+        if abs(actual / mid - 1) > MISREAD:
+            continue
         status = "beat" if actual > hi else "met" if actual >= lo else "missed"
         out.append({"cik": c["cik"], "accession": c["accession"], "filed": filed, "end": end,
                     "known": a_filed, "status": status, "err": actual / mid - 1})

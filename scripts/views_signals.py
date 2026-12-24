@@ -126,14 +126,16 @@ TONE = {
 }
 TONE_RE = {k: re.compile(v, re.I) for k, v in TONE.items()}
 WORDS = re.compile(r"[A-Za-z]{2,}")
-NAME = r"([A-Z][a-z]+(?:[- ][A-Z]\.?)?(?:\s+[A-Z][a-z]+)?\s+[A-Z][A-Za-z'’-]+)"
-CEO_TITLE = r"(?:chief executive officer|ceo)"
-CEO_PATTERNS = [
-    re.compile(r"\bsaid\s+(?:[A-Z][\w&.'’-]*\s+){0,4}?(?:(?:chair(?:man|woman)?|president|founder)"
-               r"(?:,)?\s+(?:and\s+)?)*" + CEO_TITLE + r"\s+(?:Dr\.\s+)?" + NAME, re.I),
-    re.compile(r"[\"”]\s*,?\s*said\s+" + NAME + r"\s*,[^.\"“”]{0,120}?" + CEO_TITLE, re.I),
-    re.compile(r"\bsaid\s+" + NAME + r"\s*,[^.\"“”]{0,120}?" + CEO_TITLE, re.I),
-    re.compile(NAME + r"\s*,[^.\"“”]{0,120}?" + CEO_TITLE + r"[^.\"“”]{0,60}?,\s*said\b", re.I),
+NAME = r"((?:[A-Z][a-z]+|[A-Z]\.)(?:[- ][A-Z]\.?)?(?:\s+[A-Z][a-z]+)?\s+[A-Z][A-Za-z'’-]+)"
+CEO_TITLE = r"(?i:chief executive officer|ceo)"
+SAID = r"(?i:said)"
+CEO_PATTERNS = [   # the name part is case-sensitive, so "and President" isn't a name
+    re.compile(r"\b" + SAID + r"\s+(?:[A-Z][\w&.'’-]*\s+){0,4}?(?:(?i:chair(?:man|woman)?|president|founder)"
+               r"(?:,)?\s+(?i:and\s+)?)*" + CEO_TITLE
+               + r"(?:\s+(?i:and)\s+(?i:president|chair(?:man|woman)?))?\s+(?:Dr\.\s+)?" + NAME),
+    re.compile(r"[\"”]\s*,?\s*" + SAID + r"\s+" + NAME + r"\s*,[^.\"“”]{0,120}?" + CEO_TITLE),
+    re.compile(r"\b" + SAID + r"\s+" + NAME + r"\s*,[^.\"“”]{0,120}?" + CEO_TITLE),
+    re.compile(NAME + r"\s*,[^.\"“”]{0,120}?" + CEO_TITLE + r"[^.\"“”]{0,60}?,\s*" + SAID + r"\b"),
 ]
 
 

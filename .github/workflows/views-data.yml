@@ -16,6 +16,7 @@ on:
     paths:
       - scripts/views_signals.py
       - .github/workflows/views-data.yml
+      - config/refresh_views.txt
 
 permissions:
   contents: read

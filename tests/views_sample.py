@@ -174,11 +174,13 @@ def check_data_loop(out: Path) -> None:
     companies marked done, complete flag set; a rerun reads nothing."""
     import types
     keep = {n: getattr(vs, n) for n in ["OUT", "CLAIMS", "TONE_CSV", "ACTUALS", "NAMES",
-                                        "DONE", "COMPLETE", "TEXTS", "one_company"]}
+                                        "DONE", "COMPLETE", "TEXTS", "REFRESH_FILE",
+                                        "REFRESHED", "one_company"]}
     old_np = sys.modules.get("new_products")
     try:
         vs.OUT = out / "views"
-        for n in ["CLAIMS", "TONE_CSV", "ACTUALS", "NAMES", "DONE", "COMPLETE", "TEXTS"]:
+        for n in ["CLAIMS", "TONE_CSV", "ACTUALS", "NAMES", "DONE", "COMPLETE", "TEXTS",
+                  "REFRESHED"]:
             setattr(vs, n, vs.OUT / keep[n].name)
         fake = types.ModuleType("new_products")
         fake.tech_ciks = lambda: ["1", "2", "3"]
@@ -190,6 +192,7 @@ def check_data_loop(out: Path) -> None:
                     [[c, "a", "2020-01-01", "Pat Doe", 300, 1, 0, 0]],
                     [[c, "2020-03-31", "5", "2020-05-01"]], f"Company {c}")
         vs.one_company = one
+        vs.REFRESH_FILE = out / "refresh_views.txt"
         vs.main()
         assert vs.COMPLETE.exists() and len(sv.rows(vs.CLAIMS)) == 3
         assert len(sv.rows(vs.TONE_CSV)) == 3 and len(sv.rows(vs.NAMES)) == 3
@@ -206,6 +209,13 @@ def check_data_loop(out: Path) -> None:
         cl = sv.rows(vs.CLAIMS)
         assert len(cl) == 1 and cl[0]["low"] == "10000000", cl
         assert sv.rows(vs.TONE_CSV)[0]["ceo"] == "Pat Doe"
+        # A new date in the refresh file reads every company again, once.
+        vs.REFRESH_FILE.write_text("2027-02-20\n")
+        vs.main()
+        assert len(calls) == 6 and vs.REFRESHED.read_text().strip() == "2027-02-20", calls
+        assert len(sv.rows(vs.CLAIMS)) == 3
+        vs.main()
+        assert len(calls) == 6, "refreshed twice"
     finally:
         for n, v in keep.items():
             setattr(vs, n, v)

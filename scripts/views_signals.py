@@ -49,6 +49,8 @@ NAMES = OUT / "names.csv"
 TEXTS = OUT / "text"                 # one gzip JSON-lines file per company
 DONE = OUT / "done_ciks.txt"
 COMPLETE = OUT / "complete.txt"
+REFRESH_FILE = ROOT / "config" / "refresh_views.txt"   # a date: read every filing again
+REFRESHED = OUT / "refreshed.txt"
 FACTS = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"
 REVENUE_TAGS = ["RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues",
                 "SalesRevenueNet", "RevenueFromContractWithCustomerIncludingAssessedTax"]
@@ -304,8 +306,25 @@ def one_company(cik: str) -> tuple[list, list, list, str]:
     return claims, tones, acts, name
 
 
+def start_refresh() -> str | None:
+    """A new date in config/refresh_views.txt starts a full read of every
+    company's filings, to pick up quarters filed since the last read."""
+    want = REFRESH_FILE.read_text().strip() if REFRESH_FILE.exists() else ""
+    have = REFRESHED.read_text().strip() if REFRESHED.exists() else ""
+    if not want or want == have:
+        return None
+    if not DONE.exists() or not COMPLETE.exists():
+        return want                     # a refresh already under way: carry on
+    for p in (DONE, COMPLETE, CLAIMS, TONE_CSV, ACTUALS, NAMES):
+        p.unlink(missing_ok=True)
+    print(f"refresh {want}: reading every company's filings again", flush=True)
+    return want
+
+
 def main() -> int:
-    if os.environ.get("VIEWS_REREAD") == "1" and TEXTS.exists():
+    OUT.mkdir(parents=True, exist_ok=True)
+    refresh = start_refresh()
+    if refresh is None and os.environ.get("VIEWS_REREAD") == "1" and TEXTS.exists():
         return reread()
     import new_products as npd
     budget = float(os.environ.get("VIEWS_MINUTES", "300")) * 60
@@ -375,6 +394,8 @@ def main() -> int:
           f"{errors} errors; {left:,} companies left", flush=True)
     if left == errors:            # every company read, or failing every time
         COMPLETE.write_text(dt.date.today().isoformat() + "\n")
+        if refresh:
+            REFRESHED.write_text(refresh + "\n")
         print("all views data done", flush=True)
     return 0
 

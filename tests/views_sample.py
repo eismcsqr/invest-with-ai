@@ -92,7 +92,19 @@ def check_claims() -> None:
     assert s["tone_shift"] == -20.0 and s["promo"] == 0.0, s
     s2 = sv.signals("1", "2020-12-01", s_idx, t_idx)
     assert s2["surprise"] < 0, s2
-    print("claims matched to the quarter in progress, no look-ahead: ok")
+    mvp = [{"ticker": "AAA", "name": "A Co", "cik": "0000000001", "group": "Software"},
+           {"ticker": "BBB", "name": "B Co", "cik": "0000000002", "group": "Chips"}]
+    recs = sv.mvp_records(sc, tones, mvp)
+    a, b = recs
+    assert a["chief_executive"] == "Pat Doe" and a["forecasts"] == 2 and a["met_or_beaten"] == 0.5
+    assert a["status"] == "too few forecasts to show" and a["ceo_forecasts"] == 2
+    assert b["status"] == "no revenue guidance in releases" and b["forecasts"] == 0
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        sv.write_mvp(Path(d), recs)
+        rows = sv.rows(Path(d) / sv.MVP_TABLE)
+        assert rows[0]["met_or_beaten"] == "0.500" and rows[1]["met_or_beaten"] == ""
+    print("claims matched to the quarter in progress, no look-ahead, MVP records: ok")
 
 
 def check_voices_and_report(out: Path) -> None:

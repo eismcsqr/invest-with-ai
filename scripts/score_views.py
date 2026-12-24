@@ -50,6 +50,8 @@ SURPRISE_DAYS = 200
 SHORTLIST = 20
 REPORT = "REPORT_VIEWS.md"
 TABLE = "views_voices.csv"
+MVP_TABLE = "views_mvp.csv"      # one row per MVP company, for the stock page design
+MVP_MIN = 4                      # fewer scored forecasts than this: too few to show
 KNOWN = ["Jensen Huang", "Lisa Su", "Satya Nadella", "Hock Tan", "Marc Benioff", "Andy Jassy",
          "Jeff Bezos", "Mark Zuckerberg", "Sundar Pichai", "Tim Cook", "Arvind Krishna",
          "Pat Gelsinger", "Michael Dell", "Safra Catz", "Frank Slootman", "Jayshree Ullal",
@@ -138,6 +140,55 @@ def shortlist(v: dict) -> list:
           and r["old_n"] >= MIN_HALF and r["new_n"] >= MIN_HALF]
     return sorted(ok, key=lambda kr: (-min(kr[1]["old_hit"], kr[1]["new_hit"]), -kr[1]["hit"],
                                       -kr[1]["claims"]))
+
+
+# -------------------------------------------------------------- MVP records --
+
+def mvp_records(scored: list, tones: list, mvp: list) -> list[dict]:
+    """One row per MVP company: its latest quoted chief executive and the
+    company's and that person's guidance records, from SEC filings only."""
+    key = lambda c: str(int(c)) if str(c).strip().isdigit() else str(c)
+    by_co = defaultdict(list)
+    for c in scored:
+        by_co[key(c["cik"])].append(c)
+    rel = defaultdict(list)
+    for t in tones:
+        if t.get("ceo"):
+            rel[key(t["cik"])].append(t)
+    ceo_of = {t["accession"]: t["ceo"] for t in tones if t.get("ceo")}
+    ok = lambda xs: sum(c["status"] != "missed" for c in xs) / len(xs) if xs else None
+    out = []
+    for m in mvp:
+        k = key(m.get("cik", ""))
+        cs = sorted(by_co.get(k, []), key=lambda c: c["filed"])
+        rs = sorted(rel.get(k, []), key=lambda t: t["filed"])
+        ceo = rs[-1]["ceo"] if rs else ""
+        mine = [c for c in cs if ceo_of.get(c["accession"]) == ceo] if ceo else []
+        new = [c for c in cs if c["filed"] >= SPLIT_YEAR]
+        status = ("no revenue guidance in releases" if not cs else
+                  "too few forecasts to show" if len(cs) < MVP_MIN else "record")
+        out.append({"ticker": m["ticker"], "company": m.get("name", ""), "group": m.get("group", ""),
+                    "chief_executive": ceo, "chief_executive_first_quoted":
+                    next((t["filed"] for t in rs if t["ceo"] == ceo), "") if ceo else "",
+                    "forecasts": len(cs), "met_or_beaten": ok(cs),
+                    "forecasts_from_2019": len(new), "met_or_beaten_from_2019": ok(new),
+                    "ceo_forecasts": len(mine), "ceo_met_or_beaten": ok(mine),
+                    "last_forecast_filed": cs[-1]["filed"] if cs else "",
+                    "last_quarter_checked": cs[-1]["end"] if cs else "", "status": status})
+    return out
+
+
+def write_mvp(out: Path, recs: list) -> None:
+    cols = ["ticker", "company", "group", "chief_executive", "chief_executive_first_quoted",
+            "forecasts", "met_or_beaten", "forecasts_from_2019", "met_or_beaten_from_2019",
+            "ceo_forecasts", "ceo_met_or_beaten", "last_forecast_filed", "last_quarter_checked",
+            "status"]
+    with (out / MVP_TABLE).open("w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(cols)
+        for r in recs:
+            w.writerow(["" if r[c] is None else (f"{r[c]:.3f}" if isinstance(r[c], float) else r[c])
+                        for c in cols])
 
 
 # ------------------------------------------------------------------ signals --
@@ -333,6 +384,13 @@ def main() -> int:
     v = voices(scored, tones, names)
     print(f"{len(claims):,} claims, {len(scored):,} scored, {len(v):,} chief executives",
           flush=True)
+    with s12.MVP_FILE.open() as fh:
+        mvp = list(csv.DictReader(fh))
+    s12.OUT.mkdir(parents=True, exist_ok=True)
+    recs = mvp_records(scored, tones, mvp)
+    write_mvp(s12.OUT, recs)
+    print(f"MVP records: {sum(r['status'] == 'record' for r in recs)} with a record, "
+          f"{sum(r['status'] != 'record' for r in recs)} without", flush=True)
     panel, _ = sg.load("rnd")
     dev = [i for i, q in enumerate(panel) if q["date"] < s12.LOCK_FROM]
     cik_map, _ = ec.sharadar_ciks()

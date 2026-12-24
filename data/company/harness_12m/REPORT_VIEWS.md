@@ -1,6 +1,6 @@
 # Views lane: whose forward claims came true (phase 4)
 
-Run: 2026-12-24. Code: scripts/views_signals.py and scripts/score_views.py. Source: free SEC filings only: 49,100 earnings releases from 2009 on, 27,536 of them quoting a named chief executive, and quarterly revenue as first reported to SEC. Claims are revenue guidance for the quarter in progress, read by fixed rules (no language model).
+Run: 2026-12-24. Code: scripts/views_signals.py and scripts/score_views.py. Source: free SEC filings only: 49,100 earnings releases from 2009 on, 27,490 of them quoting a named chief executive, and quarterly revenue as first reported to SEC. Claims are revenue guidance for the quarter in progress, read by fixed rules (no language model).
 
 ## Claims
 

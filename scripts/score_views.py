@@ -52,6 +52,7 @@ REPORT = "REPORT_VIEWS.md"
 TABLE = "views_voices.csv"
 MVP_TABLE = "views_mvp.csv"      # one row per MVP company, for the stock page design
 MVP_MIN = 4                      # fewer scored forecasts than this: too few to show
+RECENT_DAYS = 400                # a name shows only if quoted this close to the latest release
 KNOWN = ["Jensen Huang", "Lisa Su", "Satya Nadella", "Hock Tan", "Marc Benioff", "Andy Jassy",
          "Jeff Bezos", "Mark Zuckerberg", "Sundar Pichai", "Tim Cook", "Arvind Krishna",
          "Pat Gelsinger", "Michael Dell", "Safra Catz", "Frank Slootman", "Jayshree Ullal",
@@ -152,9 +153,12 @@ def mvp_records(scored: list, tones: list, mvp: list) -> list[dict]:
     for c in scored:
         by_co[key(c["cik"])].append(c)
     rel = defaultdict(list)
+    latest = {}
     for t in tones:
+        k = key(t["cik"])
+        latest[k] = max(latest.get(k, ""), t["filed"])
         if t.get("ceo"):
-            rel[key(t["cik"])].append(t)
+            rel[k].append(t)
     ceo_of = {t["accession"]: t["ceo"] for t in tones if t.get("ceo")}
     ok = lambda xs: sum(c["status"] != "missed" for c in xs) / len(xs) if xs else None
     out = []
@@ -162,7 +166,7 @@ def mvp_records(scored: list, tones: list, mvp: list) -> list[dict]:
         k = key(m.get("cik", ""))
         cs = sorted(by_co.get(k, []), key=lambda c: c["filed"])
         rs = sorted(rel.get(k, []), key=lambda t: t["filed"])
-        ceo = rs[-1]["ceo"] if rs else ""
+        ceo = rs[-1]["ceo"] if rs and rs[-1]["filed"] >= add_days(latest[k], -RECENT_DAYS) else ""
         mine = [c for c in cs if ceo_of.get(c["accession"]) == ceo] if ceo else []
         new = [c for c in cs if c["filed"] >= SPLIT_YEAR]
         status = ("no revenue guidance in releases" if not cs else

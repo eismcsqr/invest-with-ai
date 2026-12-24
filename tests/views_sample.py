@@ -98,6 +98,10 @@ def check_claims() -> None:
     assert s2["surprise"] < 0, s2
     mvp = [{"ticker": "AAA", "name": "A Co", "cik": "0000000001", "group": "Software"},
            {"ticker": "BBB", "name": "B Co", "cik": "0000000002", "group": "Chips"}]
+    recs = sv.mvp_records(sc, tones + [{"cik": "1", "accession": "a9", "filed": "2022-06-01",
+                                         "ceo": "", "words": "400", "confident": "0",
+                                         "cautious": "0", "promo": "0"}], mvp)
+    assert recs[0]["chief_executive"] == "", "an old name shown though recent releases quote none"
     recs = sv.mvp_records(sc, tones, mvp)
     a, b = recs
     assert a["chief_executive"] == "Pat Doe" and a["forecasts"] == 2 and a["met_or_beaten"] == 0.5

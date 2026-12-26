@@ -1,6 +1,6 @@
 # Event calendar check report
 
-Run date: 2026-12-22
+Run date: 2026-12-26
 
 **272 Fed decision days for the rates test (1994-02-04 to 2026-12-09), 0 target changes without a decision day, 15 of 15 Fed spot checks and 5 of 5 first-print spot checks pass.**
 
@@ -74,7 +74,7 @@ Meetings on the Fed's pages with no statement, left out as not a decision day (s
 | Release | Release dates on file | First prints from | First prints | Late first prints | Revision-only dates (no new month) | First-print dates missing from FRED's release calendar |
 |---|---|---|---|---|---|---|
 | Consumer price index | 626 (from 1976-06-22) | 1972-08-22 | 653 | 1 | 20 | 0 |
-| Personal income and outlays (PCE) | 618 (from 1976-06-16) | 1979-12-18 | 316 | 7 | 16 | 0 |
+| Personal income and outlays (PCE) | 619 (from 1976-06-16) | 1979-12-18 | 317 | 7 | 16 | 0 |
 | Advance retail sales | 634 (from 1976-06-10) | 2001-07-13 | 306 | 2 | 21 | 0 |
 
 First prints count the headline series (CPI, PCE prices, retail sales); the start date is the earliest first print of any series in the release (PCE spending goes back to 1979). Revision-only dates are publications that added no new month, such as CPI's February seasonal-factor update or annual retail sales revisions; they are labelled and left out of the averages below. Release dates before the vintage coverage can't be checked this way.
@@ -133,7 +133,7 @@ Change in the 2-year Treasury yield from the previous trading day's close to the
 | Personal income and outlays (PCE) | 602 | 4.9 | 4.7 | 18 |
 | Advance retail sales | 613 | 5.6 | 4.7 | 73 |
 
-Event days without a 2-year move: 0.
+Event days without a 2-year move: 1 (latest: 2026-12-23 pce).
 Stock-market returns come from Kenneth French's daily file, which runs about two months behind, so recent events have no scenario label yet.
 
 Examples:

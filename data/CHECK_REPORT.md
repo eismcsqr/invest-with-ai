@@ -1,6 +1,6 @@
 # Macro data check report
 
-Run date: 2026-12-22
+Run date: 2026-12-26
 
 **21 datasets pulled. 0 stale or empty. 3 with gaps over 7 days to review.**
 
@@ -8,19 +8,19 @@ Missing counts the dates in the source file with no value (FRED lists market hol
 
 | Dataset | Source | First | Latest | Rows | Missing | Gaps > 7 days | Status |
 |---|---|---|---|---|---|---|---|
-| DGS2 | FRED | 1976-06-01 | 2026-12-18 | 13189 | 555 | 0 | ok |
-| DGS10 | FRED | 1962-01-02 | 2026-12-18 | 16949 | 723 | 0 | ok |
-| T5YIE | FRED | 2003-01-02 | 2026-12-21 | 6253 | 257 | 0 | ok |
-| T10YIE | FRED | 2003-01-02 | 2026-12-21 | 6253 | 257 | 0 | ok |
+| DGS2 | FRED | 1976-06-01 | 2026-12-22 | 13191 | 555 | 0 | ok |
+| DGS10 | FRED | 1962-01-02 | 2026-12-22 | 16951 | 723 | 0 | ok |
+| T5YIE | FRED | 2003-01-02 | 2026-12-24 | 6256 | 257 | 0 | ok |
+| T10YIE | FRED | 2003-01-02 | 2026-12-24 | 6256 | 257 | 0 | ok |
 | DTWEXBGS | FRED | 2006-01-02 | 2026-12-18 | 5470 | 215 | 0 | ok |
 | DTWEXB | FRED | 1995-01-04 | 2019-12-31 | 6520 | 192 | 0 | discontinued (expected) |
 | CPIAUCSL | FRED | 1947-01-01 | 2026-11-01 | 959 | 1 | 0 | ok |
-| PCEPI | FRED | 1959-01-01 | 2026-10-01 | 814 | 0 | 0 | ok |
-| PCE | FRED | 1959-01-01 | 2026-10-01 | 814 | 0 | 0 | ok |
+| PCEPI | FRED | 1959-01-01 | 2026-11-01 | 815 | 0 | 0 | ok |
+| PCE | FRED | 1959-01-01 | 2026-11-01 | 815 | 0 | 0 | ok |
 | RSAFS | FRED | 1992-01-01 | 2026-11-01 | 419 | 0 | 0 | ok |
 | DFEDTAR | FRED | 1982-09-27 | 2008-12-15 | 9577 | 0 | 0 | discontinued (expected) |
-| DFEDTARU | FRED | 2008-12-16 | 2026-12-21 | 6580 | 0 | 0 | ok |
-| DFEDTARL | FRED | 2008-12-16 | 2026-12-21 | 6580 | 0 | 0 | ok |
+| DFEDTARU | FRED | 2008-12-16 | 2026-12-26 | 6585 | 0 | 0 | ok |
+| DFEDTARL | FRED | 2008-12-16 | 2026-12-26 | 6585 | 0 | 0 | ok |
 | industry12_daily_vw | Ken French | 1926-07-01 | 2026-10-30 | 26360 | 0 | 1 | ok |
 | industry12_daily_ew | Ken French | 1926-07-01 | 2026-10-30 | 26360 | 0 | 1 | ok |
 | industry12_monthly_vw | Ken French | 1926-07 | 2026-10 | 1204 | 0 | 0 | ok |

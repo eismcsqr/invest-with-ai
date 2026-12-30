@@ -187,7 +187,7 @@ def check_built(dist: Path, mj: dict, wi: dict, bad: list) -> int:
             tot = comp.get(way + "_total")
             if tot:
                 pct = round(tot["inside"] * 100)
-                if f"held {pct}% of" not in h:
+                if f"held {pct}% of" not in h and f"held only {pct}% of" not in h:
                     bad.append(f"{t}: picker doesn't give {way}'s {pct}%")
         if 'value="own" data-method="own" checked' not in h:
             bad.append(f"{t}: the standard way isn't picked to start")

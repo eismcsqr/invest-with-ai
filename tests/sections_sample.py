@@ -486,6 +486,10 @@ def check(by: dict, asof: dt.date) -> list[str]:
          "a sentence that names two lines is never one line's quote")
     want(ss.pick_quote({"text": mood}, con, "Consumer", gbs[:1]) is None,
          "a one-word line name counts only capitalised (Consumer, not consumer behavior)")
+    for acct in ("Global Business Solutions segment revenue includes both Online Ecosystem and Desktop Ecosystem revenue.",
+                 "Our Global Business Solutions segment also operates primarily in the United States and abroad today."):
+        want(ss.pick_quote({"text": acct}, gbs, "Global Business Solutions", []) is None,
+             f"what a segment's revenue includes or where it operates is never its quote: {acct[:40]}")
     pats = ss.name_patterns("AWS")
     others = [ss.name_patterns(n)[0] for n in ("Online stores", "Third-party seller services", "Advertising services")]
     cost = ("Sales and marketing costs include advertising and payroll and related expenses for personnel "

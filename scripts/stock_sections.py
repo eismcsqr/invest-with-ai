@@ -167,7 +167,9 @@ ACCOUNTING = re.compile(r"\b(recogni[sz]\w*|performance obligations?|disaggregat
                         r"cost of [\w ]{0,30}revenue|do(es)? not qualify|sold separately|we provide financing|"
                         r"(costs?|expenses?) (primarily )?(include|consist|are)|payroll|commissions?|"
                         r"general and administrative|compensation|depreciation|fulfillment costs|"
-                        r"sales and marketing|research and development|in the (period|quarter|year) (incurred|earned))\b", re.I)
+                        r"sales and marketing|research and development|in the (period|quarter|year) (incurred|earned)|"
+                        r"revenues? includes?|segment (also )?(operates|includes)|operates? primarily in|"
+                        r"primarily (to )?customers in)\b", re.I)
 PUSH_MIN_SHARE = 10   # percent of revenue a line needs to be called the main push
 HEDGE = re.compile(r"\b(could|might|may|risks?|uncertain\w*|adversely|forward-looking|cannot|"
                    r"compet\w*|lawsuit|litigation|we believe that our|no assurance|seasonal\w*)\b", re.I)

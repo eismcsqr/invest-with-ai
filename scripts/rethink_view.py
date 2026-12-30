@@ -592,7 +592,7 @@ def business_part(sec: dict | None, name: str, peer: dict | None, compared: str,
     if co:
         lead = (f'<p class="bs-lead"><span class="kicker">{E(R["Company words"].format(name=name))}</span>'
                 f'&ldquo;{E(co["quote"])}&rdquo; <span class="muted">'
-                f'{secv.link("· " + S["Company words source"], co["url"])}</span></p>')
+                f'{secv.link(secv._from(co), co["url"])}</span></p>')
     fits = fit_lines(sec, name, push)
     fit = ""
     if fits:

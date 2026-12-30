@@ -475,6 +475,17 @@ def check(by: dict, asof: dt.date) -> list[str]:
          "Item 1A.\nRisk Factors\nConsider these risks.")
     want("cloud services" in ss.section(k, ss.ITEM1_START, ss.ITEM1_END),
          "Item 1 runs past a mention of Item 1A to the Risk Factors heading")
+    emp = "Our employees are critical to our mission of being the most customer focused company anywhere."
+    aim = "We seek to be the most customer focused company in every market we serve."
+    want(ss.company_line({"text": emp + "\n" + aim}) == aim, "the company's own line is never about its staff")
+    both = ("Our Global Business Solutions and Consumer segments operate primarily in the United States "
+            "and sell primarily to customers there.")
+    mood = "These results were impacted by higher interest rates and a shift in consumer behavior."
+    gbs, con = ss.name_patterns("Global Business Solutions"), ss.name_patterns("Consumer")
+    want(ss.pick_quote({"text": both}, gbs, "Global Business Solutions", con[:1]) is None,
+         "a sentence that names two lines is never one line's quote")
+    want(ss.pick_quote({"text": mood}, con, "Consumer", gbs[:1]) is None,
+         "a one-word line name counts only capitalised (Consumer, not consumer behavior)")
     pats = ss.name_patterns("AWS")
     others = [ss.name_patterns(n)[0] for n in ("Online stores", "Third-party seller services", "Advertising services")]
     cost = ("Sales and marketing costs include advertising and payroll and related expenses for personnel "

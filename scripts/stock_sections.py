@@ -1025,7 +1025,10 @@ def name_patterns(name: str) -> list[re.Pattern]:
     for f in forms:
         if f and f.lower() not in seen and f.lower() not in GENERIC_LINES:
             seen.add(f.lower())
-            flags = 0 if any(ch.isupper() for ch in f[1:]) or f.isupper() else re.I
+            # A one-word name ("Consumer") counts only capitalised, so
+            # "consumer behavior" isn't about Intuit's Consumer segment.
+            one_word = " " not in f.strip()
+            flags = 0 if any(ch.isupper() for ch in f[1:]) or f.isupper() or one_word else re.I
             out.append(re.compile(r"(?<![\w-])" + re.escape(f) + r"(?![\w-])", flags))
     return out
 
@@ -1115,7 +1118,9 @@ def pick_quote(doc: dict, pats: list[re.Pattern], name: str,
         # (Amazon's AWS sentence is 305 characters).
         if not quotable(s, name, 340 if desc else 300):
             continue
-        if sum(1 for p in others if p.search(s)) >= 2:
+        # A sentence that names another line too ("Our Global Business
+        # Solutions and Consumer segments operate...") is about both.
+        if any(p.search(s) for p in others):
             continue
         if not desc and s.count(",") >= 3 and direction(s, name) == SAME_COURSE:
             continue
@@ -1135,10 +1140,12 @@ def pick_quote(doc: dict, pats: list[re.Pattern], name: str,
 
 def company_line(doc: dict) -> str | None:
     head = doc["text"][:12000]
-    for rx in (r"\b(strategy|mission|our purpose|our goal|we aim)\b",
+    for rx in (r"\b(strategy|mission|our purpose|our goal|we aim|we seek to|we strive to)\b",
                r"\b(designs?|develops?|provides?|offers?|delivers?|builds?)\b"):
         for s in sentences(head):
-            if re.search(rx, s, re.I) and quotable(s) and len(s) <= 260:
+            # Never a line about staff or hiring (Amazon: "Our employees are
+            # critical to our mission...").
+            if re.search(rx, s, re.I) and quotable(s) and len(s) <= 260 and not re.search(r"\b(employ\w*|talent|workforce|hiring)\b", s, re.I):
                 return s
     return None
 

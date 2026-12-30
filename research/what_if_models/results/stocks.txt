@@ -1,0 +1,97 @@
+What if model research, panel stocks, data through 2026-10-30, 4,573,991 moves, 81 judged
+
+== split2010
+method|grouping|history                n  inside   width   skill  w/rep   lean leanok  by change / years
+replay|cur|all                     34660   78.9%   8.18%  +0.000   1.00 -0.037  0.572  infl=80% oil=72% rate=71% tari=80% war=82%
+scaled|cur|all                     34660   74.6%   6.32%  +0.050   0.77 -0.040  0.436  infl=73% oil=66% rate=80% tari=74% war=79%
+scaled+cal|cur|all                 34660   79.6%   7.21%  +0.054   0.88 -0.040  0.436  infl=78% oil=71% rate=84% tari=79% war=84%
+linear|cur|all                     34660   74.5%   6.27%  +0.050   0.77 -0.040  0.454  infl=72% oil=65% rate=80% tari=74% war=80%
+linear+cal|cur|all                 34660   79.9%   7.28%  +0.057   0.89 -0.040  0.454  infl=78% oil=72% rate=84% tari=80% war=85%
+trees|cur|all                      34660   66.7%   5.33%  +0.021   0.65 -0.069  0.415  infl=66% oil=53% rate=66% tari=72% war=66%
+trees+cal|cur|all                  34660   78.2%   7.00%  +0.047   0.86 -0.069  0.415  infl=78% oil=67% rate=78% tari=81% war=78%
+replay|fine|all                    34660   75.1%   7.75%  -0.024   0.95 -0.055  0.574  infl=79% oil=70% rate=70% tari=72% war=80%
+scaled|fine|all                    34660   73.1%   6.21%  +0.035   0.76 -0.052  0.443  infl=72% oil=64% rate=75% tari=73% war=78%
+scaled+cal|fine|all                34660   79.0%   7.24%  +0.043   0.89 -0.052  0.443  infl=78% oil=71% rate=80% tari=79% war=84%
+trees|fine|all                     34660   65.1%   5.20%  +0.004   0.64 -0.085  0.372  infl=64% oil=55% rate=64% tari=68% war=66%
+trees+cal|fine|all                 34660   78.6%   7.16%  +0.037   0.88 -0.085  0.372  infl=78% oil=70% rate=77% tari=81% war=80%
+replay|cur|recent7                 33158   71.4%   6.10%  +0.000   1.00 -0.029  0.567  infl=71% oil=76% rate=67% tari=71% war=72%
+scaled|cur|recent7                 33158   73.9%   6.02%  +0.054   0.99 -0.030  0.383  infl=73% oil=79% rate=79% tari=72% war=74%
+scaled+cal|cur|recent7             33158   80.1%   7.08%  +0.059   1.16 -0.030  0.383  infl=79% oil=83% rate=84% tari=79% war=81%
+linear|cur|recent7                 33158   71.9%   5.73%  +0.046   0.94 -0.038  0.414  infl=70% oil=74% rate=77% tari=72% war=70%
+linear+cal|cur|recent7             33158   80.0%   7.09%  +0.057   1.16 -0.038  0.414  infl=77% oil=82% rate=84% tari=81% war=80%
+trees|cur|recent7                  33158   63.4%   4.90%  +0.001   0.80 -0.072  0.416  infl=62% oil=50% rate=61% tari=68% war=62%
+trees+cal|cur|recent7              33158   78.3%   7.05%  +0.041   1.16 -0.072  0.416  infl=78% oil=68% rate=76% tari=81% war=78%
+replay|fine|recent7                28437   69.8%   5.85%  -0.007   0.97 -0.035  0.557  infl=68% oil=72% rate=62% tari=71% war=73%
+scaled|fine|recent7                33158   71.4%   5.82%  +0.028   0.95 -0.049  0.465  infl=72% oil=73% rate=70% tari=69% war=74%
+scaled+cal|fine|recent7            33158   79.1%   7.11%  +0.040   1.17 -0.049  0.465  infl=79% oil=80% rate=78% tari=78% war=82%
+trees|fine|recent7                 33158   60.5%   4.64%  -0.025   0.76 -0.077  0.462  infl=58% oil=51% rate=58% tari=63% war=62%
+trees+cal|fine|recent7             33158   78.5%   7.20%  +0.030   1.18 -0.077  0.462  infl=76% oil=72% rate=76% tari=80% war=81%
+replay|cur|weighted                34660   79.8%   8.41%  +0.000   1.00 -0.034  0.541  infl=82% oil=75% rate=74% tari=79% war=83%
+scaled|cur|weighted                34660   74.0%   6.20%  +0.048   0.74 -0.043  0.438  infl=73% oil=65% rate=80% tari=74% war=77%
+scaled+cal|cur|weighted            34660   79.0%   7.09%  +0.053   0.84 -0.043  0.438  infl=78% oil=70% rate=84% tari=79% war=82%
+linear|cur|weighted                34660   72.4%   5.93%  +0.041   0.70 -0.051  0.414  infl=72% oil=64% rate=78% tari=71% war=77%
+linear+cal|cur|weighted            34660   78.4%   6.95%  +0.051   0.83 -0.051  0.414  infl=77% oil=70% rate=83% tari=78% war=83%
+trees|cur|weighted                 34660   66.4%   5.30%  +0.021   0.63 -0.071   0.41  infl=65% oil=53% rate=65% tari=71% war=67%
+trees+cal|cur|weighted             34660   78.3%   7.02%  +0.048   0.83 -0.071   0.41  infl=78% oil=67% rate=77% tari=81% war=79%
+replay|fine|weighted               34660   77.3%   8.04%  -0.024   0.96 -0.049  0.564  infl=82% oil=74% rate=72% tari=73% war=83%
+scaled|fine|weighted               34660   71.8%   6.04%  +0.027   0.72 -0.059  0.439  infl=72% oil=63% rate=73% tari=71% war=76%
+scaled+cal|fine|weighted           34660   78.0%   7.10%  +0.037   0.84 -0.059  0.439  infl=78% oil=69% rate=78% tari=78% war=82%
+trees|fine|weighted                34660   65.0%   5.17%  +0.005   0.61 -0.081  0.372  infl=64% oil=53% rate=62% tari=68% war=68%
+trees+cal|fine|weighted            34660   78.7%   7.19%  +0.039   0.85 -0.081  0.372  infl=79% oil=70% rate=76% tari=80% war=81%
+
+== test2022
+method|grouping|history                n  inside   width   skill  w/rep   lean leanok  by change / years
+replay|cur|all                     15590   69.7%   6.99%  +0.000   1.00 -0.023  0.519  infl=62% oil=72% rate=64% tari=70% war=77%
+scaled|cur|all                     15590   78.3%   7.96%  +0.056   1.14 -0.017  0.487  infl=70% oil=81% rate=77% tari=78% war=85%
+scaled+cal|cur|all                 15590   78.7%   8.03%  +0.056   1.15 -0.017  0.487  infl=71% oil=81% rate=78% tari=78% war=85%
+linear|cur|all                     15590   76.8%   7.67%  +0.055   1.10 -0.017  0.498  infl=69% oil=76% rate=75% tari=77% war=83%
+linear+cal|cur|all                 15590   77.2%   7.75%  +0.055   1.11 -0.017  0.498  infl=69% oil=77% rate=75% tari=78% war=84%
+trees|cur|all                      15590   68.7%   6.60%  +0.022   0.94 -0.046  0.469  infl=58% oil=64% rate=61% tari=74% war=75%
+trees+cal|cur|all                  15590   75.6%   7.74%  +0.037   1.11 -0.046  0.469  infl=66% oil=73% rate=70% tari=80% war=81%
+replay|fine|all                    15590   66.0%   6.76%  -0.025   0.97 -0.031  0.478  infl=61% oil=67% rate=59% tari=66% war=73%
+scaled|fine|all                    15590   76.2%   7.87%  +0.040   1.13 -0.035   0.48  infl=69% oil=79% rate=73% tari=76% war=82%
+scaled+cal|fine|all                15590   77.0%   8.03%  +0.041   1.15 -0.035   0.48  infl=70% oil=80% rate=73% tari=77% war=83%
+trees|fine|all                     15590   66.9%   6.37%  +0.004   0.91 -0.059   0.46  infl=58% oil=63% rate=59% tari=70% war=74%
+trees+cal|fine|all                 15590   74.2%   7.56%  +0.024   1.08 -0.059   0.46  infl=66% oil=72% rate=67% tari=77% war=80%
+replay|cur|recent7                 13393   61.4%   6.02%  +0.000   1.00 -0.034  0.429  infl=45% oil=56% tari=65% war=70%
+scaled|cur|recent7                 13393   75.5%   8.08%  +0.041   1.34 -0.068  0.302  infl=65% oil=65% tari=78% war=83%
+scaled+cal|cur|recent7             13393   82.0%   9.69%  +0.040   1.61 -0.068  0.302  infl=73% oil=74% tari=84% war=88%
+linear|cur|recent7                 13393   73.2%   7.59%  +0.036   1.26 -0.069  0.297  infl=62% oil=60% tari=76% war=82%
+linear+cal|cur|recent7             13393   79.4%   8.98%  +0.044   1.49 -0.069  0.297  infl=70% oil=67% tari=82% war=88%
+trees|cur|recent7                  13393   65.2%   6.49%  +0.023   1.08 -0.075  0.424  infl=55% oil=57% tari=72% war=64%
+trees+cal|cur|recent7              13393   80.5%   9.32%  +0.054   1.55 -0.075  0.424  infl=72% oil=76% tari=85% war=81%
+replay|fine|recent7                12446   57.6%   5.31%  -0.017   0.90 -0.037  0.412  infl=46% oil=52% tari=62% war=63%
+scaled|fine|recent7                13393   74.7%   7.99%  +0.036   1.33 -0.080  0.297  infl=62% oil=70% tari=77% war=81%
+scaled+cal|fine|recent7            13393   81.9%   9.73%  +0.036   1.62 -0.080  0.297  infl=71% oil=79% tari=84% war=87%
+trees|fine|recent7                 13393   65.8%   6.58%  +0.027   1.09 -0.073  0.378  infl=54% oil=59% tari=70% war=71%
+trees+cal|fine|recent7             13393   82.5%   9.87%  +0.053   1.64 -0.073  0.378  infl=73% oil=79% tari=85% war=87%
+replay|cur|weighted                15590   66.2%   6.64%  +0.000   1.00 -0.037  0.464  infl=56% oil=62% rate=58% tari=70% war=74%
+scaled|cur|weighted                15590   76.5%   7.88%  +0.048   1.19 -0.049  0.342  infl=66% oil=72% rate=74% tari=78% war=85%
+scaled+cal|cur|weighted            15590   78.4%   8.23%  +0.048   1.24 -0.049  0.342  infl=68% oil=74% rate=76% tari=80% war=87%
+linear|cur|weighted                15590   73.5%   7.37%  +0.044   1.11 -0.052  0.445  infl=63% oil=69% rate=74% tari=75% war=81%
+linear+cal|cur|weighted            15590   76.3%   7.88%  +0.048   1.19 -0.052  0.445  infl=67% oil=72% rate=76% tari=78% war=83%
+trees|cur|weighted                 15590   67.9%   6.51%  +0.036   0.98 -0.052    0.4  infl=58% oil=63% rate=58% tari=73% war=75%
+trees+cal|cur|weighted             15590   75.1%   7.74%  +0.053   1.16 -0.052    0.4  infl=65% oil=72% rate=67% tari=79% war=81%
+replay|fine|weighted               15590   62.2%   6.17%  -0.025   0.93 -0.047  0.422  infl=56% oil=59% rate=53% tari=65% war=69%
+scaled|fine|weighted               15590   75.4%   7.84%  +0.035   1.18 -0.062  0.385  infl=64% oil=74% rate=73% tari=77% war=83%
+scaled+cal|fine|weighted           15590   77.7%   8.34%  +0.037   1.25 -0.062  0.385  infl=67% oil=76% rate=76% tari=79% war=85%
+trees|fine|weighted                15590   66.1%   6.28%  +0.018   0.94 -0.066  0.429  infl=58% oil=64% rate=56% tari=69% war=74%
+trees+cal|fine|weighted            15590   73.8%   7.60%  +0.040   1.14 -0.066  0.429  infl=65% oil=72% rate=65% tari=77% war=81%
+
+== yearly
+method|grouping|history                n  inside   width   skill  w/rep   lean leanok  by change / years
+replay|cur|all                     34660   76.4%   7.23%  +0.000   1.00 -0.025  0.708  9 of 17
+scaled|cur|all                     34660   77.5%   6.65%  +0.051   0.92 -0.017  0.616  12 of 17
+scaled+cal|cur|all                 34660   79.2%   6.98%  +0.051   0.96 -0.017  0.616  11 of 17
+trees|cur|all                      34660   70.0%   5.67%  +0.036   0.78 -0.027  0.616  3 of 17
+trees+cal|cur|all                  34660   79.1%   7.10%  +0.049   0.98 -0.027  0.616  14 of 17
+replay|cur|recent7                 30492   68.4%   5.79%  -0.020   0.81 -0.037  0.723  7 of 17
+scaled|cur|recent7                 34660   75.6%   6.55%  +0.029   0.91 -0.040  0.646  10 of 17
+scaled+cal|cur|recent7             34660   80.8%   7.57%  +0.030   1.05 -0.040  0.646  11 of 17
+trees|cur|recent7                  34660   64.5%   5.20%  -0.009   0.72 -0.070  0.667  0 of 17
+trees+cal|cur|recent7              34660   80.9%   7.70%  +0.020   1.06 -0.070  0.667  13 of 17
+replay|cur|weighted                34660   75.0%   7.01%  -0.004   0.97 -0.030  0.756  9 of 17
+scaled|cur|weighted                34660   76.5%   6.59%  +0.039   0.91 -0.029  0.646  10 of 17
+scaled+cal|cur|weighted            34660   78.9%   7.08%  +0.039   0.98 -0.029  0.646  12 of 17
+trees|cur|weighted                 34660   68.4%   5.55%  +0.025   0.77 -0.038  0.688  2 of 17
+trees+cal|cur|weighted             34660   78.6%   7.07%  +0.042   0.98 -0.038  0.688  14 of 17

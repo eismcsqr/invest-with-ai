@@ -164,7 +164,10 @@ ACCOUNTING = re.compile(r"\b(recogni[sz]\w*|performance obligations?|disaggregat
                         r"formerly|invoic\w*|deferred revenue|billings|amortization|true sales|"
                         r"(is|are|will be|has been|have been) (now )?reported|counted as|served as|gains and losses|"
                         r"interest and other income|financing solutions|reportable|hedg\w*|organized into|leases?|"
-                        r"cost of [\w ]{0,30}revenue|do(es)? not qualify|sold separately|we provide financing)\b", re.I)
+                        r"cost of [\w ]{0,30}revenue|do(es)? not qualify|sold separately|we provide financing|"
+                        r"(costs?|expenses?) (primarily )?(include|consist|are)|payroll|commissions?|"
+                        r"general and administrative|compensation|depreciation|fulfillment costs|"
+                        r"sales and marketing|research and development|in the (period|quarter|year) (incurred|earned))\b", re.I)
 PUSH_MIN_SHARE = 10   # percent of revenue a line needs to be called the main push
 HEDGE = re.compile(r"\b(could|might|may|risks?|uncertain\w*|adversely|forward-looking|cannot|"
                    r"compet\w*|lawsuit|litigation|we believe that our|no assurance|seasonal\w*)\b", re.I)
@@ -1078,6 +1081,15 @@ def in_list(s: str, pats: list[re.Pattern]) -> bool:
     return False
 
 
+DESCRIBES = r",? (which |that )?(now )?(offers?|provides?|delivers?|helps?|enables?|serves?|lets?|gives?)\b"
+
+
+def describes(s: str, pats: list[re.Pattern]) -> bool:
+    """The line's name is the subject of what it offers ("AWS, which offers
+    a broad set of..."): about this line even when a list follows."""
+    return any(re.search(p.pattern + DESCRIBES, s, p.flags | re.I) for p in pats)
+
+
 def pick_quote(doc: dict, pats: list[re.Pattern], name: str,
                others: list[re.Pattern] = (), used: set = frozenset()) -> str | None:
     """The sentence that best says where this line is headed. A sentence that
@@ -1089,15 +1101,16 @@ def pick_quote(doc: dict, pats: list[re.Pattern], name: str,
             continue
         if sum(1 for p in others if p.search(s)) >= 2:
             continue
-        if s.count(",") >= 3 and direction(s, name) == SAME_COURSE:
+        desc = describes(s, pats)
+        if not desc and s.count(",") >= 3 and direction(s, name) == SAME_COURSE:
             continue
-        if s.count(",") >= 2 and in_list(s, pats):
+        if not desc and s.count(",") >= 2 and in_list(s, pats):
             continue
         if DEFINITION.match(s) or DEFINES.search(s):
             continue
         if ACCOUNTING.search(s):
             continue
-        score = (3 if direction(s, name) != SAME_COURSE else 0) + \
+        score = (3 if direction(s, name) != SAME_COURSE else 0) + (2 if desc else 0) + \
                 (2 if any(rx.search(s) for _, rx in CUSTOMER_RE) else 0) + \
                 (1 if re.search(r"\b(we|our|the company)\b", s, re.I) else 0)
         if score > best_score:

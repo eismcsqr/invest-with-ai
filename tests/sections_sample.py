@@ -465,6 +465,20 @@ def check(by: dict, asof: dt.date) -> list[str]:
          f"Two segments covering 96% show with the rest as Other, and a member labeled Total is dropped: {an}")
     oth = next((r for r in am["lines"]["rows"] if r["name"] == "Other"), {}) if an else {}
     want(abs(oth.get("share", 0) - 4) < 0.5, f"Other is the remainder: {oth}")
+    # Quote picking on real 10-K wording (Dec 30 review): never a cost or
+    # definition sentence; a sentence saying what the line offers wins,
+    # even with a list after it.
+    pats = ss.name_patterns("AWS")
+    others = [ss.name_patterns(n)[0] for n in ("Online stores", "Third-party seller services", "Advertising services")]
+    cost = ("Sales and marketing costs include advertising and payroll and related expenses for personnel "
+            "engaged in marketing and selling activities, including sales commissions related to AWS.")
+    defn = "Customers are considered active on AWS when they have used the service in the last month."
+    offer = ("We serve developers and enterprises of all sizes through AWS, which offers a broad set of "
+             "on-demand technology services, including compute, storage, database, analytics, and other services.")
+    want(ss.pick_quote({"text": cost + " " + defn}, pats, "AWS", others) is None,
+         "a cost sentence or a definition is never a line's quote")
+    want(ss.pick_quote({"text": cost + " " + defn + " " + offer}, pats, "AWS", others) == offer,
+         "the sentence saying what AWS offers is picked")
     return bad
 
 

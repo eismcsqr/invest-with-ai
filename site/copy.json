@@ -986,7 +986,7 @@
     "Lines growth quarter": "Growth vs a year ago",
     "Lines margin": "Margin",
     "Lines words": "What {name} says it is doing",
-    "Lines no quote": "No recent quote in its filings",
+    "Lines no quote": "Its latest filings don't describe this line on its own",
     "Main push": "Main push",
     "Lines note": "Share of sales, growth and margin from {name}'s segment tables ({form} filed {date}). Quotes are the company's own words from its filings.",
     "Seg margins note": "{name} files profit by reporting segment, not by these lines. Operating margin by segment: {list}.",

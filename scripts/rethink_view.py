@@ -170,6 +170,8 @@ def peer_table(sections: dict, mvp: dict, names: dict) -> dict:
 def peer_short(p: dict | None) -> str:
     if not p or p.get("state") == "none":
         return R["Peers tile none"]
+    if p["word"] == "faster" and p.get("much"):
+        return R["Peer short much faster"]
     return R["Peer short " + p["word"]]
 
 
@@ -219,9 +221,11 @@ def peer_box(p: dict | None, name: str) -> str:
         word = ""
         if p.get("peer_om_chg") is not None:
             d = p["om_chg"] - p["peer_om_chg"]
-            word = R["Peer margin same" if abs(d) <= SAME_PTS / 2 else "Peer margin wider" if d > 0 else "Peer margin narrower"]
-        typical = (f'<span class="muted">{E(R["Peer margin typical"].format(chg=pts(p["peer_om_chg"])))}</span>'
-                   if p.get("peer_om_chg") is not None else "")
+            key = "Peer margin same" if abs(d) <= SAME_PTS / 2 else "Peer margin wider" if d > 0 else "Peer margin narrower"
+            word = R[key + (" named" if p["state"] == "named" else "")]
+        label = (R["Peer margin typical named"].format(n=p["n"], chg=pts(p["peer_om_chg"])) if p["state"] == "named"
+                 else R["Peer margin typical"].format(chg=pts(p["peer_om_chg"]))) if p.get("peer_om_chg") is not None else ""
+        typical = f'<span class="muted">{E(label)}</span>' if label else ""
         margin = (f'<div class="pm-m"><span class="pm-ml">{E(R["Peer margin"])}</span>'
                   f'<span>{E(R["Peer margin now"].format(om=pct(p["om"], False), chg=pts(p["om_chg"])))}</span>{typical}</div>'
                   + (f'<p class="pm-d">{E(word)}</p>' if word else ""))
@@ -245,8 +249,8 @@ def glance(name: str, ticker: str, p: dict | None, analysts: dict | None, sample
              f'<p class="ms-d" data-ms-d>{E(R["Score none line"])} <a href="#experts">{E(R["Score pick link"])}</a></p>'
              f'<p class="ms-n">{E(R["Score note"])}</p></div>')
     if p and p.get("state") in ("median", "named"):
-        line = (R["Peers tile line"].format(g=pct(p["growth"]), m=pct(p["median"]), group=singular(p["group"]))
-                if p["state"] == "median" else R["Peers tile line named"].format(g=pct(p["growth"]), n=p["n"]))
+        line = (R["Peers tile line"].format(fy=p["fy"], g=pct(p["growth"]), m=pct(p["median"]), group=singular(p["group"]))
+                if p["state"] == "median" else R["Peers tile line named"].format(fy=p["fy"], g=pct(p["growth"]), n=p["n"]))
         read = (f'<div class="gl read"><p class="ms-l">{E(R["Peers label"])}</p><p class="gl-g">{E(peer_short(p))}</p>'
                 f'<p class="ms-d">{E(line)} <a href="#business">{E(R["Peers see"])}</a></p>'
                 f'<p class="ms-n">{E(R["Peers note"])}</p></div>')
@@ -531,7 +535,18 @@ def split_market(market_html: str) -> tuple[str, str]:
 # --------------------------------------------------- business and strategy --
 
 def quote_for(st: dict, line: str) -> dict | None:
-    return next((x for x in st.get("lines", []) if x.get("fresh") and x["name"] == line), None)
+    """The line's quote from the latest 10-K or a newer filing (the sections
+    step never takes one from last year's 10-K), shown with its date."""
+    return next((x for x in st.get("lines", []) if x["name"] == line and x.get("quote")), None)
+
+
+def seg_margin(seg: dict, line: str) -> float | None:
+    """A reporting segment's margin for a line of the same name (Amazon's AWS
+    is both), when the line itself has none."""
+    for x in ((seg.get("segment_margins") or {}).get("rows") or []):
+        if x.get("name", "").strip().lower() == line.strip().lower() and x.get("margin") is not None:
+            return x["margin"]
+    return None
 
 
 def fit_lines(sec: dict, name: str, push: dict | None) -> list[str]:
@@ -589,7 +604,7 @@ def business_part(sec: dict | None, name: str, peer: dict | None, compared: str,
     if rows:
         span_days = (dt.date.fromisoformat(lines["end"]) - dt.date.fromisoformat(lines["start"])).days
         growth_h = R["Lines growth year"] if span_days >= 300 else R["Lines growth quarter"]
-        trs = []
+        trs, from_seg = [], []
         for r in rows:
             q = quote_for(st, r["name"])
             main = push and push.get("name") == r["name"]
@@ -599,7 +614,12 @@ def business_part(sec: dict | None, name: str, peer: dict | None, compared: str,
                 words = f'&ldquo;{E(q["quote"])}&rdquo;<span class="fr">{fr}</span>'
             else:
                 words = f'<span class="muted">{E(R["Lines no quote"])}</span>'
-            margin = pct(r["margin"], False) if r.get("margin") is not None else R["No margin"]
+            m = r.get("margin")
+            if m is None:
+                m = seg_margin(seg, r["name"])
+                if m is not None:
+                    from_seg.append(r["name"])
+            margin = pct(m, False) if m is not None else R["No margin"]
             trs.append(f'<tr{" class=\"main\"" if main else ""}><td class="pn">{E(r["name"])}{tag}</td>'
                        f'<td class="r" data-l="{E(R["Lines share"])}">{pct(r.get("share"), False)}</td>'
                        f'<td class="r" data-l="{E(growth_h)}">{pct(r.get("growth"), nd=0)}</td>'
@@ -607,13 +627,16 @@ def business_part(sec: dict | None, name: str, peer: dict | None, compared: str,
                        f'<td class="q">{words}</td></tr>')
         note = R["Lines note"].format(name=name, form=seg.get("form", ""), date=nice(seg.get("filed", "")))
         sm = seg.get("segment_margins")
-        if not any(r.get("margin") is not None for r in rows):
+        shown = [r for r in rows if r.get("margin") is not None or r["name"] in from_seg]
+        for ln in from_seg:
+            note += " " + R["Seg margin from segment"].format(line=ln)
+        if not shown:
             if sm:
                 lst = ", ".join(f'{x["name"]} {pct(x["margin"], False)}' for x in sm["rows"][:4])
                 note += " " + R["Seg margins note"].format(name=name, list=lst)
             else:
                 note += " " + R["No margins note"].format(name=name)
-        elif any(r.get("margin") is None for r in rows):
+        elif len(shown) < len(rows):
             note += " " + R["Some margins note"].format(name=name)
         table = (f'<p class="kicker bs-k">{E(R["Lines kicker"])}</p><div class="tblwrap"><table class="bs"><thead><tr>'
                  f'<th scope="col">{E(R["Lines business"])}</th><th scope="col" class="r">{E(R["Lines share"])}</th>'

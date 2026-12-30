@@ -6,7 +6,7 @@
       {"title": "Self-driving cars", "stage": "Bringing to market",
        "what": "Chips and software that let cars drive themselves, sold under the DRIVE name to carmakers, robotaxi firms and suppliers.",
        "quote": "we provide an AI-based hardware and software solution, designed and implemented from the ground up based on automotive safety standards, for the AV and EV market under the DRIVE brand, which we are bringing to market through our partnerships across the transportation industry",
-       "money": "Not broken out; sold inside Automotive.", "timing": "Not given.",
+       "money": "Not broken out.", "timing": "Not given.",
        "source": {"form": "10-K", "filed": "2026-02-25", "cik": "1045810", "accession": "0001045810-26-000021", "where": "Item 1"}},
       {"title": "Robots and physical AI", "stage": "Building",
        "what": "Software for physical AI, meaning robots and machines that work in the real world, sold under the Omniverse name.",

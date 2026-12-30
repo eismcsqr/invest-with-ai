@@ -42,7 +42,7 @@ SHAPES = {
     "MSFT": (2011, 70.0, 0.10, 0.38, 8.4, {"rpo": 0.18, "lines": "microsoft"}),
     "CRM": (2011, 2.3, 0.24, 0.10, 0.9, {"rpo": 0.62, "lines": "bad_sum"}),   # booked jump: held
     "WMT": (2011, 440.0, 0.03, 0.045, 3.3, {"inventory": True, "lines": "places"}),
-    "CRWV": (2023, 0.23, 1.60, -0.05, 0.45, {"rpo": 1.5}),                     # short history
+    "CRWV": (2023, 0.23, 1.60, -0.05, 0.45, {"rpo": 1.5, "lines": "split"}),                     # short history
 }
 NO_DATA = {"ALAB"}
 LAST_FY = 2025        # fiscal years end Dec 31; Q1 to Q3 2026 are filed too
@@ -61,7 +61,11 @@ LINES = {
     # Two segments and a small remainder (Applied Materials), plus a member
     # whose label is only "Total" (Hewlett Packard Enterprise).
     "amat": [("Semiconductor Systems", 0.72), ("Applied Global Services", 0.24), ("Extra", 0.10)],
+    # A plain product-or-service split (Intuit's "Service" and "Product and
+    # other"), with reporting segments beside it that carry operating income.
+    "split": [("Service", 0.90), ("Product and other", 0.10)],
 }
+SPLIT_SEGMENTS = [("Cloud Platform", 0.70, 0.18), ("Managed Hosting", 0.30, -0.04)]
 LABELS = {"Extra": "Total"}
 REGIONS = [("US", 0.45), ("CN", 0.18), ("JP", 0.07), ("RestOfWorldMember", 0.30)]
 
@@ -233,6 +237,14 @@ def instance_xml(kind: str, total: float, start: dt.date, end: dt.date) -> bytes
                 m = {"Data Center": 0.62, "Gaming": 0.35, "Professional Visualization": 0.30, "Automotive": -0.12}[name]
                 facts.append(f'<us-gaap:OperatingIncomeLoss contextRef="L{i}_{yr}" unitRef="usd" decimals="-6">'
                              f'{v * m:.0f}</us-gaap:OperatingIncomeLoss>')
+        if kind == "split":
+            for i, (name, share, m) in enumerate(SPLIT_SEGMENTS):
+                mem = "x:" + name.replace(" ", "") + "Member"
+                context(f"S{i}_{yr}", s, e, "us-gaap:StatementBusinessSegmentsAxis", mem)
+                v = size * share * (1.0 if yr == "now" else 1 + 0.05 * (1 - 2 * i))
+                facts.append(f'<us-gaap:Revenues contextRef="S{i}_{yr}" unitRef="usd" decimals="-6">{v:.0f}</us-gaap:Revenues>')
+                facts.append(f'<us-gaap:OperatingIncomeLoss contextRef="S{i}_{yr}" unitRef="usd" decimals="-6">'
+                             f'{v * m:.0f}</us-gaap:OperatingIncomeLoss>')
         if kind == "places":
             # The company's own axis for what it sells, named as Analog Devices names its
             # end-market axis (the word Customer in it doesn't make it a customer axis).
@@ -257,7 +269,8 @@ def instance_xml(kind: str, total: float, start: dt.date, end: dt.date) -> bytes
 def lab_xml(kind: str) -> bytes:
     """Labels for the made-up members (the real lab file gives the names shown)."""
     rows = []
-    for name, _ in LINES[kind]:
+    names = [n for n, _ in LINES[kind]] + ([n for n, _, _ in SPLIT_SEGMENTS] if kind == "split" else [])
+    for name in names:
         mem = "x_" + name.replace(",", "").replace(" ", "") + "Member"
         rows.append(f'<link:loc xlink:type="locator" xlink:href="x.xsd#{mem}" xlink:label="loc_{mem}"/>'
                     f'<link:label xlink:type="resource" xlink:label="lab_{mem}" '
@@ -409,6 +422,11 @@ def check(by: dict, asof: dt.date) -> list[str]:
         sh = next((x.get("share") or 0 for x in (c.get("strategy") or {}).get("lines", []) if x["name"] == p), None)
         want(p is None or sh >= 10, f"{t} main push is a line with at least 10% of sales")
     want(not any("recognized" in x["quote"] for x in st["lines"]), "AAPL accounting sentences aren't quoted")
+    cw = by["CRWV"]["segments"]
+    cl = {r["name"]: r for r in (cw.get("lines") or {}).get("rows", [])}
+    want(set(cl) == {"Cloud Platform", "Managed Hosting"} and abs(cl["Cloud Platform"]["share"] - 70) < 0.5
+         and abs(cl["Cloud Platform"]["margin"] - 18) < 0.5 and (cw.get("lines_split") or {}).get("rows"),
+         f"CRWV: a Service / Product and other split gives way to the reporting segments, with margins: {list(cl)}")
     nm = {r["name"]: r.get("margin") for r in (by["NVDA"]["segments"].get("lines") or {}).get("rows", [])}
     want(nm.get("Data Center") is not None and abs(nm["Data Center"] - 62) < 0.5
          and nm.get("Automotive") is not None and nm["Automotive"] < 0,

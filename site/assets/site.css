@@ -813,3 +813,4 @@ dialog.sheet::backdrop{background:rgba(14,26,43,.45)}
 .pm-track .pm-fill.neg{fill:#8A95A3}
 .pm-b.me .pm-fill.neg{fill:var(--ink-3)}
 .pm-track .pm-zero{fill:var(--ink-3)}
+.tag.main{text-decoration:none;display:inline-block;margin-top:4px;line-height:16px}

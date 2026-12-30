@@ -107,7 +107,10 @@ def check_peers() -> None:
     want("Too few" in rv.peer_box(p["S1"], "Co S1") or rv.R["Peer none"] in rv.peer_box(p["S1"], "Co S1"),
          "peers: the box says why there is no comparison")
     tile = rv.glance("Co A", "A", a, None, False, lambda *_: None, lambda *_: 0, lambda *_: [])
-    want(rv.R["Peer short faster"] in tile or rv.R["Peer short " + a["word"]] in tile, "peers: the tile says faster")
+    want(rv.R["Peer short much faster"] in tile, "peers: the tile says much faster, like the box")
+    want(f'FY{a["fy"]} sales' in tile, "peers: the tile names the fiscal year its sales growth is for")
+    tile_y = rv.glance("Co Y", "Y", y, None, False, lambda *_: None, lambda *_: 0, lambda *_: [])
+    want(rv.R["Peer short slower"] in tile_y and rv.R["Peer short much faster"] not in tile_y, "peers: a slower company's tile says slower")
 
 
 # ------------------------------------------------------------ guidance --

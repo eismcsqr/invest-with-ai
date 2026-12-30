@@ -662,6 +662,17 @@ def segment_tables(instance: bytes, labels: dict[str, str]) -> dict:
             continue
         out["lines"] = got
         break
+    # A plain product-or-service split ("Service" and "Product and other" at
+    # Intuit) says little about the businesses: the reporting segments,
+    # when they add up, show them instead (Global Business Solutions,
+    # Consumer, Credit Karma...).
+    if out.get("lines") and all(GENERIC_SPLIT.match(r["name"].strip()) for r in out["lines"]["rows"]
+                                if r.get("member") != "_other"):
+        segs = _axis_table(facts, SEGMENT_AXIS, labels, [])
+        if segs and not geographic(segs["rows"]) and len(segs["rows"]) >= 2 \
+                and not all(GENERIC_SPLIT.match(r["name"].strip()) for r in segs["rows"]):
+            out["lines_split"] = {k: v for k, v in out["lines"].items()}
+            out["lines"] = segs
     if out.get("lines"):
         add_margins(out["lines"], facts)
     seg = segment_margins(facts, labels)
@@ -680,6 +691,8 @@ def segment_tables(instance: bytes, labels: dict[str, str]) -> dict:
 
 PROFIT_TAGS = {"OperatingIncomeLoss"}
 SEGMENT_AXIS = "us-gaap:StatementBusinessSegmentsAxis"
+GENERIC_SPLIT = re.compile(r"^(products?|services?|products? and other|services? and other|products? and services?|"
+                           r"subscriptions?( and support)?|licen[cs]es?|maintenance|other|hardware|software)$", re.I)
 
 
 def _profit(facts: dict, span: tuple, axis: str, member: str) -> float | None:
@@ -726,8 +739,23 @@ def segment_margins(facts: dict, labels: dict) -> dict | None:
     if not best:
         return None
     _, span, mem = best
-    rows = [{"name": member_name(m, labels), "member": m, "margin": round(op / v * 100, 1)}
-            for m, (v, op) in sorted(mem.items(), key=lambda kv: -kv[1][0])]
+    total = sum(v for v, _ in mem.values())
+
+    def year_before(m):
+        # The same segment's revenue for the same span a year earlier.
+        for tag in TAGS["revenue"]:
+            for (s0, e0, dims), v in (facts.get(tag) or {}).items():
+                if len(dims) == 1 and dims[0] == (SEGMENT_AXIS, m) and v > 0 \
+                        and abs((span[0] - s0).days - 365) <= 10 and abs((span[1] - e0).days - 365) <= 10:
+                    return v
+        return None
+
+    rows = []
+    for m, (v, op) in sorted(mem.items(), key=lambda kv: -kv[1][0]):
+        prev = year_before(m)
+        rows.append({"name": member_name(m, labels), "member": m, "margin": round(op / v * 100, 1),
+                     "value": v, "share": round(v / total * 100, 1),
+                     "growth": (v / prev - 1) * 100 if prev else None})
     return {"start": span[0].isoformat(), "end": span[1].isoformat(), "rows": rows}
 
 
@@ -973,6 +1001,7 @@ def name_patterns(name: str) -> list[re.Pattern]:
     """How a business line's name can show in the text: the whole name, or
     its first part ("Wearables, Home and Accessories" -> "Wearables")."""
     base = re.sub(r"\b(segment|revenue|revenues|net sales|products?)\b", "", name, flags=re.I).strip(" ,&-")
+    base = re.sub(r"^(and|or)\s+", "", base, flags=re.I).strip(" ,&-")   # "Product and other" -> "other"
     forms = [name, base]
     first = re.split(r",| and | & ", base)[0].strip()
     if len(first) >= 4:
@@ -1032,6 +1061,9 @@ def serves(text: str, pats: list[re.Pattern]) -> list[str]:
 
 # A product-by-product description ("•Fibre Channel Products: We provide...",
 # "Automotive – manufactures ...") says what a line is, not where it's headed.
+# A sentence that defines a term ("Customers are considered active when...")
+# says nothing about where the line is headed.
+DEFINES = re.compile(r"\b(are|is) (considered|defined|deemed)\b|\bwe (define|consider|refer to)\b|\brefers? to\b", re.I)
 DEFINITION = re.compile(r"^\s*(•|[-*]\s|[A-Z][\w&,/ ]{0,60}\s[–—-]\s|[A-Z][\w&/ ]{0,40}:\s)")
 
 
@@ -1061,7 +1093,7 @@ def pick_quote(doc: dict, pats: list[re.Pattern], name: str,
             continue
         if s.count(",") >= 2 and in_list(s, pats):
             continue
-        if DEFINITION.match(s):
+        if DEFINITION.match(s) or DEFINES.search(s):
             continue
         if ACCOUNTING.search(s):
             continue

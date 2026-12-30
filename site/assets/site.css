@@ -627,3 +627,4 @@ dialog.sheet::backdrop{background:rgba(14,26,43,.45)}
 
 /* What if: how long after the news (approved Dec 30) */
 .wwin{margin-top:10px}.wwin .wseg{margin-top:4px;max-width:420px}
+.wwin .wseg button{white-space:normal;overflow:visible;line-height:16px;padding:6px 4px;min-height:40px}

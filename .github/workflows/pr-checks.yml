@@ -121,6 +121,10 @@ jobs:
           # What if ways evals: shape, same steps as the page, verdicts
           # against their numbers, the stretch, and every built picker.
           python tests/what_if_models_check.py --data "$RUNNER_TEMP/what_if" --built "$RUNNER_TEMP/dist" --min-companies 4
+          # Ready-made What if (design approved Dec 30, "Go with both"): the
+          # stock page card, My list's data and home, against the same run
+          # as each What if page; verdicts only where the check passed.
+          python tests/prominence_check.py --data "$RUNNER_TEMP/what_if" --built "$RUNNER_TEMP/dist" --min-pages 6
           # Stock page rethink evals (design approved Dec 30): peer movement,
           # the chief executive's name and forecast, revenue guidance, the
           # expert calls and moonshots files, then the built pages: business
@@ -153,6 +157,11 @@ jobs:
           python tests/what_if_flow.py http://localhost:8000/ --out "$RUNNER_TEMP/shots" \
             --page stock/NVDA/what-if/ --page stock/AAPL/what-if/ --page stock/MSFT/what-if/ \
             --page stock/CRWV/what-if/ --page stock/ALAB/what-if/
+          # Ready-made What if in the browser: each card, My list row and home
+          # item equals What if's own run; order, not-checked rows, layout.
+          python tests/prominence_flow.py http://localhost:8000/ "$RUNNER_TEMP/dist" --out "$RUNNER_TEMP/shots" \
+            --page stock/NVDA/ --page stock/AAPL/ --page stock/MSFT/ --page stock/CRWV/ --page stock/ALAB/ \
+            --list AAPL,ALAB,CRM,CRWV,MSFT,NVDA
           # Your score and getting around in the browser: picks and weights
           # against a hand count, picks kept after reload and on another stock,
           # What if and back, section links, the phone menu.

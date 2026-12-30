@@ -38,6 +38,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import stock_view as sv
 import what_if_view as wiv                               # noqa: E402
+import what_if_ready as wir                              # noqa: E402
+import what_if_ready_view as wrv                         # noqa: E402
 from price_chart import card_html, price_symbols, resolve   # noqa: E402
 from stock_mapping import Mapper                      # noqa: E402
 from site_copy import C, say, cap   # noqa: E402
@@ -61,6 +63,7 @@ ANALYSTS = ROOT / "raw" / "analysts"
 WHAT_IF = ROOT / "raw" / "what_if"
 WI_DATA: dict = {}       # what_if_<date>.json, when the What if data step ran
 WI_MODELS: dict = {}     # models_<date>.json: Similar stocks and Learning model (approved Dec 30)
+READY: dict = {}         # ticker -> ready-made What if results (what_if_ready.py)
 PEER_IN: dict = {}       # peer_inputs_<date>.json from site_scores.py
 SITE_FLAGS = ROOT / "config" / "site_flags.json"
 ANALYST_DATA: dict[str, dict] = {}      # ticker -> its entry in analysts_<date>.json (real ratings only)
@@ -807,15 +810,22 @@ def coming_up_card(row: dict | None, market: list[dict], today: dt.date, name: s
 TRY_LINKS = {"Fed decision": ("rates", "Try rates"), "CPI release": ("inflation", "Try inflation")}
 
 
-def what_if_bar(name: str) -> str:
-    """The What if bar under the lead line (design approved Dec 30)."""
+def what_if_card(name: str, t: str) -> str:
+    """The What if card under the tiles (design approved Dec 30: "Go with
+    both"): a ready-made result for the stock's checked change that swung
+    most differently from usual, else quick starts and no result."""
     w = C["what_if"]
-    chips = "".join(f'<a class="qchip" href="what-if/?try={k}">{E(w[lab])}</a>'
+    quick = "".join(f'<a class="qchip" href="what-if/#v=basic&amp;{k}=lot">{E(w[lab])}</a>'
                     for k, lab in (("rates", "Quick rates"), ("inflation", "Quick inflation"), ("growth", "Quick growth")))
-    return (f'<div class="wi-bar" role="region" aria-labelledby="wi-t"><div class="wi-q">'
-            f'<p class="wi-k">{E(w["Bar kicker"])}</p><p class="wi-t" id="wi-t">{E(w["Bar question"].format(name=name))}</p>'
-            f'<p class="wi-s">{E(w["Bar line"])}</p></div><div class="wi-quick" aria-label="Quick starts">{chips}</div>'
-            f'<a class="btn" href="what-if/">{E(w["Bar button"])}</a></div>')
+    group = WI_DATA["groups"][WI_DATA["companies"][t]["group"]]["name"]
+    return wrv.card(name, READY.get(t, {}), group, C["what_if_ready"], quick)
+
+
+def ready_for(t: str, name: str) -> dict:
+    """Ready-made results from the very data the What if page gets."""
+    data = wiv.page_data(t, name, WI_DATA["companies"][t], WI_DATA["groups"], WI_DATA["sizes"],
+                         PEER_IN.get(t), WI_DATA.get("split", "2010"))
+    return wir.ready(data)
 
 
 def index_note(entry: dict) -> str:
@@ -895,7 +905,7 @@ def stock_page(v: dict, sp_name: str, updated: str, coming: str, macro: dict,
 <p class="late" data-updated="{E(updated)}" hidden>{E(st["Late update"].format(date=nice_date(updated)))}</p>
 </div>
 {tiles}
-{('<div class="wrap">' + what_if_bar(sp_name) + '</div>') if what_if else ""}
+{('<div class="wrap">' + what_if_card(sp_name, t) + '</div>') if what_if else ""}
 {rv.stock_bar(sp_name, t, "stock", what_if, bool(coming))}
 <!-- Reserved for a possible overall stock score (future release). Build nothing here. -->
 <div class="slot-overall" data-slot="overall-score" aria-hidden="true"></div>
@@ -950,8 +960,10 @@ def tile(t: str, name: str, symbol: str | None, label: str) -> str:
             f'<td class="spark">{chart}</td><td class="r">{p}</td></tr>')
 
 
-def home_page(stocks: list[tuple[str, str, str]], tiles: list[tuple]) -> str:
+def home_page(stocks: list[tuple[str, str, str]], tiles: list[tuple], ready: list[tuple] | None = None) -> str:
     h = C["home"]
+    # Start from a what if, right under search (design approved Dec 30).
+    whm = wrv.home(ready or [], C["what_if_ready"])
     EP = C["every_page"]
     n = len(stocks)
     rows = "\n".join(tile(*x) for x in tiles)
@@ -970,6 +982,7 @@ def home_page(stocks: list[tuple[str, str, str]], tiles: list[tuple]) -> str:
 <input id="q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="{E(h["Search placeholder"])}" aria-controls="q-list" aria-expanded="false">
 <button type="submit">{E(h["Search button"])}</button>
 <ul class="suggest" id="q-list" role="listbox" hidden></ul></form></section>
+{whm}
 {popular}
 <p><a class="morelink" href="all/">{E(h["Browse link"].format(n=n))}</a></p>"""
     return page(h["Page title"], body, 0, search=False)
@@ -1049,7 +1062,7 @@ def how_page() -> str:
 
 
 HOW_MY_LIST = """<h2>My list</h2>
-<p>Add up to 10 stocks to see which economy drivers they share, which way each is pulling now, and the dates coming up for them. It counts shared drivers only. It doesn't weigh, rank or suggest anything. The list is kept in your browser and in the page address, and isn't sent to us. The small price charts come from TradingView, which sees each company it draws.</p>
+<p>Add up to 10 stocks to see which economy drivers they share, which way each is pulling now, and the dates coming up for them. What if, across your list replays one change for each of your stocks and orders them by how much they swung next to their usual days, not by which is better to own. It doesn't suggest anything to buy or sell. The list is kept in your browser and in the page address, and isn't sent to us. The small price charts come from TradingView, which sees each company it draws.</p>
 """
 
 
@@ -1147,7 +1160,16 @@ def stocks_json(index: dict, market: list[dict], today: dt.date, now: dict | Non
              "spending": "Consumer spending", "dollar": "US dollar"}
     ec = C["economy"]
     up = {f: ec[f"{f} up"] for f in names}
-    return json.dumps({"drivers": names, "dates": dates, "now": now or {}, "up": up,
+    w = C["what_if_ready"]
+    # Words for What if, across your list (each stock's numbers are under "wi").
+    wiw = {"keys": wir.CHANGES, "heading": w["List heading"], "src": w["List src"],
+           "pick": w["Home chips label"], "hard": w["How hard"], "lot": w["How hard value"],
+           "names": {c: w["Name " + c] for c in wir.CHANGES}, "phrases": {c: w["Phrase " + c] for c in wir.CHANGES},
+           "bars": {c: w["Bar " + c] for c in wir.CHANGES}, "days": wir.DAYS,
+           "swing": {"w": w["Row wider"], "c": w["Row calmer"], "a": w["Row about"]},
+           "lean": {"u": w["Row up"], "d": w["Row down"], "n": w["Row none"]},
+           "foot": w["List foot"]}
+    return json.dumps({"drivers": names, "dates": dates, "now": now or {}, "up": up, "wiw": wiw,
                        "stocks": dict(sorted(index.items(), key=lambda kv: kv[1]["n"].lower()))},
                       separators=(",", ":"))
 
@@ -1288,6 +1310,8 @@ def main() -> int:
         macro = {x["factor"]: x for x in links[key]["macro"]}
         co = v["cards"]["company"]
         has_wi = t in WI_DATA.get("companies", {})
+        if has_wi:
+            READY[t] = ready_for(t, name)
         card = coming_up_card(coming.get(t), market, today, name, v["broad_group"], macro, co, has_wi)
         write(out, f"stock/{slug(t)}/index.html", stock_page(v, name, updated, card, macro, sp[t], has_wi))
         if has_wi:
@@ -1299,6 +1323,9 @@ def main() -> int:
                     "w": co["label"] if co["state"] == "scored" else "",
                     "r": next_results(coming.get(t), today),
                     "e": {f: [sgn(x["exposure"]), sgn(x["effect"])] for f, x in macro.items()}}
+        if READY.get(t):
+            # What if, across your list (My list): each change's ready-made result.
+            index[t]["wi"] = {c: wir.compact(r) for c, r in READY[t].items()}
         for f, x in macro.items():
             if x.get("move") and f not in now:
                 now[f] = [f'{C["economy"][f + " now"]} {x["move"]}', x["move"]]
@@ -1308,7 +1335,7 @@ def main() -> int:
         scored += v["cards"]["company"]["state"] == "scored"
     listed.sort(key=lambda x: x[1].lower())
     tiles.sort(key=lambda x: x[1].lower())
-    write(out, "index.html", home_page(listed, tiles))
+    write(out, "index.html", home_page(listed, tiles, [(t, n, READY[t]) for t, n, _ in listed if READY.get(t)]))
     write(out, "all/index.html", all_page(listed))
     if MY_LIST:
         write(out, "my-list/index.html", my_list_page())

@@ -145,7 +145,8 @@ def main() -> int:
         text = page.locator("main").inner_text()
         hit = BANNED.search(text)
         check(hit is None, f"My list uses ranking or advice words: {hit.group(0) if hit else ''!r}")
-        check("rank or suggest anything to buy or sell" in text, "My list lost its line that it doesn't rank or suggest")
+        check("suggest anything to buy or sell" in text and "not by which is better to own" in text,
+              "My list lost its line that it doesn't suggest anything or rank what to own")
 
         # 6. Remove.
         first = page.locator(".wl.mine td.co a").first.inner_text()

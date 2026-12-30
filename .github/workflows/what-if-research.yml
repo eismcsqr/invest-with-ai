@@ -1,0 +1,100 @@
+name: What if model research
+
+# Research only (Dec 30 2026): tests cross-stock models and finer event
+# grading against the What if replay on each stock's own Sharadar prices.
+# Sharadar tables stay on the runner (personal licence, public repository);
+# only aggregate scores are committed to research/what_if_models/results/.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "claude/what-if-research"
+    paths:
+      - research/what_if_models/**.py
+      - research/what_if_llm/**
+      - research/what_if_models/tariff_grades.csv
+      - .github/workflows/what-if-research.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: what-if-research-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: python -m pip install -q numpy pandas lightgbm statsmodels
+
+      - name: Download Sharadar tables
+        env:
+          SHARADAR_API_KEY: ${{ secrets.SHARADAR_API_KEY }}
+        run: |
+          python - <<'PY'
+          import os, sys, time
+          sys.path.insert(0, "scripts")
+          import fetch_company_data as f
+          key = os.environ["SHARADAR_API_KEY"].strip()
+          for t in ("tickers", "fundamentals", "stocks"):
+              t0 = time.time()
+              p = f.download_table(t, key)
+              print(t, f"{p.stat().st_size / 1e6:,.0f} MB in {time.time() - t0:,.0f}s", flush=True)
+          PY
+
+      - name: Research run (stocks)
+        run: python research/what_if_models/research.py --panel stocks --raw raw/sharadar --out research/what_if_models/results
+
+      - name: Commit aggregate results
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/what_if_models/results/stocks.json research/what_if_models/results/stocks.txt || true
+          if git diff --cached --quiet; then echo "No results."; exit 0; fi
+          git commit -m "What if research: stock results ($(date -u +%Y-%m-%d))"
+          git checkout -- . && git clean -fdq -e raw/
+          for attempt in 1 2 3; do
+            if git push; then exit 0; fi
+            git pull --rebase
+          done
+          exit 1
+
+  llm-mapping-eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Free Workers AI allocation (10,000 neurons a day); 80 short calls.
+      - name: Map typed scenarios with Workers AI
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python research/what_if_llm/map_eval.py research/what_if_llm/map_eval_results.json
+      - name: Commit eval results
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/what_if_llm/map_eval_results.json || true
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "What if research: scenario mapping eval"
+          for attempt in 1 2 3; do
+            if git push; then exit 0; fi
+            git pull --rebase
+          done
+          exit 1

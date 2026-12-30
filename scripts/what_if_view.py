@@ -368,7 +368,7 @@ def method_picker(data: dict) -> str:
                     f'<span class="mn">{E(W[label])}{std}</span><span class="md">{E(W[desc].format(name=name))}</span>'
                     f'<span class="mt"><span class="tag2 {tag}">{E(word)}</span>{E(test)}</span></label>')
     return (f'<fieldset class="mpick" data-methods><legend id="wi-mp-h">{E(W["Method head"])}</legend>'
-            f'<p class="src">{E(W["Method src"])} {E(W["Method windows"])}</p>{"".join(rows)}'
+            f'<p class="msrc">{E(W["Method src"])} {E(W["Method windows"])}</p>{"".join(rows)}'
             f'<p class="mnote">{E(W["Method note"])}</p></fieldset>')
 
 

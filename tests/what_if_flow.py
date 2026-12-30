@@ -61,7 +61,14 @@ LAYOUT_JS = r"""
 () => {
   const out = [];
   const doc = document.documentElement;
-  if (doc.scrollWidth > doc.clientWidth + 1) out.push(`page scrolls sideways (${doc.scrollWidth} > ${doc.clientWidth})`);
+  if (doc.scrollWidth > doc.clientWidth + 1) {
+    // Name the widest things past the screen's edge, anywhere on the page.
+    const wide = [...document.body.querySelectorAll('*')].map(el => [el, el.getBoundingClientRect()])
+      .filter(([el, r]) => r.width > 0 && r.right > doc.clientWidth + 1)
+      .sort((a, b) => b[1].right - a[1].right).slice(0, 4)
+      .map(([el, r]) => `${el.tagName.toLowerCase()}.${String(el.className && el.className.baseVal !== undefined ? el.className.baseVal : el.className).split(' ')[0]} (${Math.round(r.left)} to ${Math.round(r.right)})`);
+    out.push(`page scrolls sideways (${doc.scrollWidth} > ${doc.clientWidth}): ${wide.join(', ')}`);
+  }
   const root = document.querySelector('[data-whatif]');
   root.querySelectorAll('*').forEach(el => {
     if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') return;
@@ -234,7 +241,12 @@ def main() -> int:
                     check([h.strip() for h in heads if h.strip()] == want, f"{step}: table headers {heads}, want {want}")
                     check(page.locator(f'[data-win] [data-w="{w}"]').get_attribute("aria-pressed") == "true",
                           f"{step}: switch doesn't show {w} picked")
+                    meth = Lw["picks"].get("method", "own")
                     for m in Lw["picks"]["market"]:
+                        if meth != "own":
+                            want_m = data["models"][meth]["changes"][m["key"]][m["dir"]]["steps"][m["step"]]["m"]
+                            check(m["info"]["m"] == want_m, f"{step}: {m['key']} replays moves from another way")
+                            continue
                         ch = data["changes"][m["key"]][m["dir"]]
                         tab = ch if w == "day" else ch["w"][w]
                         st_ = tab["steps"][m["step"]]

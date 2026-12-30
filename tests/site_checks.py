@@ -8,8 +8,8 @@ words. These checks hold the build to that:
 - every stock page is a company on the MVP list (config/mvp_list.csv), and
   at least --min-pages of them came out;
 - the home and all-companies pages say "tech" and list exactly the pages built;
-- every stock page has its sections (What can move this stock, Economy,
-  Business outlook, Product strategy, Financials), the indexes the list gives it under its name,
+- every stock page has its sections (Your experts and Wall Street, Business
+  and strategy, Moonshots, Economy, Analysts and investors), the indexes the list gives it under its name,
   and no [bracketed] placeholder text;
 - the first view of a stock page (everything outside the closed "More" parts,
   the price card and the footer) stays at or under --max-words;
@@ -30,7 +30,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MVP_LIST = ROOT / "config" / "mvp_list.csv"
-SECTIONS = ["Summary", "Economy", "Business and financials", "Product strategy", "Analysts and investors"]
+SECTIONS = ["Your experts and Wall Street", "Business and strategy", "Moonshots", "Economy", "Analysts and investors"]
 
 
 class FirstView(HTMLParser):
@@ -93,12 +93,12 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("dist", type=Path)
     ap.add_argument("--min-pages", type=int, default=70)
-    # The professional template approved Dec 17 (summary table, key numbers,
-    # Business and financials, Product strategy, Analysts and investors, each
-    # with its numbers up front) runs to about 780 words before anything is
-    # opened. Real companies' quotes run longer than the design's samples;
-    # the limit keeps pages near the design.
-    ap.add_argument("--max-words", type=int, default=900)
+    # The stock page rethink approved Dec 30 shows every expert's latest call
+    # in the open (29 rows, "No info" where an expert has none), next to the
+    # business lines with their quotes and the moonshots: about 2,000 to
+    # 2,600 words before anything is opened. The limit keeps pages near the
+    # design.
+    ap.add_argument("--max-words", type=int, default=3200)
     a = ap.parse_args()
     d = a.dist
     with MVP_LIST.open(newline="") as f:

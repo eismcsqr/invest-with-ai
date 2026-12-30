@@ -42,7 +42,7 @@ SHAPES = {
     "MSFT": (2011, 70.0, 0.10, 0.38, 8.4, {"rpo": 0.18, "lines": "microsoft"}),
     "CRM": (2011, 2.3, 0.24, 0.10, 0.9, {"rpo": 0.62, "lines": "bad_sum"}),   # booked jump: held
     "WMT": (2011, 440.0, 0.03, 0.045, 3.3, {"inventory": True, "lines": "places"}),
-    "CRWV": (2023, 0.23, 1.60, -0.05, 0.45, {"rpo": 1.5}),                     # short history
+    "CRWV": (2023, 0.23, 1.60, -0.05, 0.45, {"rpo": 1.5, "lines": "split"}),                     # short history
 }
 NO_DATA = {"ALAB"}
 LAST_FY = 2025        # fiscal years end Dec 31; Q1 to Q3 2026 are filed too
@@ -61,7 +61,11 @@ LINES = {
     # Two segments and a small remainder (Applied Materials), plus a member
     # whose label is only "Total" (Hewlett Packard Enterprise).
     "amat": [("Semiconductor Systems", 0.72), ("Applied Global Services", 0.24), ("Extra", 0.10)],
+    # A plain product-or-service split (Intuit's "Service" and "Product and
+    # other"), with reporting segments beside it that carry operating income.
+    "split": [("Service", 0.90), ("Product and other", 0.10)],
 }
+SPLIT_SEGMENTS = [("Cloud Platform", 0.70, 0.18), ("Managed Hosting", 0.30, -0.04)]
 LABELS = {"Extra": "Total"}
 REGIONS = [("US", 0.45), ("CN", 0.18), ("JP", 0.07), ("RestOfWorldMember", 0.30)]
 
@@ -227,6 +231,20 @@ def instance_xml(kind: str, total: float, start: dt.date, end: dt.date) -> bytes
                 context(f"L{i}_{yr}", s, e, "srt:ProductOrServiceAxis", mem)
             v = size * share * (1.0 if yr == "now" else 1 + 0.02 * (i - 2))
             facts.append(f'<us-gaap:Revenues contextRef="L{i}_{yr}" unitRef="usd" decimals="-6">{v:.0f}</us-gaap:Revenues>')
+            if kind == "nvidia":
+                # Operating income for each segment, so the page shows each
+                # line's margin (Automotive loses money).
+                m = {"Data Center": 0.62, "Gaming": 0.35, "Professional Visualization": 0.30, "Automotive": -0.12}[name]
+                facts.append(f'<us-gaap:OperatingIncomeLoss contextRef="L{i}_{yr}" unitRef="usd" decimals="-6">'
+                             f'{v * m:.0f}</us-gaap:OperatingIncomeLoss>')
+        if kind == "split":
+            for i, (name, share, m) in enumerate(SPLIT_SEGMENTS):
+                mem = "x:" + name.replace(" ", "") + "Member"
+                context(f"S{i}_{yr}", s, e, "us-gaap:StatementBusinessSegmentsAxis", mem)
+                v = size * share * (1.0 if yr == "now" else 1 + 0.05 * (1 - 2 * i))
+                facts.append(f'<us-gaap:Revenues contextRef="S{i}_{yr}" unitRef="usd" decimals="-6">{v:.0f}</us-gaap:Revenues>')
+                facts.append(f'<us-gaap:OperatingIncomeLoss contextRef="S{i}_{yr}" unitRef="usd" decimals="-6">'
+                             f'{v * m:.0f}</us-gaap:OperatingIncomeLoss>')
         if kind == "places":
             # The company's own axis for what it sells, named as Analog Devices names its
             # end-market axis (the word Customer in it doesn't make it a customer axis).
@@ -251,7 +269,8 @@ def instance_xml(kind: str, total: float, start: dt.date, end: dt.date) -> bytes
 def lab_xml(kind: str) -> bytes:
     """Labels for the made-up members (the real lab file gives the names shown)."""
     rows = []
-    for name, _ in LINES[kind]:
+    names = [n for n, _ in LINES[kind]] + ([n for n, _, _ in SPLIT_SEGMENTS] if kind == "split" else [])
+    for name in names:
         mem = "x_" + name.replace(",", "").replace(" ", "") + "Member"
         rows.append(f'<link:loc xlink:type="locator" xlink:href="x.xsd#{mem}" xlink:label="loc_{mem}"/>'
                     f'<link:label xlink:type="resource" xlink:label="lab_{mem}" '
@@ -309,6 +328,18 @@ def one(t: str, asof: dt.date) -> dict:
         res["strategy"] = ss.strategy(cik, [], (seg.get("lines") or {}).get("rows", []), asof)
     finally:
         ss.documents = real_documents
+    # The stock page rethink: the chief executive's latest revenue forecast
+    # from the earnings release, and who signed the latest certification.
+    if t == "NVDA":
+        res["strategy"]["guidance"] = {
+            "low": 104e9, "high": 108e9, "filed": (qend(asof.year, 3) + dt.timedelta(days=28)).isoformat(),
+            "url": ss.ARCHIVE.format(cik=int(cik), acc="000104581026000099", name="q3fy27pr.htm"),
+            "sentence": "Revenue is expected to be $106.0 billion, plus or minus 2%."}
+    checks = {"MSFT": "Satya Nadella", "CRM": "Brian Millham", "NVDA": "Jensen Huang"}
+    if t in checks:
+        res["ceo_check"] = {"form": "10-Q", "filed": (qend(asof.year, 3) + dt.timedelta(days=30)).isoformat(),
+                            "name": checks[t], "officer_change_after": "",
+                            "url": ss.ARCHIVE.format(cik=int(cik), acc="000000000026000102", name="ex31-1.htm")}
     return res
 
 
@@ -391,6 +422,17 @@ def check(by: dict, asof: dt.date) -> list[str]:
         sh = next((x.get("share") or 0 for x in (c.get("strategy") or {}).get("lines", []) if x["name"] == p), None)
         want(p is None or sh >= 10, f"{t} main push is a line with at least 10% of sales")
     want(not any("recognized" in x["quote"] for x in st["lines"]), "AAPL accounting sentences aren't quoted")
+    cw = by["CRWV"]["segments"]
+    cl = {r["name"]: r for r in (cw.get("lines") or {}).get("rows", [])}
+    want(set(cl) == {"Cloud Platform", "Managed Hosting"} and abs(cl["Cloud Platform"]["share"] - 70) < 0.5
+         and abs(cl["Cloud Platform"]["margin"] - 18) < 0.5 and (cw.get("lines_split") or {}).get("rows"),
+         f"CRWV: a Service / Product and other split gives way to the reporting segments, with margins: {list(cl)}")
+    nm = {r["name"]: r.get("margin") for r in (by["NVDA"]["segments"].get("lines") or {}).get("rows", [])}
+    want(nm.get("Data Center") is not None and abs(nm["Data Center"] - 62) < 0.5
+         and nm.get("Automotive") is not None and nm["Automotive"] < 0,
+         f"NVDA segment margins come from operating income by segment: {nm}")
+    want(all(r.get("margin") is None for r in (by["AAPL"]["segments"].get("lines") or {}).get("rows", [])),
+         "AAPL files no operating income by line, so no margins")
     nv = by["NVDA"]["segments"].get("lines") or {}
     want([r["name"] for r in nv.get("rows", [])][:1] == ["Data Center"],
          "NVDA segment lines read when tagged with the operating-segment axis too")
@@ -423,6 +465,48 @@ def check(by: dict, asof: dt.date) -> list[str]:
          f"Two segments covering 96% show with the rest as Other, and a member labeled Total is dropped: {an}")
     oth = next((r for r in am["lines"]["rows"] if r["name"] == "Other"), {}) if an else {}
     want(abs(oth.get("share", 0) - 4) < 0.5, f"Other is the remainder: {oth}")
+    # Quote picking on real 10-K wording (Dec 30 review): never a cost or
+    # definition sentence; a sentence saying what the line offers wins,
+    # even with a list after it.
+    # Item 1 often opens by pointing at Item 1A; the section runs to the
+    # Risk Factors heading, not to that first mention.
+    k = ("Item 1.\nBusiness\n3\nItem 1A.\nRisk Factors\n6\nItem 1.\nBusiness\nThis report has forward-looking "
+         "statements. See Item 1A of Part I, Risk Factors.\nWe offer cloud services to businesses of every size.\n"
+         "Item 1A.\nRisk Factors\nConsider these risks.")
+    want("cloud services" in ss.section(k, ss.ITEM1_START, ss.ITEM1_END),
+         "Item 1 runs past a mention of Item 1A to the Risk Factors heading")
+    emp = "Our employees are critical to our mission of being the most customer focused company anywhere."
+    aim = "We seek to be the most customer focused company in every market we serve."
+    want(ss.company_line({"text": emp + "\n" + aim}) == aim, "the company's own line is never about its staff")
+    both = ("Our Global Business Solutions and Consumer segments operate primarily in the United States "
+            "and sell primarily to customers there.")
+    mood = "These results were impacted by higher interest rates and a shift in consumer behavior."
+    gbs, con = ss.name_patterns("Global Business Solutions"), ss.name_patterns("Consumer")
+    want(ss.pick_quote({"text": both}, gbs, "Global Business Solutions", con[:1]) is None,
+         "a sentence that names two lines is never one line's quote")
+    want(ss.pick_quote({"text": mood}, con, "Consumer", gbs[:1]) is None,
+         "a one-word line name counts only capitalised (Consumer, not consumer behavior)")
+    for acct in ("Global Business Solutions segment revenue includes both Online Ecosystem and Desktop Ecosystem revenue.",
+                 "Our Global Business Solutions segment also operates primarily in the United States and abroad today."):
+        want(ss.pick_quote({"text": acct}, gbs, "Global Business Solutions", []) is None,
+             f"what a segment's revenue includes or where it operates is never its quote: {acct[:40]}")
+    pats = ss.name_patterns("AWS")
+    others = [ss.name_patterns(n)[0] for n in ("Online stores", "Third-party seller services", "Advertising services")]
+    cost = ("Sales and marketing costs include advertising and payroll and related expenses for personnel "
+            "engaged in marketing and selling activities, including sales commissions related to AWS.")
+    defn = "Customers are considered active on AWS when they have used the service in the last month."
+    offer = ("We serve developers and enterprises of all sizes, including start-ups, government agencies, and "
+             "academic institutions, through AWS, which offers a broad set of on-demand technology services, "
+             "including compute, storage, database, analytics, artificial intelligence and machine learning, "
+             "and other services.")   # Amazon's 10-K, 305 characters
+    ads = ("We provide advertising services to sellers, vendors, publishers, authors, and others, "
+           "through programs such as sponsored ads, display, and video advertising.")
+    want(ss.pick_quote({"text": ads}, ss.name_patterns("Advertising services"), "Advertising services",
+                       [ss.name_patterns("AWS")[0]]) == ads, "a sentence saying the company provides the line is picked")
+    want(ss.pick_quote({"text": cost + " " + defn}, pats, "AWS", others) is None,
+         "a cost sentence or a definition is never a line's quote")
+    want(ss.pick_quote({"text": cost + " " + defn + " " + offer}, pats, "AWS", others) == offer,
+         "the sentence saying what AWS offers is picked")
     return bad
 
 

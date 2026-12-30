@@ -109,6 +109,17 @@ jobs:
           # matching the company score, Your math, and every built page.
           python tests/what_if_check.py --data "$RUNNER_TEMP/what_if" --scores "$RUNNER_TEMP/sample" \
             --built "$RUNNER_TEMP/dist" --min-pages 6
+          # Stock page rethink evals (design approved Dec 30): peer movement,
+          # the chief executive's name and forecast, revenue guidance, the
+          # expert calls and moonshots files, then the built pages: business
+          # numbers against the filed segments, moonshots, every way back.
+          python tests/rethink_check.py --rules
+          python tests/rethink_check.py --built "$RUNNER_TEMP/dist" --sections "$RUNNER_TEMP/sections"
+          grep -q "Business and strategy" "$RUNNER_TEMP/dist/stock/NVDA/index.html"
+          grep -q 'class="moon"' "$RUNNER_TEMP/dist/stock/NVDA/index.html"
+          grep -q 'class="moon-empty"' "$RUNNER_TEMP/dist/stock/AAPL/index.html"
+          grep -q "Jensen Huang" "$RUNNER_TEMP/dist/stock/NVDA/index.html"
+          ! grep -q "Brian Millham\|Marc Benioff" "$RUNNER_TEMP/dist/stock/CRM/index.html"
 
       - name: Visual check (desktop and phone screenshots)
         run: |
@@ -120,7 +131,7 @@ jobs:
           python -m http.server 8000 --directory "$RUNNER_TEMP/dist" > /dev/null 2>&1 &
           sleep 2
           python tests/visual_check.py http://localhost:8000/ --out "$RUNNER_TEMP/shots" \
-            --page "" --page stock/AAPL/ --page stock/CRWV/ --page stock/ALAB/ --page how-it-works/ --page sources/ --page all/ \
+            --page "" --page stock/AAPL/ --page stock/NVDA/ --page stock/CRWV/ --page stock/ALAB/ --page how-it-works/ --page 404.html --page sources/ --page all/ \
             --page my-list/ --page "my-list/#AAPL,ALAB,CRM,CRWV,MSFT,NVDA" \
             --page stock/NVDA/what-if/ --page stock/CRWV/what-if/ --page stock/ALAB/what-if/
           # My list in the browser: list rules, counts against stocks.json,
@@ -130,6 +141,10 @@ jobs:
           python tests/what_if_flow.py http://localhost:8000/ --out "$RUNNER_TEMP/shots" \
             --page stock/NVDA/what-if/ --page stock/AAPL/what-if/ --page stock/MSFT/what-if/ \
             --page stock/CRWV/what-if/ --page stock/ALAB/what-if/
+          # Your score and getting around in the browser: picks and weights
+          # against a hand count, picks kept after reload and on another stock,
+          # What if and back, section links, the phone menu.
+          python tests/experts_flow.py http://localhost:8000/ --page stock/NVDA/ --other stock/MSFT/ --out "$RUNNER_TEMP/shots"
         env:
           PLAYWRIGHT: "1.49.1"
 

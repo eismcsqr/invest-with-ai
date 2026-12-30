@@ -164,7 +164,12 @@ ACCOUNTING = re.compile(r"\b(recogni[sz]\w*|performance obligations?|disaggregat
                         r"formerly|invoic\w*|deferred revenue|billings|amortization|true sales|"
                         r"(is|are|will be|has been|have been) (now )?reported|counted as|served as|gains and losses|"
                         r"interest and other income|financing solutions|reportable|hedg\w*|organized into|leases?|"
-                        r"cost of [\w ]{0,30}revenue|do(es)? not qualify|sold separately|we provide financing)\b", re.I)
+                        r"cost of [\w ]{0,30}revenue|do(es)? not qualify|sold separately|we provide financing|"
+                        r"(costs?|expenses?) (primarily )?(include|consist|are)|payroll|commissions?|"
+                        r"general and administrative|compensation|depreciation|fulfillment costs|"
+                        r"sales and marketing|research and development|in the (period|quarter|year) (incurred|earned)|"
+                        r"revenues? includes?|segment (also )?(operates|includes)|operates? primarily in|"
+                        r"primarily (to )?customers in)\b", re.I)
 PUSH_MIN_SHARE = 10   # percent of revenue a line needs to be called the main push
 HEDGE = re.compile(r"\b(could|might|may|risks?|uncertain\w*|adversely|forward-looking|cannot|"
                    r"compet\w*|lawsuit|litigation|we believe that our|no assurance|seasonal\w*)\b", re.I)
@@ -636,7 +641,7 @@ def segment_tables(instance: bytes, labels: dict[str, str]) -> dict:
     facts = defaultdict(dict)    # tag -> {(start, end, dims): value}
     for el in root.iter():
         t = local(el.tag)
-        if t not in REVENUE_TAGS or "us-gaap" not in el.tag:
+        if (t not in REVENUE_TAGS and t not in PROFIT_TAGS) or "us-gaap" not in el.tag:
             continue
         c = ctx.get(el.get("contextRef"))
         if not c or not (el.text or "").strip():
@@ -662,6 +667,22 @@ def segment_tables(instance: bytes, labels: dict[str, str]) -> dict:
             continue
         out["lines"] = got
         break
+    # A plain product-or-service split ("Service" and "Product and other" at
+    # Intuit) says little about the businesses: the reporting segments,
+    # when they add up, show them instead (Global Business Solutions,
+    # Consumer, Credit Karma...).
+    if out.get("lines") and all(GENERIC_SPLIT.match(r["name"].strip()) for r in out["lines"]["rows"]
+                                if r.get("member") != "_other"):
+        segs = _axis_table(facts, SEGMENT_AXIS, labels, [])
+        if segs and not geographic(segs["rows"]) and len(segs["rows"]) >= 2 \
+                and not all(GENERIC_SPLIT.match(r["name"].strip()) for r in segs["rows"]):
+            out["lines_split"] = {k: v for k, v in out["lines"].items()}
+            out["lines"] = segs
+    if out.get("lines"):
+        add_margins(out["lines"], facts)
+    seg = segment_margins(facts, labels)
+    if seg:
+        out["segment_margins"] = seg
     got = _axis_table(facts, "srt:StatementGeographicalAxis", labels)
     if got or out.get("regions_from_segments"):
         out["regions"] = got or out["regions_from_segments"]
@@ -671,6 +692,76 @@ def segment_tables(instance: bytes, labels: dict[str, str]) -> dict:
     if not out.get("lines"):
         out["axes"] = single[:12]
     return out
+
+
+PROFIT_TAGS = {"OperatingIncomeLoss"}
+SEGMENT_AXIS = "us-gaap:StatementBusinessSegmentsAxis"
+GENERIC_SPLIT = re.compile(r"^(products?|services?|products? and other|services? and other|products? and services?|"
+                           r"subscriptions?( and support)?|licen[cs]es?|maintenance|other|hardware|software)$", re.I)
+
+
+def _profit(facts: dict, span: tuple, axis: str, member: str) -> float | None:
+    for tag in PROFIT_TAGS:
+        v = facts.get(tag, {}).get((span[0], span[1], ((axis, member),)))
+        if v is not None:
+            return v
+    return None
+
+
+def add_margins(lines: dict, facts: dict) -> None:
+    """Each business line's operating margin over the same stretch, where the
+    filing reports operating income for that same member (segments usually
+    do; product lines usually don't)."""
+    span = (d(lines["start"]), d(lines["end"]))
+    for r in lines["rows"]:
+        if r.get("member") in (None, OTHER_MEMBER) or not r.get("value"):
+            continue
+        op = _profit(facts, span, lines["axis"], r["member"])
+        if op is not None:
+            r["margin"] = round(op / r["value"] * 100, 1)
+
+
+def segment_margins(facts: dict, labels: dict) -> dict | None:
+    """Operating margin of each reported segment (the segment axis), for when
+    the business lines shown are product lines that carry no profit of their
+    own (Nvidia's four markets against its two segments)."""
+    best = None
+    for tag in TAGS["revenue"]:
+        rev = facts.get(tag) or {}
+        by_span = defaultdict(dict)
+        for (s0, e0, dims), v in rev.items():
+            if len(dims) == 1 and dims[0][0] == SEGMENT_AXIS and dims[0][1] != "typed" \
+                    and not DROP_MEMBERS.search(dims[0][1]):
+                op = _profit(facts, (s0, e0), SEGMENT_AXIS, dims[0][1])
+                if op is not None and v > 0:
+                    by_span[(s0, e0)][dims[0][1]] = (v, op)
+        for span, mem in by_span.items():
+            if len(mem) < 2:
+                continue
+            key = (span[1], days(*span))
+            if best is None or key > best[0]:
+                best = (key, span, mem)
+    if not best:
+        return None
+    _, span, mem = best
+    total = sum(v for v, _ in mem.values())
+
+    def year_before(m):
+        # The same segment's revenue for the same span a year earlier.
+        for tag in TAGS["revenue"]:
+            for (s0, e0, dims), v in (facts.get(tag) or {}).items():
+                if len(dims) == 1 and dims[0] == (SEGMENT_AXIS, m) and v > 0 \
+                        and abs((span[0] - s0).days - 365) <= 10 and abs((span[1] - e0).days - 365) <= 10:
+                    return v
+        return None
+
+    rows = []
+    for m, (v, op) in sorted(mem.items(), key=lambda kv: -kv[1][0]):
+        prev = year_before(m)
+        rows.append({"name": member_name(m, labels), "member": m, "margin": round(op / v * 100, 1),
+                     "value": v, "share": round(v / total * 100, 1),
+                     "growth": (v / prev - 1) * 100 if prev else None})
+    return {"start": span[0].isoformat(), "end": span[1].isoformat(), "rows": rows}
 
 
 PRODUCT_AXIS = re.compile(r"product|endmarket|market|platform|business|service|category|segment|"
@@ -853,6 +944,10 @@ def norm(s: str) -> str:
     return re.sub(r"\s+", " ", s.replace("’", "'").replace("“", '"').replace("”", '"')).strip()
 
 
+ITEM1_START = r"\bItem\s*1\.?\s*[-–—:.]?\s*Business\b"
+ITEM1_END = r"\bItem\s*1A\.?\s*[-–—:.]?\s*Risk\s+Factors"
+
+
 def section(text: str, start_rx: str, end_rx: str) -> str:
     """The longest stretch from a heading to the next one (the table of
     contents gives a short one)."""
@@ -895,7 +990,7 @@ def documents(cik: str, fl: list[dict], today: dt.date) -> list[dict]:
     if q:
         body = fetch(doc_url(cik, q["accessionNumber"], q["primaryDocument"]))
         if body:
-            t = section(page_text(body), r"\bItem\s*2\.?\s*[-–—:.]?\s*Management", r"\bItem\s*3\.?\s")
+            t = section(page_text(body), r"\bItem\s*2\.?\s*[-–—:.]?\s*Management", r"\bItem\s*3\.?\s*[-–—:.]?\s*Quantitative")
             if t:
                 docs.append({"kind": "10-Q", "filed": q["filingDate"],
                              "url": doc_url(cik, q["accessionNumber"], q["primaryDocument"]), "text": t})
@@ -904,7 +999,9 @@ def documents(cik: str, fl: list[dict], today: dt.date) -> list[dict]:
         body = fetch(doc_url(cik, k["accessionNumber"], k["primaryDocument"]))
         if not body:
             continue
-        t = section(page_text(body), r"\bItem\s*1\.?\s*[-–—:.]?\s*Business\b", r"\bItem\s*1A\.?")
+        # The end is the Risk Factors heading itself: Item 1 often opens with
+        # "See Item 1A of Part I", which used to end the section at once.
+        t = section(page_text(body), ITEM1_START, ITEM1_END)
         if t:
             docs.append({"kind": "10-K" if i == 0 else "10-K last year", "filed": k["filingDate"],
                          "url": doc_url(cik, k["accessionNumber"], k["primaryDocument"]), "text": t})
@@ -915,6 +1012,7 @@ def name_patterns(name: str) -> list[re.Pattern]:
     """How a business line's name can show in the text: the whole name, or
     its first part ("Wearables, Home and Accessories" -> "Wearables")."""
     base = re.sub(r"\b(segment|revenue|revenues|net sales|products?)\b", "", name, flags=re.I).strip(" ,&-")
+    base = re.sub(r"^(and|or)\s+", "", base, flags=re.I).strip(" ,&-")   # "Product and other" -> "other"
     forms = [name, base]
     first = re.split(r",| and | & ", base)[0].strip()
     if len(first) >= 4:
@@ -929,13 +1027,16 @@ def name_patterns(name: str) -> list[re.Pattern]:
     for f in forms:
         if f and f.lower() not in seen and f.lower() not in GENERIC_LINES:
             seen.add(f.lower())
-            flags = 0 if any(ch.isupper() for ch in f[1:]) or f.isupper() else re.I
+            # A one-word name ("Consumer") counts only capitalised, so
+            # "consumer behavior" isn't about Intuit's Consumer segment.
+            one_word = " " not in f.strip()
+            flags = 0 if any(ch.isupper() for ch in f[1:]) or f.isupper() or one_word else re.I
             out.append(re.compile(r"(?<![\w-])" + re.escape(f) + r"(?![\w-])", flags))
     return out
 
 
-def quotable(s: str, allowed_digits: str = "") -> bool:
-    if not 50 <= len(s) <= 300 or not s.endswith("."):
+def quotable(s: str, allowed_digits: str = "", max_len: int = 300) -> bool:
+    if not 50 <= len(s) <= max_len or not s.endswith("."):
         return False
     if "$" in s or "%" in s or "?" in s or HEDGE.search(s):
         return False
@@ -974,6 +1075,9 @@ def serves(text: str, pats: list[re.Pattern]) -> list[str]:
 
 # A product-by-product description ("•Fibre Channel Products: We provide...",
 # "Automotive – manufactures ...") says what a line is, not where it's headed.
+# A sentence that defines a term ("Customers are considered active when...")
+# says nothing about where the line is headed.
+DEFINES = re.compile(r"\b(are|is) (considered|defined|deemed)\b|\bwe (define|consider|refer to)\b|\brefers? to\b", re.I)
 DEFINITION = re.compile(r"^\s*(•|[-*]\s|[A-Z][\w&,/ ]{0,60}\s[–—-]\s|[A-Z][\w&/ ]{0,40}:\s)")
 
 
@@ -988,6 +1092,20 @@ def in_list(s: str, pats: list[re.Pattern]) -> bool:
     return False
 
 
+DESCRIBES = r",? (which |that )?(now )?(offers?|provides?|delivers?|helps?|enables?|serves?|lets?|gives?)\b"
+
+
+OFFER_VERB = r"\b(we|our company) (also )?(now )?(offer|provide|deliver|sell|operate|build)s? (our )?"
+
+
+def describes(s: str, pats: list[re.Pattern]) -> bool:
+    """The line's name is the subject of what it offers ("AWS, which offers
+    a broad set of...") or what the company offers ("we provide advertising
+    services to..."): about this line even when a list follows."""
+    return any(re.search(p.pattern + DESCRIBES, s, p.flags | re.I) or
+               re.search(OFFER_VERB + p.pattern, s, p.flags | re.I) for p in pats)
+
+
 def pick_quote(doc: dict, pats: list[re.Pattern], name: str,
                others: list[re.Pattern] = (), used: set = frozenset()) -> str | None:
     """The sentence that best says where this line is headed. A sentence that
@@ -995,19 +1113,26 @@ def pick_quote(doc: dict, pats: list[re.Pattern], name: str,
     the company sells isn't about this line, and no two lines share a quote."""
     best, best_score = None, -1
     for s in sentences(doc["text"]):
-        if s in used or not any(p.search(s) for p in pats) or not quotable(s, name):
+        if s in used or not any(p.search(s) for p in pats):
             continue
-        if sum(1 for p in others if p.search(s)) >= 2:
+        desc = describes(s, pats)
+        # A sentence saying what the line offers may run a little longer
+        # (Amazon's AWS sentence is 305 characters).
+        if not quotable(s, name, 340 if desc else 300):
             continue
-        if s.count(",") >= 3 and direction(s, name) == SAME_COURSE:
+        # A sentence that names another line too ("Our Global Business
+        # Solutions and Consumer segments operate...") is about both.
+        if any(p.search(s) for p in others):
             continue
-        if s.count(",") >= 2 and in_list(s, pats):
+        if not desc and s.count(",") >= 3 and direction(s, name) == SAME_COURSE:
             continue
-        if DEFINITION.match(s):
+        if not desc and s.count(",") >= 2 and in_list(s, pats):
+            continue
+        if DEFINITION.match(s) or DEFINES.search(s):
             continue
         if ACCOUNTING.search(s):
             continue
-        score = (3 if direction(s, name) != SAME_COURSE else 0) + \
+        score = (3 if direction(s, name) != SAME_COURSE else 0) + (2 if desc else 0) + \
                 (2 if any(rx.search(s) for _, rx in CUSTOMER_RE) else 0) + \
                 (1 if re.search(r"\b(we|our|the company)\b", s, re.I) else 0)
         if score > best_score:
@@ -1017,10 +1142,12 @@ def pick_quote(doc: dict, pats: list[re.Pattern], name: str,
 
 def company_line(doc: dict) -> str | None:
     head = doc["text"][:12000]
-    for rx in (r"\b(strategy|mission|our purpose|our goal|we aim)\b",
+    for rx in (r"\b(strategy|mission|our purpose|our goal|we aim|we seek to|we strive to)\b",
                r"\b(designs?|develops?|provides?|offers?|delivers?|builds?)\b"):
         for s in sentences(head):
-            if re.search(rx, s, re.I) and quotable(s) and len(s) <= 260:
+            # Never a line about staff or hiring (Amazon: "Our employees are
+            # critical to our mission...").
+            if re.search(rx, s, re.I) and quotable(s) and len(s) <= 260 and not re.search(r"\b(employ\w*|talent|workforce|hiring)\b", s, re.I):
                 return s
     return None
 
@@ -1080,7 +1207,36 @@ def strategy(cik: str, fl: list[dict], lines: list[dict], today: dt.date) -> dic
     big = [x for x in out["lines"] if x["fresh"] and (x.get("share") or 0) >= PUSH_MIN_SHARE]
     push = next((x for x in big if x["tag"] != SAME_COURSE), None) or (big[0] if big else None)
     out["push"] = {"name": push["name"], "tag": push["tag"]} if push else None
+    rel = next((x for x in docs if x["kind"] == "release"), None)
+    if rel:
+        import guidance as gd
+        g = gd.release_guidance(rel["text"], sentences)
+        if g:
+            out["guidance"] = dict(g, filed=rel["filed"], url=rel["url"])
     out["_texts"] = {x["url"]: x["text"] for x in docs}
+    return out
+
+
+def ceo_check(cik: str, fl: list[dict]) -> dict:
+    """Who signs the latest 10-Q or 10-K as principal executive officer
+    (exhibit 31.1), and whether an 8-K about officers (item 5.02) came after
+    it: a second source for the chief executive's name."""
+    per = next((f for f in fl if f["form"] in ("10-Q", "10-K")), None)
+    if not per:
+        return {}
+    names = filing_files(cik, per["accessionNumber"])
+    ex = sorted(n for n in names if re.search(r"ex[-_]?31[-_.]?0?1", n, re.I) and n.lower().endswith((".htm", ".html", ".txt")))
+    out = {"form": per["form"], "filed": per["filingDate"], "name": ""}
+    if ex:
+        body = fetch(doc_url(cik, per["accessionNumber"], ex[0]))
+        if body:
+            import guidance as gd
+            out["name"] = gd.certifier(page_text(body))
+            out["url"] = doc_url(cik, per["accessionNumber"], ex[0])
+    later = [f for f in fl if f["form"] == "8-K" and "5.02" in (f.get("items") or "")
+             and f["filingDate"] > per["filingDate"]]
+    if later:
+        out["officer_change_after"] = later[0]["filingDate"]
     return out
 
 
@@ -1101,6 +1257,7 @@ def one(row: dict, today: dt.date) -> dict:
         res["segments"] = seg
         lines = (seg.get("lines") or {}).get("rows", [])
         res["strategy"] = strategy(cik, fl, lines, today)
+        res["ceo_check"] = ceo_check(cik, fl)
     except Exception as e:       # noqa: BLE001
         res["errors"].append(f"filings: {type(e).__name__}: {e}")
     return res
@@ -1156,6 +1313,10 @@ def main() -> int:
         f"product strategy, at least one fresh line: "
         f"{count(lambda r: any(x['fresh'] for x in (r.get('strategy') or {}).get('lines', [])))}",
         f"company-wide quote: {count(lambda r: bool((r.get('strategy') or {}).get('company')))}",
+        f"segment margins on lines: {count(lambda r: any('margin' in x for x in ((r.get('segments') or {}).get('lines') or {}).get('rows', [])))}",
+        f"segment margins, reported segments: {count(lambda r: bool((r.get('segments') or {}).get('segment_margins')))}",
+        f"revenue guidance in the latest release: {count(lambda r: bool((r.get('strategy') or {}).get('guidance')))}",
+        f"chief executive certification read: {count(lambda r: bool((r.get('ceo_check') or {}).get('name')))}",
     ]
     for word in ("Improving", "Steady", "Weakening"):
         summary.append(f"outlook {word}: {count(lambda r, w=word: (r.get('outlook') or {}).get('word') == w)}")

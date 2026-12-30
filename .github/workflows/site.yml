@@ -58,6 +58,14 @@ on:
       - tests/analyst_check.py
       - tests/sections_check.py
       - tests/sections_review.py
+      - scripts/rethink_view.py
+      - scripts/guidance.py
+      - data/experts/**
+      - config/moonshots.json
+      - config/ceo_overrides.csv
+      - tests/rethink_check.py
+      - tests/moonshots_check.py
+      - tests/experts_flow.py
       - .github/workflows/site.yml
 
 permissions:
@@ -215,6 +223,23 @@ jobs:
         if: ${{ !cancelled() && steps.build_site.outcome == 'success' }}
         run: python tests/sections_check.py dist raw/sections --min-financials 0.9
 
+      # Stock page rethink evals on the real data (design approved Dec 30):
+      # the rules, then every built page: business numbers against the filed
+      # segments, moonshots, chief executive names only where the company's
+      # own certification (or a checked source) agrees, every way back.
+      - name: Check the stock page rethink
+        if: ${{ !cancelled() && steps.build_site.outcome == 'success' }}
+        run: |
+          python tests/rethink_check.py --rules
+          python tests/rethink_check.py --built dist --sections raw/sections
+
+      # Every moonshot quote word for word in its filing on sec.gov.
+      - name: Check the moonshots against their filings
+        if: ${{ !cancelled() }}
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python tests/moonshots_check.py
+
       # The repo is public, so its run artifacts can be downloaded by anyone
       # signed in to GitHub. Once the pages can hold analyst ratings (free,
       # personal-use plans), the built site is locked with the ratings key
@@ -314,7 +339,7 @@ jobs:
           fi
           for i in 1 2 3 4 5 6; do
             if curl -fsS "${auth[@]}" "$URL/" | grep -q "Understand any tech stock" && \
-               curl -fsS "${auth[@]}" "$URL/stock/AAPL/" | grep -q "Product strategy"; then
+               curl -fsS "${auth[@]}" "$URL/stock/AAPL/" | grep -q "Business and strategy"; then
               echo "Site is up at $URL"; exit 0
             fi
             sleep 10
@@ -407,6 +432,7 @@ jobs:
           python tests/visual_check.py "$URL/" --out shots \
             --page "" --page stock/GOOGL/ --page stock/NVDA/ --page stock/AAPL/ \
             --page stock/MSFT/ --page stock/CRWV/ --page stock/ALAB/ \
+            --page stock/AMZN/ --page stock/INTU/ --page stock/FICO/ --page stock/META/ \
             --page how-it-works/ --page sources/ --page all/ \
             --page my-list/ --page "my-list/#AAPL,AMZN,GOOGL,MSFT,NVDA" \
             --page stock/NVDA/what-if/ --page stock/AAPL/what-if/ --page stock/CRWV/what-if/ \
@@ -415,6 +441,8 @@ jobs:
           python tests/what_if_flow.py "$URL/" --out shots \
             --page stock/NVDA/what-if/ --page stock/AAPL/what-if/ --page stock/CRWV/what-if/ \
             --page stock/ALAB/what-if/ --page stock/MSFT/what-if/
+          # Your score and getting around on the real pages.
+          python tests/experts_flow.py "$URL/" --page stock/NVDA/ --other stock/AMZN/ --out shots
 
       - name: Add the sections data to the screenshots
         if: always()

@@ -52,5 +52,5 @@
   "runnote": "2 changes on",
   "plain": "On past days like these, Nvidia's middle result was {mid}, and 8 in 10 replays landed between {range}. On ordinary days that range was {ord_range}. The replays fell {fell} of the time. This shows how the stock moved on days like these, not what it will do next."
  },
- "note": "No way here predicts which way the stock goes: in every test the middle result did no better than guessing no change, so the page doesn't show a lean."
+ "note": "None of these ways reliably tells which way the stock goes: in the tests, the middle result did no better than guessing no change."
 }

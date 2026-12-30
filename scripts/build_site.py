@@ -1221,6 +1221,13 @@ def main() -> int:
     if SECTION_DATA:
         by_t = {t: SECTION_DATA.get(t) or SECTION_DATA.get(t.replace("-", ".")) for t in sp}
         PEERS.update(rv.peer_table(by_t, sp, {t: r["name"] for t, r in sp.items()}))
+        recs, _, over = rv.load_ceo()
+        named, left = [], []
+        for t in sp:
+            n, how = rv.ceo_name(t, recs, over, (by_t.get(t) or {}).get("ceo_check"))
+            (named if n else left).append(f"{t} ({how})" if not n else f"{t} {n} ({how})")
+        print(f"::notice title=Chief executive names::{len(named)} named: {'; '.join(named)}%0A"
+              f"{len(left)} left out: {'; '.join(left)}")
         print(f"Peer movement for {sum(1 for x in PEERS.values() if x.get('state') != 'none')} companies "
               f"({sum(1 for x in PEERS.values() if x.get('state') == 'named')} against peers named one by one)")
     flags = json.loads(a.flags.read_text(encoding="utf-8")) if a.flags.exists() else {}

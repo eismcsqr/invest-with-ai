@@ -89,6 +89,9 @@ def ver(name):
     """A short content hash for an asset, added to its address so a browser
     fetches the new file as soon as it changes (assets are cached an hour)."""
     return hashlib.sha256((ASSETS / name).read_bytes()).hexdigest()[:10]
+# Each build's own tag on assets/stocks.json, which My list and search fetch:
+# a new build's data shows at once instead of after the hour assets are cached.
+BUILD_TAG = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%d%H%M%S")
 LAUNCH = dt.date(2026, 12, 4)       # "Last updated" on Terms
 PRIVACY_UPDATED = dt.date(2026, 12, 23)  # My list (kept in the browser)
 MY_LIST = True    # design approved Dec 23 (private site, so the legal-read hold is lifted)
@@ -211,7 +214,7 @@ def page(title: str, body: str, depth: int, desc: str = "", root: str | None = N
 <link rel="stylesheet" href="{up}assets/site.css?v={ver("site.css")}">
 <link rel="stylesheet" href="{up}assets/price-chart.css?v={ver("price-chart.css")}">
 </head>
-<body data-root="{up}" {msgs}>
+<body data-root="{up}" data-build="{BUILD_TAG}" {msgs}>
 <a class="skip" href="#main">{E(EP["Skip link"])}</a>
 <div class="topband"><div class="wrap"><span>{E(EP["Top band: coverage"])}</span><span>{E(EP["Top band: learning"])}</span></div></div>
 <header class="site-h"><div class="wrap">

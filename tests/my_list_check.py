@@ -126,6 +126,13 @@ def main() -> int:
         if ("doesn\\u2019t suggest anything to buy or sell" not in m.group(1)
                 or "not by which is better to own" not in m.group(1)):
             bad.append("site.js: My list lost its line that it doesn't suggest anything or rank what to own")
+    # A new build's stocks.json loads at once: pages carry the build's tag and
+    # site.js asks for stocks.json with it (assets are cached an hour).
+    if "'assets/stocks.json' + (build ? '?v=' + build : '')" not in js:
+        bad.append("site.js: stocks.json is fetched without the build's tag, so a new build's data can wait an hour")
+    for page in ("index.html", "my-list/index.html"):
+        if not re.search(r'<body[^>]* data-build="\d{14}"', (dist / page).read_text(encoding="utf-8")):
+            bad.append(f"{page}: no build tag on the page")
     if "var MAX = 10;" not in js:
         bad.append("site.js: My list should hold at most 10 stocks")
     for page, words in (("privacy", "My list"), ("how-it-works", "My list")):

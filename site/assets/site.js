@@ -24,7 +24,9 @@
 
   function data() {
     if (!dataP) {
-      dataP = fetch(root + 'assets/stocks.json', { credentials: 'same-origin' })
+      // The build's tag makes a new build's data load at once (assets are cached an hour).
+      var build = (document.body && document.body.getAttribute('data-build')) || '';
+      dataP = fetch(root + 'assets/stocks.json' + (build ? '?v=' + build : ''), { credentials: 'same-origin' })
         .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
     }
     return dataP;

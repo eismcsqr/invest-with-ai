@@ -1,0 +1,81 @@
+name: What if picker review screenshots
+
+# Review only (Dec 30 2026): builds the sample site from the picker branch
+# (PR 60, read only), runs its What if browser flow at desktop and phone
+# widths, and commits a few of the flow's screenshots to
+# research/what_if_design/pr60_shots/ so they can be looked at by hand.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "claude/what-if-research"
+    paths:
+      - research/what_if_design/pr60_shots/REQUEST
+      - .github/workflows/what-if-pr-shots.yml
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build the sample site from PR 60's code
+        run: |
+          git fetch -q origin claude/what-if-models
+          git worktree add -q "$RUNNER_TEMP/pr" FETCH_HEAD
+          cd "$RUNNER_TEMP/pr"
+          python -m pip install --quiet numpy==2.5.3 pandas==3.0.5 scikit-learn==1.10.0 lightgbm==4.7.0 "playwright==1.49.1" "pillow==11.0.0"
+          T="$RUNNER_TEMP/s"
+          python tests/site_sample.py "$T/sample" > /dev/null
+          python tests/sections_sample.py "$T/sections" > /dev/null
+          python tests/market_sample.py "$T/market" > /dev/null
+          python tests/analyst_sample.py "$T/analysts" > /dev/null
+          python tests/what_if_sample.py "$T/what_if_cache" > /dev/null
+          python scripts/what_if_data.py --scores "$(ls "$T"/sample/company_scores_*.csv)" \
+            --sections "$T/sections" --cache "$T/what_if_cache" --out "$T/what_if"
+          python tests/what_if_models_sample.py "$T/models_raw"
+          python scripts/what_if_models.py --raw "$T/models_raw" --out "$T/what_if" --cap 200000
+          python scripts/build_site.py --scores "$(ls "$T"/sample/company_scores_*.csv)" \
+            --sections "$T/sections" --market "$T/market" --analysts "$T/analysts" --show-ratings \
+            --what-if "$T/what_if" --out "$T/dist" --min-pages 4 --min-scored 3 > /dev/null
+      - name: Flow and screenshots
+        run: |
+          python -m playwright install --with-deps chromium > /dev/null
+          python -m http.server 8000 --directory "$RUNNER_TEMP/s/dist" > /dev/null 2>&1 &
+          sleep 2
+          cd "$RUNNER_TEMP/pr"
+          python tests/what_if_flow.py http://localhost:8000/ --out "$RUNNER_TEMP/shots" \
+            --page stock/NVDA/what-if/ --page stock/ALAB/what-if/ || echo "flow found problems (see above)"
+      - name: Commit screenshots
+        run: |
+          D=research/what_if_design/pr60_shots
+          mkdir -p "$D"
+          rm -f "$D"/*.png
+          for f in "$RUNNER_TEMP"/shots/flow-whatif-{NVDA,ALAB}-{desktop,phone}-{1-before,2-run,5-similar,5-model}.png; do
+            [ -f "$f" ] && cp "$f" "$D/"
+          done
+          python - "$D" <<'PY'
+          import sys
+          from pathlib import Path
+          from PIL import Image
+          for p in Path(sys.argv[1]).glob("*.png"):
+              im = Image.open(p)
+              if im.height > 6000:
+                  im.crop((0, 0, im.width, 6000)).save(p)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$D"
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "What if picker: review screenshots (PR 60)"
+          for attempt in 1 2 3; do
+            if git push; then exit 0; fi
+            git pull --rebase
+          done
+          exit 1

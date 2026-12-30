@@ -1,0 +1,54 @@
+name: What if scenario mapping eval (open model)
+
+# Research only (Dec 30 2026). The "type your own scenario" idea: a language
+# model turns typed words into the What if page's tested changes. While the
+# Cloudflare key can't run Workers AI, this runs the same prompt and the same
+# 40 scenarios on an open model (Qwen 2.5 7B Instruct, Apache 2.0) on the
+# runner's CPU. Free; nothing leaves GitHub but the model download.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "claude/what-if-research"
+    paths:
+      - research/what_if_llm_open/**
+      - .github/workflows/what-if-llm-eval.yml
+
+permissions:
+  contents: write
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install llama.cpp bindings and fetch the model
+        run: |
+          python -m pip install -q huggingface_hub
+          python -m pip install -q llama-cpp-python --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+          python - <<'PY'
+          from huggingface_hub import hf_hub_download
+          for f in ("qwen2.5-7b-instruct-q4_k_m-00001-of-00002.gguf", "qwen2.5-7b-instruct-q4_k_m-00002-of-00002.gguf"):
+              print(hf_hub_download("Qwen/Qwen2.5-7B-Instruct-GGUF", f, local_dir="models"))
+          PY
+      - name: Map typed scenarios with the open model
+        env:
+          LOCAL_MODEL: models/qwen2.5-7b-instruct-q4_k_m-00001-of-00002.gguf
+        run: python research/what_if_llm_open/map_eval.py research/what_if_llm_open/map_eval_open_model.json
+      - name: Commit eval results
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/what_if_llm_open/map_eval_open_model.json || true
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "What if research: scenario mapping eval (open model)"
+          for attempt in 1 2 3; do
+            if git push; then exit 0; fi
+            git pull --rebase
+          done
+          exit 1

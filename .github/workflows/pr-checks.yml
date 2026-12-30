@@ -42,6 +42,10 @@ jobs:
       - name: Analyst ratings checks
         run: python tests/analyst_check.py
 
+      # The What if ways (Similar stocks, Learning model) need these.
+      - name: What if model libraries
+        run: python -m pip install --quiet numpy==2.5.3 pandas==3.0.5 scikit-learn==1.10.0 lightgbm==4.7.0
+
       - name: Site builds on sample data
         run: |
           python tests/site_sample.py "$RUNNER_TEMP/sample"
@@ -61,6 +65,11 @@ jobs:
           python tests/what_if_sample.py "$RUNNER_TEMP/what_if_cache"
           python scripts/what_if_data.py --scores "$(ls "$RUNNER_TEMP"/sample/company_scores_*.csv)" \
             --sections "$RUNNER_TEMP/sections" --cache "$RUNNER_TEMP/what_if_cache" --out "$RUNNER_TEMP/what_if"
+          # What if ways (picker design approved Dec 30): made-up tables for
+          # 44 stocks, then the Similar stocks and Learning model ways, built
+          # before 2010 and checked on later days, next to the What if data.
+          python tests/what_if_models_sample.py "$RUNNER_TEMP/models_raw"
+          python scripts/what_if_models.py --raw "$RUNNER_TEMP/models_raw" --out "$RUNNER_TEMP/what_if" --cap 200000
           python scripts/build_site.py --scores "$(ls "$RUNNER_TEMP"/sample/company_scores_*.csv)" \
             --sections "$RUNNER_TEMP/sections" --market "$RUNNER_TEMP/market" \
             --analysts "$RUNNER_TEMP/analysts" --show-ratings --what-if "$RUNNER_TEMP/what_if" \
@@ -109,6 +118,9 @@ jobs:
           # matching the company score, Your math, and every built page.
           python tests/what_if_check.py --data "$RUNNER_TEMP/what_if" --scores "$RUNNER_TEMP/sample" \
             --built "$RUNNER_TEMP/dist" --min-pages 6
+          # What if ways evals: shape, same steps as the page, verdicts
+          # against their numbers, the stretch, and every built picker.
+          python tests/what_if_models_check.py --data "$RUNNER_TEMP/what_if" --built "$RUNNER_TEMP/dist" --min-companies 4
           # Stock page rethink evals (design approved Dec 30): peer movement,
           # the chief executive's name and forecast, revenue guidance, the
           # expert calls and moonshots files, then the built pages: business

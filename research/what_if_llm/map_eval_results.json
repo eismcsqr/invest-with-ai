@@ -12,7 +12,7 @@
    "sizes_right": "0 of 40",
    "not_covered_right": "0 of 40",
    "changes_and_flags_right": "0 of 40",
-   "median_seconds": 0.25,
+   "median_seconds": 0.1,
    "cases": [
     {
      "text": "What if the Fed hikes by half a point next month?",
@@ -39,7 +39,7 @@
    "sizes_right": "0 of 40",
    "not_covered_right": "0 of 40",
    "changes_and_flags_right": "0 of 40",
-   "median_seconds": 0.24,
+   "median_seconds": 0.06,
    "cases": [
     {
      "text": "What if the Fed hikes by half a point next month?",

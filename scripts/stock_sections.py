@@ -636,7 +636,7 @@ def segment_tables(instance: bytes, labels: dict[str, str]) -> dict:
     facts = defaultdict(dict)    # tag -> {(start, end, dims): value}
     for el in root.iter():
         t = local(el.tag)
-        if t not in REVENUE_TAGS or "us-gaap" not in el.tag:
+        if (t not in REVENUE_TAGS and t not in PROFIT_TAGS) or "us-gaap" not in el.tag:
             continue
         c = ctx.get(el.get("contextRef"))
         if not c or not (el.text or "").strip():
@@ -662,6 +662,11 @@ def segment_tables(instance: bytes, labels: dict[str, str]) -> dict:
             continue
         out["lines"] = got
         break
+    if out.get("lines"):
+        add_margins(out["lines"], facts)
+    seg = segment_margins(facts, labels)
+    if seg:
+        out["segment_margins"] = seg
     got = _axis_table(facts, "srt:StatementGeographicalAxis", labels)
     if got or out.get("regions_from_segments"):
         out["regions"] = got or out["regions_from_segments"]
@@ -671,6 +676,59 @@ def segment_tables(instance: bytes, labels: dict[str, str]) -> dict:
     if not out.get("lines"):
         out["axes"] = single[:12]
     return out
+
+
+PROFIT_TAGS = {"OperatingIncomeLoss"}
+SEGMENT_AXIS = "us-gaap:StatementBusinessSegmentsAxis"
+
+
+def _profit(facts: dict, span: tuple, axis: str, member: str) -> float | None:
+    for tag in PROFIT_TAGS:
+        v = facts.get(tag, {}).get((span[0], span[1], ((axis, member),)))
+        if v is not None:
+            return v
+    return None
+
+
+def add_margins(lines: dict, facts: dict) -> None:
+    """Each business line's operating margin over the same stretch, where the
+    filing reports operating income for that same member (segments usually
+    do; product lines usually don't)."""
+    span = (d(lines["start"]), d(lines["end"]))
+    for r in lines["rows"]:
+        if r.get("member") in (None, OTHER_MEMBER) or not r.get("value"):
+            continue
+        op = _profit(facts, span, lines["axis"], r["member"])
+        if op is not None:
+            r["margin"] = round(op / r["value"] * 100, 1)
+
+
+def segment_margins(facts: dict, labels: dict) -> dict | None:
+    """Operating margin of each reported segment (the segment axis), for when
+    the business lines shown are product lines that carry no profit of their
+    own (Nvidia's four markets against its two segments)."""
+    best = None
+    for tag in TAGS["revenue"]:
+        rev = facts.get(tag) or {}
+        by_span = defaultdict(dict)
+        for (s0, e0, dims), v in rev.items():
+            if len(dims) == 1 and dims[0][0] == SEGMENT_AXIS and dims[0][1] != "typed" \
+                    and not DROP_MEMBERS.search(dims[0][1]):
+                op = _profit(facts, (s0, e0), SEGMENT_AXIS, dims[0][1])
+                if op is not None and v > 0:
+                    by_span[(s0, e0)][dims[0][1]] = (v, op)
+        for span, mem in by_span.items():
+            if len(mem) < 2:
+                continue
+            key = (span[1], days(*span))
+            if best is None or key > best[0]:
+                best = (key, span, mem)
+    if not best:
+        return None
+    _, span, mem = best
+    rows = [{"name": member_name(m, labels), "member": m, "margin": round(op / v * 100, 1)}
+            for m, (v, op) in sorted(mem.items(), key=lambda kv: -kv[1][0])]
+    return {"start": span[0].isoformat(), "end": span[1].isoformat(), "rows": rows}
 
 
 PRODUCT_AXIS = re.compile(r"product|endmarket|market|platform|business|service|category|segment|"
@@ -1080,7 +1138,36 @@ def strategy(cik: str, fl: list[dict], lines: list[dict], today: dt.date) -> dic
     big = [x for x in out["lines"] if x["fresh"] and (x.get("share") or 0) >= PUSH_MIN_SHARE]
     push = next((x for x in big if x["tag"] != SAME_COURSE), None) or (big[0] if big else None)
     out["push"] = {"name": push["name"], "tag": push["tag"]} if push else None
+    rel = next((x for x in docs if x["kind"] == "release"), None)
+    if rel:
+        import guidance as gd
+        g = gd.release_guidance(rel["text"], sentences)
+        if g:
+            out["guidance"] = dict(g, filed=rel["filed"], url=rel["url"])
     out["_texts"] = {x["url"]: x["text"] for x in docs}
+    return out
+
+
+def ceo_check(cik: str, fl: list[dict]) -> dict:
+    """Who signs the latest 10-Q or 10-K as principal executive officer
+    (exhibit 31.1), and whether an 8-K about officers (item 5.02) came after
+    it: a second source for the chief executive's name."""
+    per = next((f for f in fl if f["form"] in ("10-Q", "10-K")), None)
+    if not per:
+        return {}
+    names = filing_files(cik, per["accessionNumber"])
+    ex = sorted(n for n in names if re.search(r"ex[-_]?31[-_.]?0?1", n, re.I) and n.lower().endswith((".htm", ".html", ".txt")))
+    out = {"form": per["form"], "filed": per["filingDate"], "name": ""}
+    if ex:
+        body = fetch(doc_url(cik, per["accessionNumber"], ex[0]))
+        if body:
+            import guidance as gd
+            out["name"] = gd.certifier(page_text(body))
+            out["url"] = doc_url(cik, per["accessionNumber"], ex[0])
+    later = [f for f in fl if f["form"] == "8-K" and "5.02" in (f.get("items") or "")
+             and f["filingDate"] > per["filingDate"]]
+    if later:
+        out["officer_change_after"] = later[0]["filingDate"]
     return out
 
 
@@ -1101,6 +1188,7 @@ def one(row: dict, today: dt.date) -> dict:
         res["segments"] = seg
         lines = (seg.get("lines") or {}).get("rows", [])
         res["strategy"] = strategy(cik, fl, lines, today)
+        res["ceo_check"] = ceo_check(cik, fl)
     except Exception as e:       # noqa: BLE001
         res["errors"].append(f"filings: {type(e).__name__}: {e}")
     return res
@@ -1156,6 +1244,10 @@ def main() -> int:
         f"product strategy, at least one fresh line: "
         f"{count(lambda r: any(x['fresh'] for x in (r.get('strategy') or {}).get('lines', [])))}",
         f"company-wide quote: {count(lambda r: bool((r.get('strategy') or {}).get('company')))}",
+        f"segment margins on lines: {count(lambda r: any('margin' in x for x in ((r.get('segments') or {}).get('lines') or {}).get('rows', [])))}",
+        f"segment margins, reported segments: {count(lambda r: bool((r.get('segments') or {}).get('segment_margins')))}",
+        f"revenue guidance in the latest release: {count(lambda r: bool((r.get('strategy') or {}).get('guidance')))}",
+        f"chief executive certification read: {count(lambda r: bool((r.get('ceo_check') or {}).get('name')))}",
     ]
     for word in ("Improving", "Steady", "Weakening"):
         summary.append(f"outlook {word}: {count(lambda r, w=word: (r.get('outlook') or {}).get('word') == w)}")

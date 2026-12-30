@@ -43,6 +43,7 @@ from stock_mapping import Mapper                      # noqa: E402
 from site_copy import C, say, cap   # noqa: E402
 import sections_view as secv                          # noqa: E402
 import market_view as mv                              # noqa: E402
+import rethink_view as rv                             # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "raw" / "company_results"
@@ -62,6 +63,8 @@ WI_DATA: dict = {}       # what_if_<date>.json, when the What if data step ran
 PEER_IN: dict = {}       # peer_inputs_<date>.json from site_scores.py
 SITE_FLAGS = ROOT / "config" / "site_flags.json"
 ANALYST_DATA: dict[str, dict] = {}      # ticker -> its entry in analysts_<date>.json (real ratings only)
+PEERS: dict[str, dict] = {}             # ticker -> its movement against its group (rethink_view.peer_table)
+MOONSHOTS: dict[str, list] = {}         # ticker -> long-range bets (config/moonshots.json)
 # "off": link out. "real": Finnhub and Alpha Vantage data, only when site_flags.json
 # turns analyst_ratings on, or on a preview build (ANALYST_PREVIEW=1, private behind
 # Cloudflare Access) that has a ratings file. "sample": made-up, labelled numbers,
@@ -190,6 +193,7 @@ def page(title: str, body: str, depth: int, desc: str = "", root: str | None = N
                '<ul class="suggest" id="hq-list" role="listbox" hidden></ul></form>') if search else ""
     mylist = (f'<a class="mylist-link" href="{up}my-list/">My list<span class="count" data-list-count hidden></span></a>'
               if MY_LIST else "")
+    menu_b, menu_p = rv.menu(up)
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -210,8 +214,8 @@ def page(title: str, body: str, depth: int, desc: str = "", root: str | None = N
 <header class="site-h"><div class="wrap">
 <a class="brand" href="{up or './'}">{LOGO}{E(EP["Site name"])}</a>
 {hsearch}
-<nav aria-label="Site">{mylist}<a class="wide-only" href="{up}how-it-works/">{E(EP["Nav: how it works"])}</a><a class="wide-only" href="{up}sources/">{E(EP["Nav: data sources"])}</a></nav>
-</div></header>
+<nav aria-label="Site">{mylist}<a class="wide-only" href="{up}how-it-works/">{E(EP["Nav: how it works"])}</a><a class="wide-only" href="{up}sources/">{E(EP["Nav: data sources"])}</a>{menu_b}</nav>
+</div>{menu_p}</header>
 <main id="main"{'' if bleed else ' class="wrap"'}>
 {body}
 </main>
@@ -689,18 +693,29 @@ def keys_panel(v: dict) -> str:
 
 
 def drivers_card(v: dict, name: str, group: str, updated: str, macro: dict) -> str:
+    """The stock page sections, in the order of the rethink approved Dec 30:
+    Your experts and Wall Street, Business and strategy, Moonshots, Economy.
+    Without the new sections data (older runs), the older parts stay."""
     i = v["cards"]["industry"]
     co = v["cards"]["company"]
-    if v.get("sections") is not None:
-        rest = sections_parts(v, name, group, updated)
-    else:
-        rest = f"{outlook_part(i)}\n{company_part(co, name, group, updated)}"
-    return (summary_table(v, name, macro) + "\n"
-            + economy_part(v["cards"]["macro"], v["broad_group"], macro, name) + "\n" + rest + "\n"
-            + mv.market_part(MARKET_DATA.get(v["ticker"]), v["ticker"], name, *analysts_for(v["ticker"])))
+    t = v["ticker"]
+    analysts, sample = analysts_for(t)
+    market_html = mv.market_part(MARKET_DATA.get(t), t, name, analysts, sample)
+    sec = v.get("sections")
+    if sec is None:
+        return (economy_part(v["cards"]["macro"], v["broad_group"], macro, name) + "\n"
+                + f"{outlook_part(i)}\n{company_part(co, name, group, updated)}\n" + market_html)
+    inner, msrc = rv.split_market(market_html)
+    compared = company_detail(co, name, group, updated).split("</p>", 1)[1]   # drop the old kicker
+    when = co.get("latest_filing") or (sec.get("strategy") or {}).get("updated", "")
+    tip = (C["sections"]["Financials tip dated"].format(date=nice_date(when)) if when
+           else C["sections"]["Financials tip"])
+    return (rv.experts_part(t, name, sec, BUILD_DAY[0], sec.get("ceo_check"), inner, msrc) + "\n"
+            + rv.business_part(sec, name, PEERS.get(t), compared, tip) + "\n"
+            + rv.moonshots_part(t, name, MOONSHOTS.get(t)) + "\n"
+            + economy_part(v["cards"]["macro"], v["broad_group"], macro, name))
 
 
-# Which economy driver each market date tests.
 EVENT_TESTS = {"Fed decision": ["rates"], "CPI release": ["inflation"],
                "Jobs report": ["spending", "rates"]}
 
@@ -848,9 +863,10 @@ NAV = [("summary", "Nav: summary"), ("economy", "Nav: economy"), ("financials", 
 
 def stock_page(v: dict, sp_name: str, updated: str, coming: str, macro: dict,
                entry: dict | None = None, what_if: bool = False) -> str:
-    """The stock page (professional template, design approved Dec 17): quote
-    header, a bar of section links, then the price chart and key numbers, the
-    sections and the coming-up dates on the side."""
+    """The stock page (stock page rethink, design approved Dec 30): quote
+    header, three tiles (Your score, Business vs peers, Wall Street), the
+    What if box, the pinned stock bar shared with What if, then the price
+    chart and key numbers, the sections and the coming-up dates on the side."""
     entry = entry or {}
     st = C["stock"]
     group = v["detailed_group"] if v["detailed_group"] != "(none)" else ""
@@ -865,23 +881,21 @@ def stock_page(v: dict, sp_name: str, updated: str, coming: str, macro: dict,
     quote = (f'<div class="px"><div class="tradingview-widget-container quote-tv" data-symbol="{E(symbol)}">'
              f'<div class="tradingview-widget-container__widget"></div></div>'
              f'<p class="via">{E(st["Quote via"])}</p></div>') if symbol else ""
-    navs = [(k, lab) for k, lab in NAV if k != "coming" or coming]
-    secbar = "".join(f'<li><a href="#{k}"{" aria-current=\"true\"" if k == "summary" else ""}>{E(st[lab])}</a></li>'
-                     for k, lab in navs)
-    if what_if:
-        secbar += f'<li><a href="what-if/">{E(C["what_if"]["Nav"])}</a></li>'
     has_sections = v.get("sections") is not None
     keys = keys_panel(v) if has_sections else ""
     add = (f'<div class="addrow"><button class="btn ghost" type="button" data-add="{E(t)}" '
            f'aria-pressed="false" hidden>Add to My list</button></div>') if MY_LIST else ""
+    analysts, sample = analysts_for(t)
+    tiles = rv.glance(sp_name, t, PEERS.get(t), analysts, sample, mv._month, mv._total, mv.ratings_rows)
     body = f"""<div class="wrap">
-<p class="crumbs"><a href="../../">{E(st["Breadcrumb home"])}</a> / <a href="../../all/">{E(st["Breadcrumb list"])}</a> / {E(t)}</p>
+<p class="crumbs"><a href="../../">{E(st["Breadcrumb home"])}</a> / <a href="../../all/">{E(st["Breadcrumb list"])}</a> / {E(sp_name)}</p>
 <div class="quote"><div class="who"><h1>{E(sp_name)}</h1>
-<p class="tk"><span class="chip">{E(t)}</span>{tk}</p>{add}</div>{quote}</div>
-<p class="lead">{E(lead_line(v))}</p>{low}
+<p class="tk"><span class="chip">{E(t)}</span>{tk}</p>{add}</div>{quote}</div>{low}
 <p class="late" data-updated="{E(updated)}" hidden>{E(st["Late update"].format(date=nice_date(updated)))}</p>
-{what_if_bar(sp_name) if what_if else ""}</div>
-<nav class="secbar" aria-label="{E(st["On this page"])}"><div class="wrap"><ul>{secbar}</ul></div></nav>
+</div>
+{tiles}
+{('<div class="wrap">' + what_if_bar(sp_name) + '</div>') if what_if else ""}
+{rv.stock_bar(sp_name, t, "stock", what_if, bool(coming))}
 <!-- Reserved for a possible overall stock score (future release). Build nothing here. -->
 <div class="slot-overall" data-slot="overall-score" aria-hidden="true"></div>
 <div class="wrap sgrid{'' if keys else ' no-keys'}">
@@ -890,7 +904,8 @@ def stock_page(v: dict, sp_name: str, updated: str, coming: str, macro: dict,
 <div class="a-body">{drivers_card(v, sp_name, group, updated, macro)}</div>
 <aside class="a-side">{coming}</aside>
 </div>"""
-    return page(title, body, 2, st["Page description"].format(name=sp_name), bleed=True)
+    return page(title, body, 2, st["Page description"].format(name=sp_name), bleed=True,
+                scripts=("experts.js",) if has_sections else ())
 
 
 def what_if_page(t: str, name: str, symbol: str, entry: dict | None) -> str:
@@ -902,6 +917,14 @@ def what_if_page(t: str, name: str, symbol: str, entry: dict | None) -> str:
              f'<div class="tradingview-widget-container__widget"></div></div>'
              f'<p class="via">{E(C["stock"]["Quote via"])}</p></div>') if symbol else ""
     body = wiv.page_body(data, t, WI_DATA["sizes"], quote)
+    # Navigation only (design approved Dec 30): the stock's pinned bar with
+    # the way back on top, the crumb names the company, and Back to the
+    # stock page under the results.
+    body = body.replace(f'<a href="../">{E(t)}</a> / ', f'<a href="../">{E(name)}</a> / ', 1)
+    rt = C["rethink"]
+    back = (f'<div class="wrap"><div class="wi-back"><p>{E(rt["Back note"])}</p>'
+            f'<a class="btn ghost" href="../" data-back>&larr; {E(rt["Back link"].format(name=name))}</a></div></div>')
+    body = rv.stock_bar(name, t, "whatif") + body + back
     w = C["what_if"]
     return page(w["Page title"].format(name=name, ticker=t), body, 3, w["Lede"], bleed=True,
                 scripts=("what-if.js",))
@@ -1061,8 +1084,16 @@ def sources_page() -> str:
 
 def not_found_page() -> str:
     c = C["not_found"]
+    EP = C["every_page"]
     body = (f'<div class="prose"><h1>{E(c["Heading"])}</h1><p>{E(c["Text"])} '
-            f'<a href="/">{E(c["Link"])}</a> {E(c["After link"])}</p></div>')
+            f'<a href="/">{E(c["Link"])}</a> {E(c["After link"])}</p>'
+            f'<form class="search nf" role="search" action="/all/" method="get" data-search>'
+            f'<label class="vh" for="nq">{E(EP["Search label"])}</label>{SEARCH_ICON}'
+            f'<input id="nq" name="q" type="search" autocomplete="off" spellcheck="false" '
+            f'placeholder="{E(C["home"]["Search placeholder"])}" aria-controls="nq-list" aria-expanded="false">'
+            f'<button type="submit">{E(C["home"]["Search button"])}</button>'
+            f'<ul class="suggest" id="nq-list" role="listbox" hidden></ul></form>'
+            f'<p><a class="morelink" href="/all/">{E(c["All link"])}</a></p></div>')
     return page(c["Page title"], body, 0, root="/")
 
 
@@ -1186,6 +1217,12 @@ def main() -> int:
               f"peer inputs for {len(PEER_IN)} companies")
     else:
         print("No What if file: stock pages carry no What if.")
+    MOONSHOTS.update(rv.load_moonshots())
+    if SECTION_DATA:
+        by_t = {t: SECTION_DATA.get(t) or SECTION_DATA.get(t.replace("-", ".")) for t in sp}
+        PEERS.update(rv.peer_table(by_t, sp, {t: r["name"] for t, r in sp.items()}))
+        print(f"Peer movement for {sum(1 for x in PEERS.values() if x.get('state') != 'none')} companies "
+              f"({sum(1 for x in PEERS.values() if x.get('state') == 'named')} against peers named one by one)")
     flags = json.loads(a.flags.read_text(encoding="utf-8")) if a.flags.exists() else {}
     an_file = latest(a.analysts, "analysts_*.json") if a.analysts and a.analysts.is_dir() else \
         a.analysts or latest(ANALYSTS, "analysts_*.json")
@@ -1213,7 +1250,7 @@ def main() -> int:
     if out.exists():
         shutil.rmtree(out)
     (out / "assets").mkdir(parents=True)
-    for name in ("site.css", "site.js", "price-chart.css", "price-chart.js", "what-if.js"):
+    for name in ("site.css", "site.js", "price-chart.css", "price-chart.js", "what-if.js", "experts.js"):
         shutil.copy2(ASSETS / name, out / "assets" / name)
     (out / "assets" / "logo.svg").write_text(
         LOGO.replace('aria-hidden="true"', 'xmlns="http://www.w3.org/2000/svg"')

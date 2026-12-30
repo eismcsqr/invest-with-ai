@@ -227,6 +227,12 @@ def instance_xml(kind: str, total: float, start: dt.date, end: dt.date) -> bytes
                 context(f"L{i}_{yr}", s, e, "srt:ProductOrServiceAxis", mem)
             v = size * share * (1.0 if yr == "now" else 1 + 0.02 * (i - 2))
             facts.append(f'<us-gaap:Revenues contextRef="L{i}_{yr}" unitRef="usd" decimals="-6">{v:.0f}</us-gaap:Revenues>')
+            if kind == "nvidia":
+                # Operating income for each segment, so the page shows each
+                # line's margin (Automotive loses money).
+                m = {"Data Center": 0.62, "Gaming": 0.35, "Professional Visualization": 0.30, "Automotive": -0.12}[name]
+                facts.append(f'<us-gaap:OperatingIncomeLoss contextRef="L{i}_{yr}" unitRef="usd" decimals="-6">'
+                             f'{v * m:.0f}</us-gaap:OperatingIncomeLoss>')
         if kind == "places":
             # The company's own axis for what it sells, named as Analog Devices names its
             # end-market axis (the word Customer in it doesn't make it a customer axis).
@@ -309,6 +315,18 @@ def one(t: str, asof: dt.date) -> dict:
         res["strategy"] = ss.strategy(cik, [], (seg.get("lines") or {}).get("rows", []), asof)
     finally:
         ss.documents = real_documents
+    # The stock page rethink: the chief executive's latest revenue forecast
+    # from the earnings release, and who signed the latest certification.
+    if t == "NVDA":
+        res["strategy"]["guidance"] = {
+            "low": 104e9, "high": 108e9, "filed": (qend(asof.year, 3) + dt.timedelta(days=28)).isoformat(),
+            "url": ss.ARCHIVE.format(cik=int(cik), acc="000104581026000099", name="q3fy27pr.htm"),
+            "sentence": "Revenue is expected to be $106.0 billion, plus or minus 2%."}
+    checks = {"MSFT": "Satya Nadella", "CRM": "Brian Millham", "NVDA": "Jensen Huang"}
+    if t in checks:
+        res["ceo_check"] = {"form": "10-Q", "filed": (qend(asof.year, 3) + dt.timedelta(days=30)).isoformat(),
+                            "name": checks[t], "officer_change_after": "",
+                            "url": ss.ARCHIVE.format(cik=int(cik), acc="000000000026000102", name="ex31-1.htm")}
     return res
 
 
@@ -391,6 +409,12 @@ def check(by: dict, asof: dt.date) -> list[str]:
         sh = next((x.get("share") or 0 for x in (c.get("strategy") or {}).get("lines", []) if x["name"] == p), None)
         want(p is None or sh >= 10, f"{t} main push is a line with at least 10% of sales")
     want(not any("recognized" in x["quote"] for x in st["lines"]), "AAPL accounting sentences aren't quoted")
+    nm = {r["name"]: r.get("margin") for r in (by["NVDA"]["segments"].get("lines") or {}).get("rows", [])}
+    want(nm.get("Data Center") is not None and abs(nm["Data Center"] - 62) < 0.5
+         and nm.get("Automotive") is not None and nm["Automotive"] < 0,
+         f"NVDA segment margins come from operating income by segment: {nm}")
+    want(all(r.get("margin") is None for r in (by["AAPL"]["segments"].get("lines") or {}).get("rows", [])),
+         "AAPL files no operating income by line, so no margins")
     nv = by["NVDA"]["segments"].get("lines") or {}
     want([r["name"] for r in nv.get("rows", [])][:1] == ["Data Center"],
          "NVDA segment lines read when tagged with the operating-segment axis too")

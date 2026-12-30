@@ -1,0 +1,47 @@
+{
+  "_about": "Long-range bets each company itself has described in a filing (design approved Dec 30). One entry per bet: our plain words for what it is (what), the company's own words copied exactly (quote), money and timing only as the company states them (else Not given), and the filing. tests/moonshots_check.py checks every quote word for word against the filing on sec.gov and every field against these rules. A company missing here shows the empty state. Read from each company's latest 10-K (strategy-read packs, Dec 23) on Dec 30, 2026.",
+  "stages": ["Researching", "Building", "Bringing to market", "Not stated"],
+  "companies": {
+    "NVDA": [
+      {"title": "Self-driving cars", "stage": "Bringing to market",
+       "what": "Chips and software that let cars drive themselves, sold under the DRIVE name to carmakers, robotaxi firms and suppliers.",
+       "quote": "we provide an AI-based hardware and software solution, designed and implemented from the ground up based on automotive safety standards, for the AV and EV market under the DRIVE brand, which we are bringing to market through our partnerships across the transportation industry",
+       "money": "Not broken out; sold inside Automotive.", "timing": "Not given.",
+       "source": {"form": "10-K", "filed": "2026-02-25", "cik": "1045810", "accession": "0001045810-26-000021", "where": "Item 1"}},
+      {"title": "Robots and physical AI", "stage": "Building",
+       "what": "Software for physical AI, meaning robots and machines that work in the real world, sold under the Omniverse name.",
+       "quote": "we have built full software stacks that run on top of our GPUs and CUDA to bring AI to the world’s largest industries, including NVIDIA DRIVE stack for autonomous driving, Clara for healthcare, Omniverse for physical AI applications",
+       "money": "Not broken out.", "timing": "Not given.",
+       "source": {"form": "10-K", "filed": "2026-02-25", "cik": "1045810", "accession": "0001045810-26-000021", "where": "Item 1"}}
+    ],
+    "AMZN": [
+      {"title": "Amazon Leo, internet from satellites", "stage": "Building",
+       "what": "Amazon’s network of low-orbit satellites for internet service.",
+       "quote": "This guidance includes approximately $1 billion of higher year-over-year Amazon Leo costs as we scale in 2026",
+       "money": "About $1 billion more in costs in the first quarter of 2026 than a year before, by Amazon’s own estimate.", "timing": "Scaling in 2026.",
+       "source": {"form": "10-K", "filed": "2026-02-06", "cik": "1018724", "accession": "0001018724-26-000004", "where": "Outlook"}}
+    ],
+    "META": [
+      {"title": "Reality Labs: glasses, headsets and neural interfaces", "stage": "Researching",
+       "what": "Virtual and augmented reality devices and the technology behind them, which Meta expects to become the next computing platform.",
+       "quote": "We are also making significant investments in our RL efforts, including developing virtual and augmented reality devices, software for social platforms, neural interfaces, and other foundational technologies.",
+       "money": "$21.40 billion invested in 2025; it reduced operating profit by about $19.19 billion, and Meta expects 2026 losses to be similar.", "timing": "Many products may only be fully realized in the next decade.",
+       "source": {"form": "10-K", "filed": "2026-01-29", "cik": "1326801", "accession": "0001628280-26-003942", "where": "Items 1 and 7"}}
+    ],
+    "GOOG": [
+      {"title": "Other Bets", "stage": "Not stated",
+       "what": "Alphabet’s businesses outside Google, which it reports together.",
+       "quote": "We report Google in two segments, Google Services and Google Cloud, and all non-Google businesses collectively as Other Bets.",
+       "money": "Not given here; Other Bets’ share of sales shows with the business lines when the filing reports it.", "timing": "Not given.",
+       "source": {"form": "10-K", "filed": "2026-02-05", "cik": "1652044", "accession": "0001652044-26-000018", "where": "Item 7"}}
+    ],
+    "GOOGL": "GOOG",
+    "IBM": [
+      {"title": "Quantum computing", "stage": "Not stated",
+       "what": "Computers built on quantum physics, one of the newer areas IBM says it has moved into.",
+       "quote": "IBM has moved into areas, including those that incorporate or utilize hybrid cloud, AI, quantum and other disruptive technologies, in which it can differentiate itself through responsible innovation",
+       "money": "Not given.", "timing": "Not given.",
+       "source": {"form": "10-K", "filed": "2026-02-24", "cik": "51143", "accession": "0000051143-26-000010", "where": "Item 7"}}
+    ]
+  }
+}

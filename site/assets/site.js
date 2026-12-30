@@ -599,7 +599,7 @@
   // Stock page section bar (professional template, Dec 17): marks the link
   // for the section in view.
   function secbar() {
-    var links = document.querySelectorAll('.secbar a[href^="#"]');
+    var links = document.querySelectorAll('.secbar a[href^="#"], .sb-sec a[href^="#"]');
     if (!links.length || !window.IntersectionObserver) return;
     var byId = {};
     Array.prototype.forEach.call(links, function (a) { byId[a.getAttribute('href').slice(1)] = a; });
@@ -616,7 +616,20 @@
     });
   }
 
+  // Phone header Menu (design approved Dec 30): How it works, Data sources,
+  // All companies and My list, which the phone header has no room for.
+  function menu() {
+    var b = document.querySelector('[data-menu]');
+    var p = document.getElementById('site-menu');
+    if (!b || !p) return;
+    function set(open) { p.hidden = !open; p.classList.toggle('open', open); b.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+    b.addEventListener('click', function (e) { e.stopPropagation(); set(p.hidden); });
+    document.addEventListener('click', function (e) { if (!p.hidden && !p.contains(e.target) && e.target !== b) set(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !p.hidden) { set(false); b.focus(); } });
+  }
+
   function start() {
+    menu();
     Array.prototype.forEach.call(document.querySelectorAll('form[data-search]'), suggest);
     filter();
     rulers();

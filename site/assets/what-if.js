@@ -170,7 +170,7 @@
       '<polyline points="' + pb.join(" ") + '" fill="none" stroke="#8A96A6" stroke-width="2" stroke-dasharray="5 4"></polyline>' +
       '<polyline points="' + pa.join(" ") + '" fill="none" stroke="#1D4ED8" stroke-width="2.5"></polyline>' +
       '<line x1="' + L + '" y1="' + B + '" x2="' + R + '" y2="' + B + '" stroke="#C5CDD6"></line>' + ticks +
-      '<text x="' + ((L + R) / 2) + '" y="' + (H - 2) + '" font-size="11" fill="#586577" text-anchor="middle">Move over the ' + daysWord(LAST.days) + "</text></svg>";
+      '<text x="' + ((L + R) / 2) + '" y="' + (H - 2) + '" font-size="11" fill="#586577" text-anchor="middle">Move over the ' + daysWord(LAST.days) + (LAST.win && LAST.win !== "day" ? " after the news" : "") + "</text></svg>";
   }
 
   var LAST = {};

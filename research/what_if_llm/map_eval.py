@@ -96,7 +96,7 @@ def main():
             rows.append({"text": c["text"], "got": got, "changes_ok": cd_ok, "sizes_ok": size_ok, "not_covered_ok": nc_ok})
         n = len(cases)
         report["models"][model] = {
-            "answered": n - len(errs), "errors": errs[:3],
+            "answered": sum(1 for r in rows if "error" not in r), "errors": errs[:3],
             "changes_right": f"{right_cd} of {n}", "sizes_right": f"{right_size} of {n}",
             "not_covered_right": f"{right_nc} of {n}", "changes_and_flags_right": f"{all_right} of {n}",
             "median_seconds": round(sorted(secs)[len(secs) // 2], 2) if secs else None, "cases": rows}

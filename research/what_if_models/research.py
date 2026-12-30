@@ -114,14 +114,16 @@ def stock_units(root: Path, raw: Path, mkt: pd.Series) -> list[dict]:
     tk = _zip_csv(raw / "tickers.zip")
     tk.columns = [c.lower() for c in tk.columns]
     if "table" in tk.columns:
-        tk = tk[tk["table"].astype(str).str.upper().isin(["SEP", "SF1"])]
+        tk = tk[tk["table"].astype(str).str.upper().isin(["SEP", "SF1", "STOCKS", "FUNDAMENTALS"])]
     cat = tk.get("category", pd.Series("", index=tk.index)).astype(str)
     keep = tk[cat.str.contains("Common Stock", case=False, na=False) | tk["ticker"].isin(mvp_t)]
     keep = keep.drop_duplicates("ticker")
     sector = dict(zip(keep["ticker"], keep.get("sector", pd.Series("", index=keep.index)).astype(str)))
     fama = dict(zip(keep["ticker"], keep.get("famaindustry", pd.Series("", index=keep.index)).astype(str)))
     want = set(keep["ticker"])
-    log(f"tickers kept {len(want)}")
+    log(f"tickers kept {len(want)} of {tk['ticker'].nunique()}; categories e.g. {cat.value_counts().head(4).to_dict()}")
+    if not want:
+        raise SystemExit("no tickers kept")
     parts = []
     for ch in _zip_csv(raw / "stocks.zip", usecols=lambda c: c in ("ticker", "date", "closeadj"),
                        chunksize=2_000_000):

@@ -12,8 +12,7 @@ window.dzApply = function (state, cfg) {
       h += '<label class="dz-opt"><input type="radio" name="dz-m" ' + (m.default ? "checked" : "") + '><span class="mn">' + esc(m.name) +
         (m.default ? ' <span class="dft">(standard)</span>' : "") + '</span><span class="md">' + esc(m.desc) + '</span><span class="mt"><span class="tag2 ' + m.tag + '">' + esc(m.tagtext) + "</span>" + esc(m.test) + "</span></label>";
     });
-    var r = cfg.recent;
-    h += '<label class="dz-rec"><input type="checkbox"><span class="mn">' + esc(r.name) + '</span><span class="md">' + esc(r.desc) + '</span><span class="mt"><span class="tag2 ' + r.tag + '">' + esc(r.tagtext) + "</span>" + esc(r.test) + "</span></label></section>";
+    h += '<p class="dz-note">' + esc(cfg.note) + "</p></section>";
     return h;
   }
   function used(name) {

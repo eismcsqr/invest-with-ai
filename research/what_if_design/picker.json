@@ -6,33 +6,26 @@
    "desc": "Replays Nvidia's own moves on past days like these. What the page does today.",
    "tag": "ok",
    "tagtext": "Checked",
-   "test": "Its ranges held 80% of later days (we aim for 75 to 90%).",
+   "test": "Re-tested year by year since 2010, its ranges held 76% of later days. Since 2022 they held 70%, under our 75% aim.",
    "default": true
   },
   {
    "id": "similar",
    "name": "Similar stocks",
-   "desc": "Replays every large stock's moves on those days, scaled to how much Nvidia usually swings.",
+   "desc": "Replays how all large US stocks moved on those days, scaled to how much Nvidia swings going into the day.",
    "tag": "ok",
    "tagtext": "Checked",
-   "test": "Its ranges held 79% of later days, a little narrower than this stock's past days."
+   "test": "Its ranges held 79% of later days, and 78% since 2022, a little narrower than this stock's past days."
   },
   {
    "id": "model",
    "name": "Learning model",
-   "desc": "A model trained on how stocks with traits like Nvidia's moved on those days.",
-   "tag": "no",
-   "tagtext": "Not checked",
-   "test": "Its ranges held only 74% of later days. Read them loosely."
+   "desc": "A model trained on how stocks with traits like Nvidia's (swing, size, debt, valuation, growth) moved on those days, with each trait as it was at the time.",
+   "tag": "ok",
+   "tagtext": "Checked",
+   "test": "Its ranges held 79% of later days and stayed in our aim in 14 of 17 years, the steadiest of the three."
   }
  ],
- "recent": {
-  "name": "Count recent years more",
-  "desc": "A day from 5 years ago counts half as much as one from this year.",
-  "tag": "no",
-  "tagtext": "Not checked",
-  "test": "It didn't fit later days better than counting every year the same."
- },
  "describe": {
   "text": "What if inflation comes in hot, the Fed hikes hard, and we slide into a recession?",
   "map": [
@@ -58,5 +51,6 @@
   "nc": "A recession. We have no tested way to replay it, so it's left out of the run.",
   "runnote": "2 changes on",
   "plain": "On past days like these, Nvidia's middle result was {mid}, and 8 in 10 replays landed between {range}. On ordinary days that range was {ord_range}. The replays fell {fell} of the time. This shows how the stock moved on days like these, not what it will do next."
- }
+ },
+ "note": "No way here predicts which way the stock goes: in every test the middle result did no better than guessing no change, so the page doesn't show a lean."
 }

@@ -298,7 +298,8 @@ def check_built(dist: Path, sections: Path | None) -> None:
             if r.get("margin") is not None:
                 want(rv.pct(r["margin"], False) in tx, f"{p}: {r['name']} margin {rv.pct(r['margin'], False)} not shown")
         if rows and all(r.get("margin") is None for r in rows):
-            want("doesn't file profit" in tx or "reports profit for its segments" in tx,
+            seg_note = rv.R["Seg margins note"].split("{name}")[1].split("{list}")[0].strip()
+            want("doesn't file profit" in tx or seg_note in tx,
                  f"{p}: no margins and no note saying why")
         # Moonshots: exactly the file's bets, or the empty state.
         bets = moon.get(t) or []

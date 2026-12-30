@@ -110,6 +110,16 @@ def your_math(val: dict | None, g_now: float | None, g_pick: float | None,
 
 # -------------------------------------------------------------- data --
 
+def step_out(use: dict, src: str) -> dict:
+    return {"m": use["moves"], "src": src, "pooled": use["pooled"], "own": use["own_days"],
+            "n": use["n"], "mid": use["mid"], "lo": use["lo"], "hi": use["hi"]}
+
+
+def check_out(chk: dict) -> dict:
+    return {"range": bool(chk.get("range_ok")), "lean": bool(chk.get("lean_ok")),
+            "inside": chk.get("inside")}
+
+
 def page_data(t: str, name: str, comp: dict, groups: dict, sizes: dict, pin: dict | None,
               split: str) -> dict:
     """What the page's script needs: per change, direction and step, the past
@@ -128,18 +138,19 @@ def page_data(t: str, name: str, comp: dict, groups: dict, sizes: dict, pin: dic
                     continue
                 os_ = (od.get("steps") or {}).get(s)
                 use, src = (os_, "own") if os_ else (gs, "group")
-                steps[s] = {"m": use["moves"], "src": src, "pooled": use["pooled"],
-                            "own": use["own_days"], "n": use["n"], "mid": use["mid"],
-                            "lo": use["lo"], "hi": use["hi"]}
-            chk = od.get("check") if any(v["src"] == "own" for v in steps.values()) and od.get("check") \
-                else gd["check"]
-            changes[c][d] = {"steps": steps, "check": {"range": bool(chk.get("range_ok")),
-                                                       "lean": bool(chk.get("lean_ok")),
-                                                       "inside": chk.get("inside")}}
+                steps[s] = step_out(use, src)
+                if src == "own":
+                    # The group's days too: a run that mixes in any change
+                    # without the stock's own days uses the group for all,
+                    # so every change and the ordinary days share one source.
+                    steps[s]["g"] = step_out(gs, "group")
+            own_chk = od.get("check") if any(v["src"] == "own" for v in steps.values()) else None
+            changes[c][d] = {"steps": steps, "check": check_out(own_chk or gd["check"]),
+                             "gcheck": check_out(gd["check"])}
     ordinary = comp.get("ordinary") or g["ordinary"]
     gr, val = comp.get("growth"), comp.get("valuation")
     data = {"t": t, "name": name, "group_name": g["name"], "own": bool(comp.get("own_prices")),
-            "changes": changes, "ordinary": ordinary, "growth": gr, "val": val,
+            "changes": changes, "ordinary": ordinary, "gordinary": g["ordinary"], "growth": gr, "val": val,
             "peers": pin, "split": split[:4]}
     # Expected results for set picks, worked out here, checked in the browser.
     exp = {}
@@ -238,7 +249,7 @@ def pe_lever(data: dict, adv: bool, on: bool, step: str) -> str:
     elif not val.get("pe_now"):
         why = W["PE no profit"]
     elif not val.get("pe_steps"):
-        why = W["PE unavailable"]
+        why = W["PE short history"]
     if why:
         return (f'<div class="lv na" data-lever="pe"><div class="lv-top"><span class="lv-name">{E(title)}</span></div>'
                 f'<p class="lv-now">{E(why)}</p></div>')

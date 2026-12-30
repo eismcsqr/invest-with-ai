@@ -158,6 +158,15 @@ def check_built(dist: Path, d: dict, bad: list) -> int:
             for dn in dirs:
                 if not data["changes"].get(c, {}).get(dn, {}).get("steps"):
                     bad.append(f"{t}: What if page has no days for {c} {dn}")
+        if not data.get("gordinary"):
+            bad.append(f"{t}: What if page lacks the group's ordinary days")
+        for c, dirs in data["changes"].items():
+            for dn, ch in dirs.items():
+                if "gcheck" not in ch:
+                    bad.append(f"{t}: {c} {dn} lacks the group's check")
+                for s_, st in ch["steps"].items():
+                    if st["src"] == "own" and not st.get("g"):
+                        bad.append(f"{t}: {c} {dn} {s_} uses own days but lacks the group's")
         exp = data.get("expected", {})
         if data.get("peers") and exp.get("today", {}).get("peers") != wiv.rerank(data["peers"], None):
             bad.append(f"{t}: expected peer result differs from the re-rank")

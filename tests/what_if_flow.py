@@ -16,7 +16,9 @@ page given, at desktop (1440 x 900) and phone (390 x 844) widths:
      rates down and turning on oil each change what runs; Each change on its
      own shows in Advanced; Copy link puts the picks in the address and a
      reload brings them back; ?try=inflation starts with inflation on.
-  5. Layout after each run: no sideways scroll, no text cut off inside a box
+  5. One source per run: every change and the ordinary days come from the
+     stock's own days, or all from its group's (never a mix).
+  6. Layout after each run: no sideways scroll, no text cut off inside a box
      that hides overflow, nothing wider than the screen, no script error,
      and no word "undefined", "NaN" or "null" on the page.
 
@@ -42,7 +44,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from visual_check import access_headers, add_access   # noqa: E402
 
 VIEWS = {"desktop": {"width": 1440, "height": 900}, "phone": {"width": 390, "height": 844}}
-BAD_WORDS = re.compile(r"\b(undefined|NaN|null|Infinity)\b")
+BAD_WORDS = re.compile(r"\b(undefined|NaN|null|Infinity)\b|\b1 trading days\b|\b1 changes\b|\d{4}-\d{2}-\d{2}")
 
 LAYOUT_JS = r"""
 () => {
@@ -134,7 +136,14 @@ def main() -> int:
                     btn.click()
                     page.wait_for_function("() => window.__whatIf && window.__whatIf.picks")
                     runs += 1
-                    return page.evaluate("() => JSON.parse(JSON.stringify(window.__whatIf))")
+                    L = page.evaluate("() => JSON.parse(JSON.stringify(window.__whatIf))")
+                    # One source per run: the stock's own days only when every change has
+                    # them, else the group's for every change and for ordinary days.
+                    mk = L["picks"]["market"]
+                    srcs = {m["info"]["src"] for m in mk}
+                    check(not mk or len(srcs) == 1, f"{step}: run mixes own and group days {srcs}")
+                    check(not mk or L["picks"]["own"] == (srcs == {"own"}), f"{step}: ordinary days from another source")
+                    return L
 
                 page.goto(base + path, wait_until="domcontentloaded")
                 page.evaluate("() => localStorage.clear()")

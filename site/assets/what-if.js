@@ -92,8 +92,13 @@
       }
       var dir = segVal(lv, key + "-dir") || BASE_DIR[key];
       var info = D.changes[key] && D.changes[key][dir] && D.changes[key][dir].steps[step];
-      if (info) out.market.push({ key: key, dir: dir, step: step, info: info, check: D.changes[key][dir].check });
+      if (info) out.market.push({ key: key, dir: dir, step: step, info: info, check: D.changes[key][dir].check, gcheck: D.changes[key][dir].gcheck });
     });
+    // One source for the whole run: the stock's own days only when every
+    // change has them, else the group's for every change and for ordinary days.
+    out.own = D.own && out.market.length > 0 && out.market.every(function (c) { return c.info.src === "own"; });
+    if (!out.own) out.market.forEach(function (c) { if (c.info.g) { c.info = c.info.g; c.check = c.gcheck || c.check; } });
+    out.ordinary = out.own ? D.ordinary : (D.gordinary || D.ordinary);
     return out;
   }
 
@@ -106,7 +111,7 @@
       for (j = 0; j < p.market.length; j++) { var m = p.market[j].info.m; tot *= 1 + m[Math.floor(r() * m.length)]; }
       scen[i] = tot - 1;
       var o = 1;
-      for (j = 0; j < k; j++) o *= 1 + D.ordinary[Math.floor(r() * D.ordinary.length)];
+      for (j = 0; j < k; j++) o *= 1 + p.ordinary[Math.floor(r() * p.ordinary.length)];
       ord[i] = o - 1;
     }
     return { you: stats(scen), ord: stats(ord), days: k };
@@ -132,10 +137,15 @@
       '<polyline points="' + pb.join(" ") + '" fill="none" stroke="#8A96A6" stroke-width="2" stroke-dasharray="5 4"></polyline>' +
       '<polyline points="' + pa.join(" ") + '" fill="none" stroke="#1D4ED8" stroke-width="2.5"></polyline>' +
       '<line x1="' + L + '" y1="' + B + '" x2="' + R + '" y2="' + B + '" stroke="#C5CDD6"></line>' + ticks +
-      '<text x="' + ((L + R) / 2) + '" y="' + (H - 2) + '" font-size="11" fill="#586577" text-anchor="middle">Move over the ' + LAST.days + " trading days</text></svg>";
+      '<text x="' + ((L + R) / 2) + '" y="' + (H - 2) + '" font-size="11" fill="#586577" text-anchor="middle">Move over the ' + daysWord(LAST.days) + "</text></svg>";
   }
 
   var LAST = {};
+  function daysWord(n) { return n === 1 ? "1 trading day" : n + " trading days"; }
+  function niceDate(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); if (!m) return iso || "";
+    return ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][+m[2] - 1] + " " + (+m[3]) + ", " + m[1];
+  }
   function changeName(c) { var d = DIR_WORD[c.dir]; return NAMES[c.key] + (d && c.key !== "tariffs" ? " " + d : c.key === "tariffs" ? ", " + d : ""); }
 
   function render(p) {
@@ -170,7 +180,7 @@
       if (pooled.length) sure += '<p class="tiny">Too few past days at that size for ' + esc(pooled.join(", ")) + ", so the run also uses the next size down.</p>";
       var desc = p.market.map(function (c) { return changeName(c).toLowerCase() + ", " + STEP_WORD[c.step].toLowerCase(); }).join("; ");
       past.innerHTML = '<p class="res-k">Past days like this</p><p class="res-h">' + swings + lean + "</p>" +
-        '<p class="res-p">' + esc(desc.charAt(0).toUpperCase() + desc.slice(1)) + ". Replayed 10,000 times over " + res.days + " trading days.</p>" +
+        '<p class="res-p">' + esc(desc.charAt(0).toUpperCase() + desc.slice(1)) + ". Replayed 10,000 times over " + daysWord(res.days) + ".</p>" +
         '<div class="pair" role="table" aria-label="Your what if next to ordinary days">' +
         '<div class="ph2 rl" role="columnheader"></div><div class="ph2" role="columnheader">Your what if</div><div class="ph2" role="columnheader">Ordinary days</div>' +
         '<div class="rl" role="rowheader">Middle run</div><div class="you" role="cell">' + pct(res.you.mid) + '</div><div class="ord" role="cell">' + pct(res.ord.mid) + "</div>" +
@@ -191,7 +201,7 @@
       mathBox.innerHTML = m
         ? '<p class="res-k">Your math</p><p class="res-h">' + head + '</p><p class="big2">' + pct(m.pct, 0) + ' <span class="small w500">from today\'s price</span></p>' +
           '<div class="math"><span>Earnings next year</span><b>' + money(m.earnings) + "</b><span>(revenue " + money(m.revenue) + " \u00d7 net margin " + (D.val.net_margin * 100).toFixed(0) + "%)</span><span>\u00d7 price to earnings</span><b>" + m.pe.toFixed(0) + "</b><span>=</span><b>" + money(m.value) + "</b><span>vs " + money(D.val.market_value) + " market value today</span></div>" +
-          '<p class="res-p mt10">Math on the numbers you picked. Not a forecast, a price target or our view. Prices as of ' + esc(D.val.price_date) + ".</p>"
+          '<p class="res-p mt10">Math on the numbers you picked. Not a forecast, a price target or our view. Prices as of ' + esc(niceDate(D.val.price_date)) + ".</p>"
         : '<p class="res-k">Your math</p><p class="res-h">Not available this week</p><p class="res-p">It needs ' + esc(D.name) + "'s price and profit, which we couldn't get this week" + (D.val && !D.val.pe_now ? " (it has no profit to price)" : "") + ".</p>";
       mathBox.hidden = false;
     } else { mathBox.hidden = true; LAST.math = null; }
@@ -288,10 +298,11 @@
   }
   function note() {
     var n = picks(), k = n.market.length + (n.growth ? 1 : 0) + (n.pe ? 1 : 0);
-    var t = k ? (view() === "adv" ? k + " changes on. Each run replays one past day for every change and adds them up."
-                                  : k + " changes on. Need exact sizes, which way, or more measures? Switch to Advanced.") : "Turn on at least one change to run.";
+    var kw = k === 1 ? "1 change" : k + " changes";
+    var t = k ? (view() === "adv" ? kw + " on. Each run replays one past day for every change and adds them up."
+                                  : kw + " on. Need exact sizes, which way, or more measures? Switch to Advanced.") : "Turn on at least one change to run.";
     root.querySelectorAll("[data-runnote]").forEach(function (el) { el.textContent = t; });
-    root.querySelectorAll("[data-runnote-short]").forEach(function (el) { el.textContent = k ? k + " changes on" : "Nothing on yet"; });
+    root.querySelectorAll("[data-runnote-short]").forEach(function (el) { el.textContent = k ? (k === 1 ? "1 change on" : k + " changes on") : "Nothing on yet"; });
     root.querySelectorAll("[data-run]").forEach(function (b) { b.disabled = !k; b.textContent = LAST.picks ? "Run again" : "Run 10,000 replays"; });
   }
 

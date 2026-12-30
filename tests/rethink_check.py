@@ -133,6 +133,11 @@ def check_guidance() -> None:
          "certifier: a finance chief's certification is not the chief executive's")
     want(gd.same_person("Christine A. Leahy", "Christine Leahy"), "same person: middle initial")
     want(not gd.same_person("Colette Kress", "Jensen Huang"), "same person: different people")
+    for a, b in (("Bill McDermott", "William R. McDermott"), ("Dave Mosley", "Dr. William D. Mosley"),
+                 ("Jim Bidzos", "D. James Bidzos"), ("Bill Burns", "William J. Burns")):
+        want(gd.same_person(a, b), f"same person: short first name {a} = {b}")
+    want(not gd.same_person("Anil Chakravarthy", "Shantanu Narayen"), "same person: a different chief executive")
+    want(not gd.same_person("Tom Smith", "Mary Smith"), "same person: same last name, different first name")
 
 
 # ------------------------------------------------------------------ CEO --

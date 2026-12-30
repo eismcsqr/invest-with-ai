@@ -98,13 +98,35 @@ def certifier(text: str) -> str:
     return re.sub(r"\s+", " ", m.group(1)).strip()
 
 
+NICKNAMES = {"bill": "william", "will": "william", "jim": "james", "dave": "david", "bob": "robert",
+             "rob": "robert", "mike": "michael", "tom": "thomas", "rick": "richard", "dick": "richard",
+             "steve": "stephen", "ken": "kenneth", "chuck": "charles", "charlie": "charles", "andy": "andrew",
+             "tony": "anthony", "joe": "joseph", "greg": "gregory", "matt": "matthew", "dan": "daniel",
+             "chris": "christopher", "ed": "edward", "ted": "edward", "jeff": "jeffrey", "sam": "samuel"}
+
+
 def same_person(a: str, b: str) -> bool:
-    """Same name, allowing a middle initial, "Dr." and suffixes: the last
-    name and the first name's first letter must match."""
+    """Same name, allowing a middle initial, "Dr." and suffixes, and a
+    common short first name: the last names must match, and the first name
+    must match the other's first name (or its first letter), or the short
+    form of a name the other gives (Dave Mosley = William D. Mosley only
+    through the middle initial D, Bill Burns = William J. Burns)."""
     def parts(x: str) -> list[str]:
         x = re.sub(r"\b(Dr|Mr|Ms|Mrs|Jr|Sr|III|II)\.?\b", " ", x)
         return [p for p in re.split(r"[\s.,]+", x.lower()) if p]
     pa, pb = parts(a), parts(b)
-    if not pa or not pb:
+    if not pa or not pb or pa[-1] != pb[-1]:
         return False
-    return pa[-1] == pb[-1] and pa[0][0] == pb[0][0]
+    if pa[0][0] == pb[0][0]:
+        return True
+    full = lambda n: NICKNAMES.get(n, n)
+    givens_a, givens_b = pa[:-1], pb[:-1]
+    for x in givens_a:
+        for y in givens_b:
+            if full(x) == full(y) and len(x) > 1 and len(y) > 1:
+                return True
+            if len(y) == 1 and len(x) > 1 and full(x)[0] == y and x is givens_a[0]:
+                return True
+            if len(x) == 1 and len(y) > 1 and full(y)[0] == x and y is givens_b[0]:
+                return True
+    return False

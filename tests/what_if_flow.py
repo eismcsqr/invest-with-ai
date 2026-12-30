@@ -154,6 +154,11 @@ def main() -> int:
 
                 # 1. Before a run
                 check(page.locator("[data-empty]").is_visible(), "empty result not showing before a run")
+                # Anything marked hidden stays out of sight (a display rule can't override it).
+                leaks = page.evaluate("""() => [...document.querySelectorAll('[data-whatif] [hidden]')]
+                    .filter(e => getComputedStyle(e).display !== 'none').map(e => e.className || e.tagName).slice(0, 5)""")
+                check(not leaks, f"hidden parts showing before a run: {leaks}")
+                check(not page.locator("[data-actions]").is_visible(), "Copy link and Save show before a run")
                 check(page.locator('[data-mode] [data-v="basic"]').get_attribute("aria-pressed") == "true",
                       "Basic isn't picked to start")
                 basic = page.locator('[data-view="basic"]')
@@ -178,6 +183,8 @@ def main() -> int:
                     check(past["obad"] <= past["olo"] <= past["omid"] <= past["ohi"], f"ordinary ranges out of order {past}")
                     check(0 <= past["fell"] <= 1 and 0 <= past["ofell"] <= 1, "share of runs that fell out of range")
                     check(L["days"] == 1, f"rates alone should replay 1 day, got {L['days']}")
+                check(page.locator("[data-actions]").is_visible(), "Copy link and Save missing after a run")
+                check(not page.locator("[data-empty]").is_visible(), "empty result still showing after a run")
                 check(L["peersToday"] == exp["today"]["peers"], f"peers today {L['peersToday']} vs {exp['today']['peers']}")
                 if has_growth:
                     e = exp["growth.lot"]

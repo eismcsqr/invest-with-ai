@@ -44,7 +44,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from visual_check import access_headers, add_access   # noqa: E402
 
 VIEWS = {"desktop": {"width": 1440, "height": 900}, "phone": {"width": 390, "height": 844}}
-BAD_WORDS = re.compile(r"\b(undefined|NaN|null|Infinity)\b|\b1 trading days\b|\b1 changes\b|\d{4}-\d{2}-\d{2}")
+BAD_WORDS = re.compile(r"\b(undefined|NaN|null|Infinity)\b|\b1 trading days\b|\b1 changes\b|[\u2212+]0(\.0+)?%|\d{4}-\d{2}-\d{2}")
 
 LAYOUT_JS = r"""
 () => {

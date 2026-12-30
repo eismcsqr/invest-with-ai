@@ -215,8 +215,11 @@ def market_lever(c: str, data: dict, sizes: dict, adv: bool, on: bool, step: str
 
 
 def pct_txt(x: float, nd: int = 0) -> str:
-    s = f"{x * 100:+.{nd}f}%"
-    return s.replace("-", "−")
+    """Signed percent; a value that rounds to zero shows as 0%, never −0% or +0%."""
+    v = round(x * 100, nd)
+    if v == 0:
+        return f"{0:.{nd}f}%"
+    return f"{v:+.{nd}f}%".replace("-", "−")
 
 
 def growth_lever(data: dict, adv: bool, on: bool, step: str) -> str:

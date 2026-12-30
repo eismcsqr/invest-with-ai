@@ -293,6 +293,54 @@ def output_rows(res: dict, asof: int, wanted: dict[str, str]) -> tuple[list, lis
     return header, out
 
 
+def peer_inputs(res: dict, wanted: dict[str, str]) -> dict:
+    """For What if: what the growth factor and the company score need to be
+    worked out again with a changed revenue growth. Per MVP ticker, the
+    sorted peer values of revenue growth and of its change (the same pools,
+    and the broad-group fallback, that company_measures.run used), the other
+    growth measures' percentiles, every factor's reading and weight, and
+    which factors count. Public SEC numbers only."""
+    vals = res["vals"]
+    universe = res["universe"]
+    out = {}
+    with basic_mode():
+        scored_keys = {m.key for m in cm.MEASURES if m.factor == "growth" and m.scored}
+        out_of_score = set(cm.OUT_OF_SCORE)
+    pools: dict = {}
+    for key in ("rev_growth", "rev_accel"):
+        grp, brd = defaultdict(list), defaultdict(list)
+        for t, (lvl, _chg) in vals.get(key, {}).items():
+            u = universe[t]
+            if u["peer"]:
+                grp[u["group"]].append(lvl)
+                brd[u["broad"]].append(lvl)
+        for d in (grp, brd):
+            for k in d:
+                d[k].sort()
+        pools[key] = (grp, brd)
+    for ticker, (key, _cik) in wanted.items():
+        c = res["companies"].get(key)
+        if not c:
+            continue
+        u = universe[key]
+        entry = {"group": u["group"], "broad": u["broad"], "weights": c["weights"],
+                 "factors": {f: c["factors"][f].get("reading") for f in cm.FACTORS},
+                 "counts": [f for f in cm.FACTORS if c["factors"][f].get("reading") is not None
+                            and f not in out_of_score],
+                 "score": c["score"], "growth": {}}
+        for mkey, info in res["pct"].get(key, {}).items():
+            if mkey in scored_keys and info.get("pct") is not None:
+                entry["growth"][mkey] = {"value": info["value"], "pct": info["pct"]}
+        for mkey in ("rev_growth", "rev_accel"):
+            grp, brd = pools[mkey]
+            peers = grp.get(u["group"], [])
+            if len(peers) < cm.MIN_PEERS:
+                peers = brd.get(u["broad"], [])
+            entry[mkey + "_peers"] = list(peers)
+        out[ticker] = entry
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--asof", help="run date (default: today, UTC)")
@@ -340,6 +388,9 @@ def main() -> int:
     a.out.mkdir(parents=True, exist_ok=True)
     path = a.out / f"company_scores_{today.isoformat()}.csv"
     cm.write_csv(path, header, rows)
+    pin = peer_inputs(res, wanted)
+    (a.out / f"peer_inputs_{today.isoformat()}.json").write_text(
+        json.dumps({"asof": today.isoformat(), "companies": pin}), encoding="utf-8")
     scored = sum(1 for r in rows if r[header.index("score")])
     print(f"{len(rows)} MVP list rows ({scored} scored) -> {path}")
     if missing:

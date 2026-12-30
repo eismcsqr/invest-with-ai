@@ -36,7 +36,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import stock_view as sv                               # noqa: E402
+import stock_view as sv
+import what_if_view as wiv                               # noqa: E402
 from price_chart import card_html, price_symbols, resolve   # noqa: E402
 from stock_mapping import Mapper                      # noqa: E402
 from site_copy import C, say, cap   # noqa: E402
@@ -56,6 +57,9 @@ MARKET = ROOT / "raw" / "market"
 SECTION_DATA: dict[str, dict] = {}      # ticker -> its entry in sections_<date>.json
 MARKET_DATA: dict[str, dict] = {}       # ticker -> its entry in market_<date>.json
 ANALYSTS = ROOT / "raw" / "analysts"
+WHAT_IF = ROOT / "raw" / "what_if"
+WI_DATA: dict = {}       # what_if_<date>.json, when the What if data step ran
+PEER_IN: dict = {}       # peer_inputs_<date>.json from site_scores.py
 SITE_FLAGS = ROOT / "config" / "site_flags.json"
 ANALYST_DATA: dict[str, dict] = {}      # ticker -> its entry in analysts_<date>.json (real ratings only)
 # "off": link out. "real": Finnhub and Alpha Vantage data, only when site_flags.json
@@ -170,7 +174,7 @@ def nice_date(iso: str) -> str:
 
 
 def page(title: str, body: str, depth: int, desc: str = "", root: str | None = None,
-         search: bool = True, bleed: bool = False) -> str:
+         search: bool = True, bleed: bool = False, scripts: tuple = ()) -> str:
     """One page. depth: how many folders below the site root (relative links);
     root: an absolute base instead ("/" for the 404 page). search: the header
     search box (the home page has its own, larger one)."""
@@ -217,6 +221,7 @@ def page(title: str, body: str, depth: int, desc: str = "", root: str | None = N
 </div></footer>
 <script src="{up}assets/site.js?v={ver("site.js")}" defer></script>
 <script src="{up}assets/price-chart.js?v={ver("price-chart.js")}" defer></script>
+{"".join(f'<script src="{up}assets/{n}?v={ver(n)}" defer></script>' for n in scripts)}
 </body>
 </html>
 """
@@ -738,7 +743,8 @@ SHOW_DATES, MORE_DATES = 2, 4     # dates in the first view, and behind "See all
 
 
 def coming_up_card(row: dict | None, market: list[dict], today: dt.date, name: str = "",
-                   group: str = "", macro: dict | None = None, company: dict | None = None) -> str:
+                   group: str = "", macro: dict | None = None, company: dict | None = None,
+                   what_if: bool = False) -> str:
     cu = C["coming_up"]
     items = []
     if row:
@@ -762,9 +768,13 @@ def coming_up_card(row: dict | None, market: list[dict], today: dt.date, name: s
         tests, why = event_lines(ev, name, group, macro, company)
         shown = cu["Results expected"] if ev.startswith("Results") else ev
         t = f'<span class="ev-tests">{E(tests)}</span>' if tests else ""
+        tr = ""
+        if what_if and ev in TRY_LINKS:
+            k, label = TRY_LINKS[ev]
+            tr = f'<a class="try" href="what-if/?try={k}">{E(C["what_if"][label])}</a>'
         lis.append(f'<li><details class="ev"><summary><span class="ev-top"><span class="ev-name">'
                    f'{E(shown)}</span><span class="ev-date">{E(nice_date(d))}</span></span>{t}'
-                   f'</summary><p class="small">{E(why)}</p></details></li>')
+                   f'</summary><p class="small">{E(why)}</p></details>{tr}</li>')
     note = (f'<p class="tiny">{E(cu["Estimate note"])}</p>'
             if any(ev.startswith("Results") for _, ev in items) else "")
     first, rest = lis[:SHOW_DATES], lis[SHOW_DATES:]
@@ -775,6 +785,21 @@ def coming_up_card(row: dict | None, market: list[dict], today: dt.date, name: s
 <div class="ph"><h3 id="h-up">{E(cu["Heading"])}</h3>{src(say("stock", "Official data"), "", cu["Source tip"])}</div>
 <ul class="events">{"".join(first)}</ul>{more}{note}
 </section>"""
+
+
+# Coming up dates that open What if with that change on (design approved Dec 30).
+TRY_LINKS = {"Fed decision": ("rates", "Try rates"), "CPI release": ("inflation", "Try inflation")}
+
+
+def what_if_bar(name: str) -> str:
+    """The What if bar under the lead line (design approved Dec 30)."""
+    w = C["what_if"]
+    chips = "".join(f'<a class="qchip" href="what-if/?try={k}">{E(w[lab])}</a>'
+                    for k, lab in (("rates", "Quick rates"), ("inflation", "Quick inflation"), ("growth", "Quick growth")))
+    return (f'<div class="wi-bar" role="region" aria-labelledby="wi-t"><div class="wi-q">'
+            f'<p class="wi-k">{E(w["Bar kicker"])}</p><p class="wi-t" id="wi-t">{E(w["Bar question"].format(name=name))}</p>'
+            f'<p class="wi-s">{E(w["Bar line"])}</p></div><div class="wi-quick" aria-label="Quick starts">{chips}</div>'
+            f'<a class="btn" href="what-if/">{E(w["Bar button"])}</a></div>')
 
 
 def index_note(entry: dict) -> str:
@@ -822,7 +847,7 @@ NAV = [("summary", "Nav: summary"), ("economy", "Nav: economy"), ("financials", 
 
 
 def stock_page(v: dict, sp_name: str, updated: str, coming: str, macro: dict,
-               entry: dict | None = None) -> str:
+               entry: dict | None = None, what_if: bool = False) -> str:
     """The stock page (professional template, design approved Dec 17): quote
     header, a bar of section links, then the price chart and key numbers, the
     sections and the coming-up dates on the side."""
@@ -843,6 +868,8 @@ def stock_page(v: dict, sp_name: str, updated: str, coming: str, macro: dict,
     navs = [(k, lab) for k, lab in NAV if k != "coming" or coming]
     secbar = "".join(f'<li><a href="#{k}"{" aria-current=\"true\"" if k == "summary" else ""}>{E(st[lab])}</a></li>'
                      for k, lab in navs)
+    if what_if:
+        secbar += f'<li><a href="what-if/">{E(C["what_if"]["Nav"])}</a></li>'
     has_sections = v.get("sections") is not None
     keys = keys_panel(v) if has_sections else ""
     add = (f'<div class="addrow"><button class="btn ghost" type="button" data-add="{E(t)}" '
@@ -853,7 +880,7 @@ def stock_page(v: dict, sp_name: str, updated: str, coming: str, macro: dict,
 <p class="tk"><span class="chip">{E(t)}</span>{tk}</p>{add}</div>{quote}</div>
 <p class="lead">{E(lead_line(v))}</p>{low}
 <p class="late" data-updated="{E(updated)}" hidden>{E(st["Late update"].format(date=nice_date(updated)))}</p>
-</div>
+{what_if_bar(sp_name) if what_if else ""}</div>
 <nav class="secbar" aria-label="{E(st["On this page"])}"><div class="wrap"><ul>{secbar}</ul></div></nav>
 <!-- Reserved for a possible overall stock score (future release). Build nothing here. -->
 <div class="slot-overall" data-slot="overall-score" aria-hidden="true"></div>
@@ -864,6 +891,20 @@ def stock_page(v: dict, sp_name: str, updated: str, coming: str, macro: dict,
 <aside class="a-side">{coming}</aside>
 </div>"""
     return page(title, body, 2, st["Page description"].format(name=sp_name), bleed=True)
+
+
+def what_if_page(t: str, name: str, symbol: str, entry: dict | None) -> str:
+    """stock/<T>/what-if/: pick changes, set how hard, run (design approved Dec 30)."""
+    comp = WI_DATA["companies"][t]
+    data = wiv.page_data(t, name, comp, WI_DATA["groups"], WI_DATA["sizes"],
+                         PEER_IN.get(t), WI_DATA.get("split", "2010"))
+    quote = (f'<div class="px"><div class="tradingview-widget-container quote-tv" data-symbol="{E(symbol)}">'
+             f'<div class="tradingview-widget-container__widget"></div></div>'
+             f'<p class="via">{E(C["stock"]["Quote via"])}</p></div>') if symbol else ""
+    body = wiv.page_body(data, t, WI_DATA["sizes"], quote)
+    w = C["what_if"]
+    return page(w["Page title"].format(name=name, ticker=t), body, 3, w["Lede"], bleed=True,
+                scripts=("what-if.js",))
 
 
 # ------------------------------------------------------------- other pages --
@@ -1102,6 +1143,8 @@ def main() -> int:
                     help="site switches file (default: config/site_flags.json; PR checks pass others)")
     ap.add_argument("--show-ratings", action="store_true",
                     help="show analyst ratings whatever site_flags.json says (PR checks on made-up data only)")
+    ap.add_argument("--what-if", type=Path, help="What if JSON or its folder (default: latest in raw/what_if/); "
+                    "without one, pages carry no What if")
     ap.add_argument("--out", type=Path, default=ROOT / "dist")
     # The MVP list has 81 companies (82 pages: Alphabet has two share
     # classes). A few may lack recent filings in a given week.
@@ -1132,6 +1175,17 @@ def main() -> int:
         print(f"Analysts and investors from {mk_file.name}: {len(MARKET_DATA)} companies")
     else:
         print("No analysts and investors file: that section says the data isn't available this week.")
+    wi_file = latest(a.what_if, "what_if_*.json") if a.what_if and a.what_if.is_dir() else \
+        a.what_if or latest(WHAT_IF, "what_if_*.json")
+    if wi_file and wi_file.exists():
+        WI_DATA.update(json.loads(wi_file.read_text(encoding="utf-8")))
+        pin_file = latest(scores.parent, "peer_inputs_*.json")
+        if pin_file:
+            PEER_IN.update(json.loads(pin_file.read_text(encoding="utf-8")).get("companies", {}))
+        print(f"What if from {wi_file.name} (prices: {WI_DATA.get('sharadar')}); "
+              f"peer inputs for {len(PEER_IN)} companies")
+    else:
+        print("No What if file: stock pages carry no What if.")
     flags = json.loads(a.flags.read_text(encoding="utf-8")) if a.flags.exists() else {}
     an_file = latest(a.analysts, "analysts_*.json") if a.analysts and a.analysts.is_dir() else \
         a.analysts or latest(ANALYSTS, "analysts_*.json")
@@ -1159,7 +1213,7 @@ def main() -> int:
     if out.exists():
         shutil.rmtree(out)
     (out / "assets").mkdir(parents=True)
-    for name in ("site.css", "site.js", "price-chart.css", "price-chart.js"):
+    for name in ("site.css", "site.js", "price-chart.css", "price-chart.js", "what-if.js"):
         shutil.copy2(ASSETS / name, out / "assets" / name)
     (out / "assets" / "logo.svg").write_text(
         LOGO.replace('aria-hidden="true"', 'xmlns="http://www.w3.org/2000/svg"')
@@ -1180,8 +1234,12 @@ def main() -> int:
         updated = c.get("asof") or scores.stem.rsplit("_", 1)[-1]
         macro = {x["factor"]: x for x in links[key]["macro"]}
         co = v["cards"]["company"]
-        card = coming_up_card(coming.get(t), market, today, name, v["broad_group"], macro, co)
-        write(out, f"stock/{slug(t)}/index.html", stock_page(v, name, updated, card, macro, sp[t]))
+        has_wi = t in WI_DATA.get("companies", {})
+        card = coming_up_card(coming.get(t), market, today, name, v["broad_group"], macro, co, has_wi)
+        write(out, f"stock/{slug(t)}/index.html", stock_page(v, name, updated, card, macro, sp[t], has_wi))
+        if has_wi:
+            write(out, f"stock/{slug(t)}/what-if/index.html",
+                  what_if_page(t, name, (v.get("price") or {}).get("symbol") or "", sp[t]))
         listed.append((t, name, v["detailed_group"]))
         index[t] = {"n": name, "g": v["broad_group"], "p": sp[t].get("group", ""),
                     "s": (v.get("price") or {}).get("symbol") or "",

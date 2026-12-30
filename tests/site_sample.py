@@ -89,6 +89,10 @@ def build(out: Path, asof: dt.date = dt.date(2026, 11, 28)) -> Path:
     header, rows = ss.output_rows(res, asof.toordinal(), wanted)
     path = out / f"company_scores_{asof.isoformat()}.csv"
     cm.write_csv(path, header, rows)
+    # Peer inputs for What if (as scripts/site_scores.py writes them).
+    import json
+    (out / f"peer_inputs_{asof.isoformat()}.json").write_text(
+        json.dumps({"asof": asof.isoformat(), "companies": ss.peer_inputs(res, wanted)}), encoding="utf-8")
     return path
 
 

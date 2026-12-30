@@ -228,6 +228,10 @@ def main() -> int:
     print(f"What if ways: {len(mj['companies'])} companies, {ns} change tables, {ok} of {k} checks pass, "
           f"built pages {nb}; test since {mj['split']}: Similar stocks {t['similar']['inside']:.1%}, "
           f"Learning model {t['model']['inside']:.1%} of {t['model']['moves']:,} later moves")
+    inaim = {w: sum(1 for c in mj["companies"].values() if (c.get(w + "_total") or {}).get("inside") is not None
+                    and 0.745 <= c[w + "_total"]["inside"] <= 0.905) for w in WAYS}
+    print("Stocks whose ranges held 75 to 90% of their later days: " +
+          ", ".join(f"{w} {n} of {len(mj['companies'])}" for w, n in inaim.items()))
     for b in bad[:60]:
         print(f"::error::{b}")
     if len(bad) > 60:

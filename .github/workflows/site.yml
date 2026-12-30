@@ -55,6 +55,10 @@ on:
       - scripts/what_if_view.py
       - tests/what_if_check.py
       - tests/what_if_flow.py
+      - scripts/what_if_ready.py
+      - scripts/what_if_ready_view.py
+      - tests/prominence_check.py
+      - tests/prominence_flow.py
       - tests/analyst_check.py
       - tests/sections_check.py
       - tests/sections_review.py
@@ -216,6 +220,12 @@ jobs:
       - name: Check What if
         if: ${{ !cancelled() && steps.build_site.outcome == 'success' && steps.what_if.outcome == 'success' }}
         run: python tests/what_if_check.py --built dist --min-pages 70
+
+      # Ready-made What if on the real data (design approved Dec 30): every
+      # card, My list's data and home against the same run as What if.
+      - name: Check the ready-made What if
+        if: ${{ !cancelled() && steps.build_site.outcome == 'success' && steps.what_if.outcome == 'success' }}
+        run: python tests/prominence_check.py --built dist --min-pages 70
 
       # The new sections against their data: numbers present, quotes word for
       # word from dated filings on sec.gov, chart bars matching each period.
@@ -441,6 +451,11 @@ jobs:
           python tests/what_if_flow.py "$URL/" --out shots \
             --page stock/NVDA/what-if/ --page stock/AAPL/what-if/ --page stock/CRWV/what-if/ \
             --page stock/ALAB/what-if/ --page stock/MSFT/what-if/
+          # Ready-made What if on the real pages: cards, My list and home
+          # against What if's own run.
+          python tests/prominence_flow.py "$URL/" dist --out shots \
+            --page stock/NVDA/ --page stock/MSFT/ --page stock/AAPL/ --page stock/GOOGL/ --page stock/INTC/ \
+            --list AAPL,AMZN,GOOGL,INTC,MSFT,NVDA
           # Your score and getting around on the real pages.
           python tests/experts_flow.py "$URL/" --page stock/NVDA/ --other stock/AMZN/ --out shots
 

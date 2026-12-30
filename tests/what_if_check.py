@@ -273,8 +273,8 @@ def check_built(dist: Path, d: dict, bad: list) -> int:
         if not page.exists():
             continue
         s = page.read_text(encoding="utf-8")
-        if 'class="wi-bar"' not in s or 'href="what-if/"' not in s:
-            bad.append(f"{t}: stock page lacks the What if bar or tab")
+        if 'class="wic"' not in s or 'href="what-if/"' not in s:
+            bad.append(f"{t}: stock page lacks the What if card or tab")
         if not wi.exists():
             bad.append(f"{t}: no What if page")
             continue

@@ -319,7 +319,7 @@
         var h = el('h2', '', 'Your stocks');
         h.id = 'h-yours';
         ph.appendChild(h);
-        ph.appendChild(el('span', 'src', 'Listed A to Z. We never rank stocks.'));
+        ph.appendChild(el('span', 'src', 'Listed A to Z. We never rank stocks to buy.'));
         sec.appendChild(ph);
         var wrap = el('div', 'tblwrap');
         var table = el('table', 'wl mine');
@@ -370,6 +370,165 @@
         sec.appendChild(wrap);
         sec.appendChild(el('p', 'tiny after-table', 'Price charts come from TradingView and run a little behind. Open a company for its price and full page.'));
         view.appendChild(sec);
+      }
+
+      // What if, across your list (design approved Dec 30, "Go with both"):
+      // one change, each stock replayed on its own past days next to its
+      // ordinary days. Numbers come from the build (scripts/what_if_ready.py),
+      // the same as each stock's What if page. Only stocks whose ranges passed
+      // the check get a verdict or a place in the order; the lean shows only
+      // where the lean check passed too.
+      var WI_KEY = null, WI_ORDER = 'swing';
+      function wiPct(x) {
+        var s = (x * 100).toFixed(1);
+        if (Number(s) === 0) return '0.0%';
+        return (Number(s) > 0 ? '+' + s : s.replace('-', '\u2212')) + '%';
+      }
+      function wiScale(vals) {
+        var m = 0; vals.forEach(function (v) { m = Math.max(m, Math.abs(v)); }); m = m * 105;
+        var S = [3, 6, 9, 12, 15, 20, 30, 50];
+        for (var i = 0; i < S.length; i++) if (S[i] >= m) return S[i];
+        return S[S.length - 1];
+      }
+      function wiBar(mid, lo, hi, sc, ord) {
+        var NS = 'http://www.w3.org/2000/svg';
+        function X(v) { return Math.round((10 + (Math.max(-sc, Math.min(sc, v * 100)) + sc) / (2 * sc) * 280) * 100) / 100; }
+        function mk(tag, attrs) { var e = document.createElementNS(NS, tag); Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); }); return e; }
+        var svg = mk('svg', { 'class': ord ? 'rb o' : 'rb', viewBox: '0 0 300 14', 'aria-hidden': 'true', focusable: 'false' });
+        svg.appendChild(mk('line', { 'class': 'tr', x1: 10, y1: 7, x2: 290, y2: 7 }));
+        svg.appendChild(mk('line', { 'class': 'z', x1: X(0), y1: 1, x2: X(0), y2: 13 }));
+        svg.appendChild(mk('rect', { 'class': 's', x: X(lo), y: 3, width: Math.max(X(hi) - X(lo), 1), height: 8, rx: 4 }));
+        svg.appendChild(mk('circle', { 'class': 'd', cx: X(mid), cy: 7, r: 5 }));
+        return svg;
+      }
+      function renderWhatIf(sorted) {
+        var W = d.wiw;
+        if (!W) return;
+        var keys = W.keys.filter(function (k) { return sorted.some(function (t) { return d.stocks[t].wi && d.stocks[t].wi[k]; }); });
+        if (!keys.length) return;
+        if (keys.indexOf(WI_KEY) < 0) WI_KEY = keys[0];
+        var sec = el('section', 'sec wsx');
+        sec.setAttribute('aria-labelledby', 'h-wsx');
+        sec.setAttribute('data-wsx', '');
+        var ph = el('div', 'ph');
+        var h = el('h2', '', W.heading);
+        h.id = 'h-wsx';
+        ph.appendChild(h);
+        ph.appendChild(el('span', 'src', W.src));
+        sec.appendChild(ph);
+        var chips = el('div', 'wsx-chips');
+        chips.setAttribute('role', 'group');
+        chips.setAttribute('aria-label', W.pick);
+        keys.forEach(function (k) {
+          var b = el('button', 'qchip', W.names[k]);
+          b.type = 'button';
+          b.setAttribute('data-wsx-key', k);
+          b.setAttribute('aria-pressed', k === WI_KEY ? 'true' : 'false');
+          b.addEventListener('click', function () { WI_KEY = k; redraw('[data-wsx-key][aria-pressed="true"]'); });
+          chips.appendChild(b);
+        });
+        var hard = el('span', 'wsx-hard', W.hard);
+        hard.appendChild(el('b', '', W.lot));
+        chips.appendChild(hard);
+        sec.appendChild(chips);
+        var k = WI_KEY;
+        var rows = sorted.map(function (t) { var r = d.stocks[t].wi && d.stocks[t].wi[k]; return { t: t, r: r, ok: !!(r && r[7].charAt(2) === '1') }; });
+        var ok = rows.filter(function (x) { return x.ok; });
+        var nc = rows.filter(function (x) { return !x.ok; });
+        var bySwing = ok.slice().sort(function (a, b) { return b.r[6] - a.r[6] || byName(a.t, b.t); });
+        var sum = el('div', 'wsx-sum');
+        sum.setAttribute('aria-live', 'polite');
+        var phrase = W.phrases[k];
+        var head;
+        if (ok.length >= 2) head = short(d.stocks[bySwing[0].t].n) + ' swung the most on days ' + phrase + '. ' + short(d.stocks[bySwing[bySwing.length - 1].t].n) + ' swung the least.';
+        else if (ok.length === 1) head = short(d.stocks[ok[0].t].n) + ' is the only one of your stocks checked for this change.';
+        else head = 'None of your stocks is checked for this change yet, so there\u2019s no verdict.';
+        sum.appendChild(el('h3', '', head));
+        var days = W.days[k] === 1 ? 'on the day of the news' : 'over the 2 days of the news';
+        var tail = nc.length ? ' ' + (nc.length === 1 ? '1 of your ' + rows.length + ' isn\u2019t checked for this change, so it sits at the bottom without a verdict.' : nc.length + ' of your ' + rows.length + ' aren\u2019t checked for this change, so they sit at the bottom without a verdict.') : '';
+        sum.appendChild(el('p', '', 'Each stock next to its own ordinary days, ' + days + '.' + tail));
+        sec.appendChild(sum);
+        if (ok.length >= 2) {
+          var so = el('div', 'wsx-sort');
+          so.setAttribute('role', 'group');
+          so.setAttribute('aria-label', 'Order');
+          so.appendChild(document.createTextNode('Order: '));
+          [['swing', 'Biggest swings first'], ['az', 'A to Z']].forEach(function (o) {
+            var b = el('button', '', o[1]);
+            b.type = 'button';
+            b.setAttribute('data-wsx-order', o[0]);
+            b.setAttribute('aria-pressed', WI_ORDER === o[0] ? 'true' : 'false');
+            b.addEventListener('click', function () { WI_ORDER = o[0]; redraw('[data-wsx-order][aria-pressed="true"]'); });
+            so.appendChild(b);
+          });
+          sec.appendChild(so);
+        }
+        var tbl = el('div', 'wst');
+        tbl.setAttribute('role', 'list');
+        var hd = el('div', 'wr wh');
+        hd.setAttribute('aria-hidden', 'true');
+        ['Company', W.bars[k] + ' vs usual', 'On days like this', 'Check'].forEach(function (x) { hd.appendChild(el('div', '', x)); });
+        tbl.appendChild(hd);
+        var vals = [];
+        ok.forEach(function (x) { vals.push(x.r[1], x.r[2], x.r[4], x.r[5]); });
+        var sc = wiScale(vals);
+        function href(t) { return stockHref(t) + 'what-if/#v=basic&' + k + '=lot'; }
+        function coCell(t) {
+          var co = el('div', 'co');
+          var a = el('a', '', d.stocks[t].n);
+          a.href = href(t);
+          co.appendChild(a);
+          co.appendChild(el('span', '', t + (d.stocks[t].p ? ' \u00b7 ' + d.stocks[t].p : '')));
+          return co;
+        }
+        (WI_ORDER === 'az' ? ok.slice().sort(function (a, b) { return byName(a.t, b.t); }) : bySwing).forEach(function (x) {
+          var r = x.r, code = r[7];
+          var row = el('div', 'wr');
+          row.setAttribute('role', 'listitem');
+          row.setAttribute('data-t', x.t);
+          row.appendChild(coCell(x.t));
+          var bars = el('div', 'wbars');
+          bars.appendChild(wiBar(r[0], r[1], r[2], sc, false));
+          bars.appendChild(wiBar(r[3], r[4], r[5], sc, true));
+          var lab = el('div', 'rbl');
+          lab.appendChild(el('span', '', wiPct(r[1]) + ' to ' + wiPct(r[2])));
+          lab.appendChild(el('span', '', 'usual ' + wiPct(r[4]) + ' to ' + wiPct(r[5])));
+          bars.appendChild(lab);
+          bars.setAttribute('aria-label', W.bars[k] + ': ' + wiPct(r[0]) + ' middle, ' + wiPct(r[1]) + ' to ' + wiPct(r[2]) + '. Ordinary days: ' + wiPct(r[3]) + ' middle, ' + wiPct(r[4]) + ' to ' + wiPct(r[5]) + '.');
+          bars.setAttribute('role', 'img');
+          row.appendChild(bars);
+          var v = el('div', 'v');
+          v.appendChild(el('b', '', W.swing[code.charAt(0)]));
+          v.appendChild(document.createTextNode(W.lean[code.charAt(1)]));
+          row.appendChild(v);
+          var ck = el('div', 'ck');
+          ck.appendChild(el('span', 'tag2 ok', 'Checked'));
+          row.appendChild(ck);
+          tbl.appendChild(row);
+        });
+        if (nc.length) {
+          tbl.appendChild(el('div', 'wsep', 'Not checked for this change, so no verdict'));
+          nc.sort(function (a, b) { return byName(a.t, b.t); }).forEach(function (x) {
+            var row = el('div', 'wr nc');
+            row.setAttribute('role', 'listitem');
+            row.setAttribute('data-t', x.t);
+            row.setAttribute('data-nc', '');
+            row.appendChild(coCell(x.t));
+            row.appendChild(el('div', 'wbars', x.r ? 'Its ranges didn\u2019t hold up on later days.' : 'Too few past days like this.'));
+            var v = el('div', 'v');
+            if (x.r) { var a = el('a', '', 'Open to read loosely'); a.href = href(x.t); v.appendChild(a); }
+            row.appendChild(v);
+            var ck = el('div', 'ck');
+            ck.appendChild(el('span', 'tag2 no', 'Not checked'));
+            row.appendChild(ck);
+            tbl.appendChild(row);
+          });
+        }
+        sec.appendChild(tbl);
+        sec.appendChild(el('p', 'wsx-foot', W.foot));
+        var old = view.querySelector('[data-wsx]');
+        if (old) old.replaceWith(sec); else view.appendChild(sec);
+        function redraw(sel) { renderWhatIf(sorted); var nb = view.querySelector('[data-wsx]'); var f = nb && nb.querySelector(sel); if (f) f.focus(); }
       }
 
       function renderMoves(n) {
@@ -437,7 +596,7 @@
         });
         sec.appendChild(el('p', 'tiny', 'Each company\u2019s own results and product plans aren\u2019t shared, so they aren\u2019t counted here. Based on moves over the last 6 months. A recent lean, not a forecast.'));
         view.appendChild(sec);
-        view.appendChild(el('p', 'note-box', 'My list shows what your stocks share. It doesn\u2019t weigh, rank or suggest anything to buy or sell. The list is kept in this browser and in the page link, and isn\u2019t sent to us.'));
+        view.appendChild(el('p', 'note-box', 'My list shows what your stocks share. What if, across your list orders them by how much they swung on past days like a change, not by which is better to own. It doesn\u2019t suggest anything to buy or sell. The list is kept in this browser and in the page link, and isn\u2019t sent to us.'));
       }
 
       function evLi(name, date, tests, who) {
@@ -498,6 +657,7 @@
         if (!n) { renderEmpty(); return; }
         var sorted = list.slice().sort(byName);
         renderStocks(sorted);
+        renderWhatIf(sorted);
         renderMoves(n);
         renderRail(n, sorted);
         if (window.PriceChart) window.PriceChart.renderAll();
@@ -628,8 +788,22 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !p.hidden) { set(false); b.focus(); } });
   }
 
+  // Start from a what if on home (design approved Dec 30): the chips show one
+  // change's panel at a time; every panel is built into the page.
+  function whatIfHome() {
+    var chips = document.querySelectorAll('[data-whm]');
+    Array.prototype.forEach.call(chips, function (b) {
+      b.addEventListener('click', function () {
+        var k = b.getAttribute('data-whm');
+        Array.prototype.forEach.call(chips, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        Array.prototype.forEach.call(document.querySelectorAll('[data-whm-p]'), function (p) { p.hidden = p.getAttribute('data-whm-p') !== k; });
+      });
+    });
+  }
+
   function start() {
     menu();
+    whatIfHome();
     Array.prototype.forEach.call(document.querySelectorAll('form[data-search]'), suggest);
     filter();
     rulers();

@@ -121,8 +121,11 @@ def main() -> int:
         hit = BANNED.search(m.group(1))
         if hit:
             bad.append(f"site.js My list text uses ranking or advice words: {hit.group(0)!r}")
-        if "doesn\\u2019t weigh, rank or suggest anything to buy or sell" not in m.group(1):
-            bad.append("site.js: My list lost its line that it doesn't rank or suggest anything")
+        # Ordering by swing on past days is allowed (Kshitij, Dec 30: "Go with
+        # both"), with the line that it isn't a ranking of what to own.
+        if ("doesn\\u2019t suggest anything to buy or sell" not in m.group(1)
+                or "not by which is better to own" not in m.group(1)):
+            bad.append("site.js: My list lost its line that it doesn't suggest anything or rank what to own")
     if "var MAX = 10;" not in js:
         bad.append("site.js: My list should hold at most 10 stocks")
     for page, words in (("privacy", "My list"), ("how-it-works", "My list")):

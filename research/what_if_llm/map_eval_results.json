@@ -1,0 +1,59 @@
+{
+ "n": 40,
+ "models": {
+  "@cf/meta/llama-3.3-70b-instruct-fp8-fast": {
+   "answered": 37,
+   "errors": [
+    "HTTP 401: {\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error\"}],\"result\":null,\"messages\":[]}",
+    "HTTP 401: {\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error\"}],\"result\":null,\"messages\":[]}",
+    "HTTP 401: {\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error\"}],\"result\":null,\"messages\":[]}"
+   ],
+   "changes_right": "0 of 40",
+   "sizes_right": "0 of 40",
+   "not_covered_right": "0 of 40",
+   "changes_and_flags_right": "0 of 40",
+   "median_seconds": 0.16,
+   "cases": [
+    {
+     "text": "What if the Fed hikes by half a point next month?",
+     "error": "HTTP 401: {\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error\"}],\"result\":null,\"messages\":[]}"
+    },
+    {
+     "text": "rates go up a little",
+     "error": "HTTP 401: {\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error\"}],\"result\":null,\"messages\":[]}"
+    },
+    {
+     "text": "The Fed surprises with a big cut",
+     "error": "HTTP 401: {\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error\"}],\"result\":null,\"messages\":[]}"
+    }
+   ]
+  },
+  "@cf/meta/llama-3.1-8b-instruct-fp8-fast": {
+   "answered": 37,
+   "errors": [
+    "HTTP 401: {\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error\"}],\"result\":null,\"messages\":[]}",
+    "HTTP 401: {\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error\"}],\"result\":null,\"messages\":[]}",
+    "HTTP 401: {\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error\"}],\"result\":null,\"messages\":[]}"
+   ],
+   "changes_right": "0 of 40",
+   "sizes_right": "0 of 40",
+   "not_covered_right": "0 of 40",
+   "changes_and_flags_right": "0 of 40",
+   "median_seconds": 0.07,
+   "cases": [
+    {
+     "text": "What if the Fed hikes by half a point next month?",
+     "error": "HTTP 401: {\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error\"}],\"result\":null,\"messages\":[]}"
+    },
+    {
+     "text": "rates go up a little",
+     "error": "HTTP 401: {\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error\"}],\"result\":null,\"messages\":[]}"
+    },
+    {
+     "text": "The Fed surprises with a big cut",
+     "error": "HTTP 401: {\"success\":false,\"errors\":[{\"code\":10000,\"message\":\"Authentication error\"}],\"result\":null,\"messages\":[]}"
+    }
+   ]
+  }
+ }
+}

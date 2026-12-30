@@ -120,6 +120,27 @@ def check_out(chk: dict) -> dict:
             "inside": chk.get("inside")}
 
 
+def window_out(gd: dict, od: dict) -> dict:
+    """One window of one change and direction: each step's moves (the
+    stock's own where it has them, else its group's), with the group's kept
+    beside the stock's own, and both checks."""
+    steps = {}
+    for s, gs in gd["steps"].items():
+        if not gs:
+            continue
+        os_ = (od.get("steps") or {}).get(s)
+        use, src = (os_, "own") if os_ else (gs, "group")
+        steps[s] = step_out(use, src)
+        if src == "own":
+            # The group's days too: a run that mixes in any change
+            # without the stock's own days uses the group for all,
+            # so every change and the ordinary days share one source.
+            steps[s]["g"] = step_out(gs, "group")
+    own_chk = od.get("check") if any(v["src"] == "own" for v in steps.values()) else None
+    return {"steps": steps, "check": check_out(own_chk or gd["check"]),
+            "gcheck": check_out(gd["check"])}
+
+
 def page_data(t: str, name: str, comp: dict, groups: dict, sizes: dict, pin: dict | None,
               split: str) -> dict:
     """What the page's script needs: per change, direction and step, the past
@@ -132,25 +153,18 @@ def page_data(t: str, name: str, comp: dict, groups: dict, sizes: dict, pin: dic
         changes[c] = {}
         for d, gd in gch.items():
             od = (comp.get("changes") or {}).get(c, {}).get(d, {})
-            steps = {}
-            for s, gs in gd["steps"].items():
-                if not gs:
-                    continue
-                os_ = (od.get("steps") or {}).get(s)
-                use, src = (os_, "own") if os_ else (gs, "group")
-                steps[s] = step_out(use, src)
-                if src == "own":
-                    # The group's days too: a run that mixes in any change
-                    # without the stock's own days uses the group for all,
-                    # so every change and the ordinary days share one source.
-                    steps[s]["g"] = step_out(gs, "group")
-            own_chk = od.get("check") if any(v["src"] == "own" for v in steps.values()) else None
-            changes[c][d] = {"steps": steps, "check": check_out(own_chk or gd["check"]),
-                             "gcheck": check_out(gd["check"])}
+            changes[c][d] = window_out(gd, od)
+            # Longer windows (1 month, 3 months): the same past days followed
+            # further, each with its own steps, source and checks.
+            changes[c][d]["w"] = {w: window_out(gw, (od.get("w") or {}).get(w, {}))
+                                  for w, gw in (gd.get("w") or {}).items()}
     ordinary = comp.get("ordinary") or g["ordinary"]
+    gow = g.get("ordinary_w") or {}
+    ordw = {w: (comp.get("ordinary_w") or {}).get(w) or v for w, v in gow.items()}
     gr, val = comp.get("growth"), comp.get("valuation")
     data = {"t": t, "name": name, "group_name": g["name"], "own": bool(comp.get("own_prices")),
-            "changes": changes, "ordinary": ordinary, "gordinary": g["ordinary"], "growth": gr, "val": val,
+            "changes": changes, "ordinary": ordinary, "gordinary": g["ordinary"],
+            "ordw": ordw, "gordw": gow, "growth": gr, "val": val,
             "peers": pin, "split": split[:4]}
     # Expected results for set picks, worked out here, checked in the browser.
     exp = {}

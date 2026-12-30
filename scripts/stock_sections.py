@@ -942,6 +942,10 @@ def norm(s: str) -> str:
     return re.sub(r"\s+", " ", s.replace("’", "'").replace("“", '"').replace("”", '"')).strip()
 
 
+ITEM1_START = r"\bItem\s*1\.?\s*[-–—:.]?\s*Business\b"
+ITEM1_END = r"\bItem\s*1A\.?\s*[-–—:.]?\s*Risk\s+Factors"
+
+
 def section(text: str, start_rx: str, end_rx: str) -> str:
     """The longest stretch from a heading to the next one (the table of
     contents gives a short one)."""
@@ -984,7 +988,7 @@ def documents(cik: str, fl: list[dict], today: dt.date) -> list[dict]:
     if q:
         body = fetch(doc_url(cik, q["accessionNumber"], q["primaryDocument"]))
         if body:
-            t = section(page_text(body), r"\bItem\s*2\.?\s*[-–—:.]?\s*Management", r"\bItem\s*3\.?\s")
+            t = section(page_text(body), r"\bItem\s*2\.?\s*[-–—:.]?\s*Management", r"\bItem\s*3\.?\s*[-–—:.]?\s*Quantitative")
             if t:
                 docs.append({"kind": "10-Q", "filed": q["filingDate"],
                              "url": doc_url(cik, q["accessionNumber"], q["primaryDocument"]), "text": t})
@@ -993,7 +997,9 @@ def documents(cik: str, fl: list[dict], today: dt.date) -> list[dict]:
         body = fetch(doc_url(cik, k["accessionNumber"], k["primaryDocument"]))
         if not body:
             continue
-        t = section(page_text(body), r"\bItem\s*1\.?\s*[-–—:.]?\s*Business\b", r"\bItem\s*1A\.?")
+        # The end is the Risk Factors heading itself: Item 1 often opens with
+        # "See Item 1A of Part I", which used to end the section at once.
+        t = section(page_text(body), ITEM1_START, ITEM1_END)
         if t:
             docs.append({"kind": "10-K" if i == 0 else "10-K last year", "filed": k["filingDate"],
                          "url": doc_url(cik, k["accessionNumber"], k["primaryDocument"]), "text": t})

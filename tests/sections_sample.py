@@ -468,6 +468,13 @@ def check(by: dict, asof: dt.date) -> list[str]:
     # Quote picking on real 10-K wording (Dec 30 review): never a cost or
     # definition sentence; a sentence saying what the line offers wins,
     # even with a list after it.
+    # Item 1 often opens by pointing at Item 1A; the section runs to the
+    # Risk Factors heading, not to that first mention.
+    k = ("Item 1.\nBusiness\n3\nItem 1A.\nRisk Factors\n6\nItem 1.\nBusiness\nThis report has forward-looking "
+         "statements. See Item 1A of Part I, Risk Factors.\nWe offer cloud services to businesses of every size.\n"
+         "Item 1A.\nRisk Factors\nConsider these risks.")
+    want("cloud services" in ss.section(k, ss.ITEM1_START, ss.ITEM1_END),
+         "Item 1 runs past a mention of Item 1A to the Risk Factors heading")
     pats = ss.name_patterns("AWS")
     others = [ss.name_patterns(n)[0] for n in ("Online stores", "Third-party seller services", "Advertising services")]
     cost = ("Sales and marketing costs include advertising and payroll and related expenses for personnel "

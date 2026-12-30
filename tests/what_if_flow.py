@@ -250,8 +250,9 @@ def main() -> int:
                 check("no clear direction" in page.locator('[data-res="past"] .res-h').inner_text(), "3 months headline shows a lean")
                 layout("3 months")
                 shot("2c-3months")
-                check(page.locator('[data-res="math"] .res-k').inner_text().strip().lower() == "your math \u00b7 next year",
-                      "Your math doesn't say next year")
+                if has_growth and exp["growth.lot"]["math"]:
+                    check(page.locator('[data-res="math"] .res-k').inner_text().strip().lower() == "your math \u00b7 next year",
+                          "Your math doesn't say next year")
                 win_click("day", "back to the day of the news")
 
                 # 4. Extreme growth

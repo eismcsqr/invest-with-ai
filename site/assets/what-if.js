@@ -21,7 +21,13 @@
   var FACTOR_WORDS = { "1": "Well above peers", "0.5": "Above peers", "0": "In line with peers", "-0.5": "Below peers", "-1": "Well below peers" };
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function pct(x, nd) { var s = (x * 100).toFixed(nd == null ? 1 : nd); if (x > 0) s = "+" + s; return s.replace("-", "\u2212") + "%"; }
+  // A result that rounds to zero shows as 0.0%, never "\u22120.0%" or "+0.0%".
+  function pct(x, nd) {
+    nd = nd == null ? 1 : nd;
+    var s = (x * 100).toFixed(nd);
+    if (Number(s) === 0) return (0).toFixed(nd) + "%";
+    return (Number(s) > 0 ? "+" + s : s.replace("-", "\u2212")) + "%";
+  }
   function money(x) {
     var a = Math.abs(x), s = a >= 1e12 ? (a / 1e12).toFixed(2) + "T" : a >= 1e9 ? (a / 1e9).toFixed(1) + "B" : (a / 1e6).toFixed(0) + "M";
     return (x < 0 ? "\u2212$" : "$") + s;

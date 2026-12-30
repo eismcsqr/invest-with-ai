@@ -11,7 +11,8 @@ optionally a built site.
    (so a changed growth moves the reading the same way the real score would).
 3. Your math: a hand-worked example, and on the real numbers the identity
    that with nothing changed the value grows with today's growth.
-4. Built site (with --built): every company with What if data has the bar,
+4. Formats: a result that rounds to zero reads 0.0%, never −0.0% or +0.0%.
+5. Built site (with --built): every company with What if data has the bar,
    the What if tab and a What if page whose data parses, covers every change
    and carries expected results that match the re-rank and math here.
 
@@ -24,6 +25,8 @@ import csv
 import json
 import math
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -135,6 +138,37 @@ def check_math(d: dict, bad: list) -> int:
     return n
 
 
+ZERO_CASES = [(-0.0004, 1, "0.0%"), (0.0004, 1, "0.0%"), (-0.0, 1, "0.0%"), (0.0, 0, "0%"),
+              (-0.004, 0, "0%"), (-0.0006, 1, "\u22120.1%"), (0.0006, 1, "+0.1%"), (-0.03, 0, "\u22123%")]
+
+
+def check_formats(bad: list) -> None:
+    """Near-zero results read 0.0%, never −0.0% or +0.0%, in the page (Python)
+    and in the run script (JavaScript, through node when it's installed)."""
+    for x, nd, want in ZERO_CASES:
+        got = wiv.pct_txt(x, nd)
+        if got != want:
+            bad.append(f"format: pct_txt({x}, {nd}) gives {got}, want {want}")
+    node = shutil.which("node")
+    if not node:
+        print("node not found: the run script's format check is skipped")
+        return
+    js = (ROOT / "site" / "assets" / "what-if.js").read_text(encoding="utf-8")
+    m = re.search(r"  function pct\(x, nd\) \{.*?\n  \}\n", js, re.S)
+    if not m:
+        bad.append("format: pct() not found in what-if.js")
+        return
+    prog = m.group(0) + "console.log(JSON.stringify(%s.map(c => pct(c[0], c[1]))));" % json.dumps(
+        [[x, nd] for x, nd, _ in ZERO_CASES])
+    out = subprocess.run([node, "-e", prog], capture_output=True, text=True, timeout=30)
+    if out.returncode:
+        bad.append(f"format: node failed: {out.stderr.strip()[:200]}")
+        return
+    for (x, nd, want), got in zip(ZERO_CASES, json.loads(out.stdout)):
+        if got != want:
+            bad.append(f"format: pct({x}, {nd}) in what-if.js gives {got}, want {want}")
+
+
 def check_built(dist: Path, d: dict, bad: list) -> int:
     n = 0
     for t in d["companies"]:
@@ -193,6 +227,7 @@ def main() -> int:
     pin_path = a.peers or pick(sc_path.parent, "peer_inputs_*.json")
     pins = json.loads(pin_path.read_text())["companies"]
     bad: list[str] = []
+    check_formats(bad)
     check_days(d, bad)
     np_ = check_peers(pins, scores, bad)
     nm = check_math(d, bad)

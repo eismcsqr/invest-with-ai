@@ -26,13 +26,18 @@ window.dzApply = function (state, cfg) {
     k.insertAdjacentElement("afterend", p);
   }
   if (state === "picker") {
-    mode.insertAdjacentHTML("afterend", picker());
+    // after the changes, just above the run buttons: set up what changes first, then how
+    var bar = left.querySelector(".runbar.desk") || left.querySelector(".runbar");
+    var stick = left.querySelector(".stickrun");
+    if (bar && bar.offsetParent !== null) bar.insertAdjacentHTML("beforebegin", picker());
+    else if (stick) stick.insertAdjacentHTML("beforebegin", picker());
+    else left.insertAdjacentHTML("beforeend", picker());
     used(cfg.methods[0].name);
   }
   if (state === "describe" || state === "describe-result") {
     var top = '<div class="dz-top"><span class="ctl-l" id="dz-how">Set it up</span><div class="wseg c2" role="group" aria-labelledby="dz-how"><button type="button" aria-pressed="false">Pick changes</button><button type="button" aria-pressed="true">Describe it</button></div></div>';
     left.insertAdjacentHTML("afterbegin", top);
-    left.querySelectorAll('[data-view], .mode').forEach(function (el) { el.classList.add("dz-hide"); });
+    left.querySelectorAll('[data-view], .mode, .runbar').forEach(function (el) { el.classList.add("dz-hide"); });
     var d = cfg.describe;
     var h = '<div class="dz-desc"><div class="grp-h"><h2>Describe what happens</h2></div><label for="dz-t" class="vh">Describe what happens</label><textarea id="dz-t">' + esc(d.text) +
       '</textarea><div class="row"><button class="btn ghost" type="button">Read it</button><span class="tiny">An AI model turns your words into the changes we can replay.</span></div>' +
@@ -43,8 +48,10 @@ window.dzApply = function (state, cfg) {
         '</select><button class="rm" type="button" aria-label="Take out ' + esc(m.name) + '">Take out</button></span></div>';
     });
     h += '<div class="dz-nc"><b>Not covered</b>' + esc(d.nc) + "</div></div>" +
-      '<div class="row" style="margin-top:14px"><button class="btn" type="button">Run 10,000 replays</button><span class="tiny">' + esc(d.runnote) + "</span></div></div>";
-    left.insertAdjacentHTML("beforeend", h);
+      '<div class="row dz-run" style="margin-top:14px"><button class="btn" type="button">Run 10,000 replays</button><span class="tiny">' + esc(d.runnote) + "</span></div></div>";
+    var st2 = left.querySelector(".stickrun");
+    if (st2 && st2.offsetParent !== null) { st2.insertAdjacentHTML("beforebegin", h); left.querySelector(".dz-run").classList.add("dz-hide"); }
+    else left.insertAdjacentHTML("beforeend", h);
     if (state === "describe-result") {
       used(cfg.methods[0].name);
       var past = root.querySelector('[data-res="past"]');

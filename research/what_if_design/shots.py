@@ -26,6 +26,12 @@ with sync_playwright() as p:
             ctx = b.new_context(**opts)
             pg = ctx.new_page()
             pg.goto(base + "stock/NVDA/what-if/", wait_until="networkidle")
+            if st == "describe-result":
+                # set the page to what the typed scenario maps to: inflation hot (a lot),
+                # rates up (extreme), sales growth off
+                pg.locator('[data-sw="inflation"]:visible').first.click()
+                pg.locator('[data-seg="rates-step"]:visible button[data-v="extreme"]').first.click()
+                pg.locator('[data-sw="growth"]:visible').first.click()
             if st != "describe":
                 pg.locator("[data-run]:visible").first.click()
                 pg.wait_for_timeout(1500)

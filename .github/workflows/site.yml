@@ -51,6 +51,10 @@ on:
       - results/stock_mapping/**
       - tests/site_checks.py
       - tests/visual_check.py
+      - scripts/what_if_data.py
+      - scripts/what_if_view.py
+      - tests/what_if_check.py
+      - tests/what_if_flow.py
       - tests/analyst_check.py
       - tests/sections_check.py
       - tests/sections_review.py
@@ -117,6 +121,28 @@ jobs:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
         run: python scripts/stock_sections.py
 
+      # What if: each stock's daily prices and trailing profit from Sharadar,
+      # filtered to the MVP list and kept on the runner (never committed),
+      # refreshed after six days.
+      - name: Restore What if price cache
+        uses: actions/cache@v6
+        with:
+          path: raw/what_if_cache
+          key: what-if-${{ github.run_id }}
+          restore-keys: what-if-
+
+      # Past Fed, inflation, tariff, oil and war days from the committed data,
+      # each stock's own moves where it has enough days (else its industry
+      # group's), and the growth and price to earnings steps. A failure
+      # leaves What if off the pages; it never stops the build.
+      - name: What if data
+        id: what_if
+        continue-on-error: true
+        timeout-minutes: 30
+        env:
+          SHARADAR_API_KEY: ${{ secrets.SHARADAR_API_KEY }}
+        run: python scripts/what_if_data.py
+
       # Downloads that never change (Form 4 XML, 13F and fails-to-deliver
       # files), kept between runs.
       - name: Restore market data cache
@@ -176,6 +202,12 @@ jobs:
       # name, and the stock page's first view near the approved design.
       - name: Check the built site
         run: python tests/site_checks.py dist --min-pages 70
+
+      # What if evals on the real data: past-day pooling and checks, the peer
+      # re-rank matching each company's score, Your math, every page built.
+      - name: Check What if
+        if: ${{ !cancelled() && steps.build_site.outcome == 'success' && steps.what_if.outcome == 'success' }}
+        run: python tests/what_if_check.py --built dist --min-pages 70
 
       # The new sections against their data: numbers present, quotes word for
       # word from dated filings on sec.gov, chart bars matching each period.
@@ -376,7 +408,13 @@ jobs:
             --page "" --page stock/GOOGL/ --page stock/NVDA/ --page stock/AAPL/ \
             --page stock/MSFT/ --page stock/CRWV/ --page stock/ALAB/ \
             --page how-it-works/ --page sources/ --page all/ \
-            --page my-list/ --page "my-list/#AAPL,AMZN,GOOGL,MSFT,NVDA"
+            --page my-list/ --page "my-list/#AAPL,AMZN,GOOGL,MSFT,NVDA" \
+            --page stock/NVDA/what-if/ --page stock/AAPL/what-if/ --page stock/CRWV/what-if/ \
+            --page stock/ALAB/what-if/
+          # What if in the browser on the real data: runs, numbers, layout.
+          python tests/what_if_flow.py "$URL/" --out shots \
+            --page stock/NVDA/what-if/ --page stock/AAPL/what-if/ --page stock/CRWV/what-if/ \
+            --page stock/ALAB/what-if/ --page stock/MSFT/what-if/
 
       - name: Add the sections data to the screenshots
         if: always()

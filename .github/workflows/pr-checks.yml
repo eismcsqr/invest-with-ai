@@ -55,9 +55,15 @@ jobs:
           # visual check sees the block; the real site keeps them off until
           # config/site_flags.json turns them on.
           python tests/analyst_sample.py "$RUNNER_TEMP/analysts"
+          # What if (design approved Dec 30): past event days from the
+          # committed data, plus a made-up Sharadar copy for a few companies
+          # (own moves, a short history, a loss, none).
+          python tests/what_if_sample.py "$RUNNER_TEMP/what_if_cache"
+          python scripts/what_if_data.py --scores "$(ls "$RUNNER_TEMP"/sample/company_scores_*.csv)" \
+            --sections "$RUNNER_TEMP/sections" --cache "$RUNNER_TEMP/what_if_cache" --out "$RUNNER_TEMP/what_if"
           python scripts/build_site.py --scores "$(ls "$RUNNER_TEMP"/sample/company_scores_*.csv)" \
             --sections "$RUNNER_TEMP/sections" --market "$RUNNER_TEMP/market" \
-            --analysts "$RUNNER_TEMP/analysts" --show-ratings \
+            --analysts "$RUNNER_TEMP/analysts" --show-ratings --what-if "$RUNNER_TEMP/what_if" \
             --out "$RUNNER_TEMP/dist" --min-pages 4 --min-scored 3
           python tests/analyst_check.py --built "$RUNNER_TEMP/dist" --expect real --data "$RUNNER_TEMP/analysts"
           # Same data with ratings switched off, then as a preview build with
@@ -99,6 +105,10 @@ jobs:
           # every stock page's economy drivers matching what My list counts.
           python tests/my_list_check.py "$RUNNER_TEMP/dist"
           python -c "import json,sys; d=json.load(open(sys.argv[1])); assert d['stocks']['AAPL']['n']" "$RUNNER_TEMP/dist/assets/stocks.json"
+          # What if evals: past-day pooling and checks, the peer re-rank
+          # matching the company score, Your math, and every built page.
+          python tests/what_if_check.py --data "$RUNNER_TEMP/what_if" --scores "$RUNNER_TEMP/sample" \
+            --built "$RUNNER_TEMP/dist" --min-pages 6
 
       - name: Visual check (desktop and phone screenshots)
         run: |
@@ -111,10 +121,15 @@ jobs:
           sleep 2
           python tests/visual_check.py http://localhost:8000/ --out "$RUNNER_TEMP/shots" \
             --page "" --page stock/AAPL/ --page stock/CRWV/ --page stock/ALAB/ --page how-it-works/ --page sources/ --page all/ \
-            --page my-list/ --page "my-list/#AAPL,ALAB,CRM,CRWV,MSFT,NVDA"
+            --page my-list/ --page "my-list/#AAPL,ALAB,CRM,CRWV,MSFT,NVDA" \
+            --page stock/NVDA/what-if/ --page stock/CRWV/what-if/ --page stock/ALAB/what-if/
           # My list in the browser: list rules, counts against stocks.json,
           # the stock page button, no request carrying the list, wording.
           python tests/my_list_flow.py http://localhost:8000/ "$RUNNER_TEMP/dist" --out "$RUNNER_TEMP/shots"
+          # What if in the browser: runs, numbers against Python, layout after each run.
+          python tests/what_if_flow.py http://localhost:8000/ --out "$RUNNER_TEMP/shots" \
+            --page stock/NVDA/what-if/ --page stock/AAPL/what-if/ --page stock/MSFT/what-if/ \
+            --page stock/CRWV/what-if/ --page stock/ALAB/what-if/
         env:
           PLAYWRIGHT: "1.49.1"
 

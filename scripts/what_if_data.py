@@ -24,6 +24,12 @@ Checks written into the output (tests/what_if_check.py reads them):
 - rare steps: a step with fewer than MIN_DAYS past days pools with the next
   step down, and says so.
 
+Longer windows (Kshitij, Dec 30: "1 and 2"): the same past days followed for
+1 month (21 trading days) and 3 months (63), each with its own steps and
+checks and with ordinary stretches of the same length. The page marks 3
+months not checked whatever its check says: in the Dec 30 window test, 3-month
+ranges held for 11 of 28 changes, and 8 more had too few later days.
+
 Writes raw/what_if/what_if_<date>.json, which stays on the runner (the repo
 is public; Sharadar data is for personal use behind the private site).
 
@@ -65,6 +71,8 @@ MIN_DAYS = 10                 # fewer past days in a step: pool with the next st
 MIN_TEST = 20                 # fewer later days: the range can't be checked
 RANGE_OK = (0.75, 0.90)
 ORDINARY_N = 3000             # ordinary days kept per stock or group (evenly spaced)
+WINDOWS = {"1m": 21, "3m": 63}  # longer windows, in trading days from the day of the news
+WINDOW_ORDINARY_N = 1000      # ordinary stretches kept per window (evenly spaced starts)
 PRICE_CACHE_DAYS = 6          # refresh the filtered Sharadar copy after this many days
 
 # MVP list group -> French 49 portfolio, and how the page names it.
@@ -215,6 +223,21 @@ class Series:
         step = max(1, len(idx) // n)
         return [round(self.rets[i], 5) for i in idx[::step]][:n]
 
+    def ordinary_window(self, days: int, n: int = WINDOW_ORDINARY_N) -> list[float]:
+        """Moves over any `days` trading days in a row since START, from n
+        evenly spaced starts."""
+        idx = [i for i, d in enumerate(self.dates) if d >= START and i + days <= len(self.dates)]
+        if not idx:
+            return []
+        step = max(1, len(idx) // n)
+        out = []
+        for i in idx[::step][:n]:
+            tot = 1.0
+            for j in range(i, i + days):
+                tot *= 1 + self.rets[j]
+            out.append(round(tot - 1, 5))
+        return out
+
 
 def french49() -> dict[str, Series]:
     rows = read_csv(FRENCH49)
@@ -255,6 +278,21 @@ def checks(series: Series, steps_by_dir: dict, days: int) -> dict:
                lean_ok=(mtr > 0) == (mte > 0) and abs(mtr) > 0 and abs(mte) > 0,
                median_train=round(mtr, 5), median_test=round(mte, 5))
     return out
+
+
+def window_table(series: Series, steps_by_dir: dict, days: int, min_moves: int) -> dict:
+    """Each step's moves over `days` trading days from the day of the news,
+    and the checks for that window. A step with fewer than min_moves moves
+    is left out (the page then uses the group's)."""
+    st_out = {}
+    for step, info in pooled(steps_by_dir).items():
+        mv = [series.window(d, days) for d in info["days"]]
+        mv = [round(m, 5) for m in mv if m is not None]
+        st_out[step] = ({"moves": mv, "pooled": info["pooled"], "own_days": info["own"], **summary(mv)}
+                        if mv and len(mv) >= min_moves else None)
+    if min_moves > 1:
+        st_out = {k: v for k, v in st_out.items() if v}
+    return {"steps": st_out, "check": checks(series, steps_by_dir, days), "days": days}
 
 
 def summary(xs: list[float]) -> dict:
@@ -439,19 +477,14 @@ def main() -> int:
     # Group-level tables (shared by every stock in the group).
     gdata = {}
     for g, s in groups.items():
-        gd = {"name": GROUP_NAME[g], "ordinary": s.ordinary(), "changes": {}}
+        gd = {"name": GROUP_NAME[g], "ordinary": s.ordinary(),
+              "ordinary_w": {w: s.ordinary_window(n) for w, n in WINDOWS.items()}, "changes": {}}
         for c, spec in CHANGES.items():
             gd["changes"][c] = {}
             for dname in spec["dirs"]:
-                steps = pooled(ev["days"][c][dname])
-                chk = checks(s, ev["days"][c][dname], spec["days"])
-                st_out = {}
-                for step, info in steps.items():
-                    mv = [s.window(d, spec["days"]) for d in info["days"]]
-                    mv = [round(m, 5) for m in mv if m is not None]
-                    st_out[step] = {"moves": mv, "pooled": info["pooled"], "own_days": info["own"],
-                                    **summary(mv)} if mv else None
-                gd["changes"][c][dname] = {"steps": st_out, "check": chk}
+                gd["changes"][c][dname] = dict(
+                    window_table(s, ev["days"][c][dname], spec["days"], 1),
+                    w={w: window_table(s, ev["days"][c][dname], n, 1) for w, n in WINDOWS.items()})
         gdata[g] = gd
 
     companies = {}
@@ -462,19 +495,14 @@ def main() -> int:
         entry = {"group": g, "own_prices": bool(ser), "changes": {}}
         if ser:
             entry["ordinary"] = ser.ordinary()
+            entry["ordinary_w"] = {w: ser.ordinary_window(n) for w, n in WINDOWS.items()}
             for c, spec in CHANGES.items():
                 entry["changes"][c] = {}
                 for dname in spec["dirs"]:
-                    steps = pooled(ev["days"][c][dname])
-                    chk = checks(ser, ev["days"][c][dname], spec["days"])
-                    st_out = {}
-                    for step, info in steps.items():
-                        mv = [ser.window(d, spec["days"]) for d in info["days"]]
-                        mv = [round(m, 5) for m in mv if m is not None]
-                        if len(mv) >= MIN_DAYS:
-                            st_out[step] = {"moves": mv, "pooled": info["pooled"],
-                                            "own_days": info["own"], **summary(mv)}
-                    entry["changes"][c][dname] = {"steps": st_out, "check": chk}
+                    entry["changes"][c][dname] = dict(
+                        window_table(ser, ev["days"][c][dname], spec["days"], MIN_DAYS),
+                        w={w: window_table(ser, ev["days"][c][dname], n, MIN_DAYS)
+                           for w, n in WINDOWS.items()})
         sc = scores.get(t, {})
         now = num(sc.get("rev_growth_value"))
         entry["growth"] = growth_steps(sections.get(t) or sections.get(t.replace("-", ".")) or {}, now)
@@ -484,7 +512,7 @@ def main() -> int:
 
     a.out.mkdir(parents=True, exist_ok=True)
     out = {"asof": today, "sharadar": note, "min_days": MIN_DAYS, "range_ok": RANGE_OK,
-           "split": SPLIT, "sizes": ev["sizes"],
+           "split": SPLIT, "sizes": ev["sizes"], "windows": WINDOWS,
            "event_counts": {c: {d: {s: len(v) for s, v in ev["days"][c][d].items()}
                                 for d in ev["days"][c]} for c in ev["days"]},
            "groups": gdata, "companies": companies}

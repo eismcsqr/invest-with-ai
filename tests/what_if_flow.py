@@ -18,7 +18,12 @@ page given, at desktop (1440 x 900) and phone (390 x 844) widths:
      reload brings them back; ?try=inflation starts with inflation on.
   5. One source per run: every change and the ordinary days come from the
      stock's own days, or all from its group's (never a mix).
-  6. Layout after each run: no sideways scroll, no text cut off inside a box
+  6. How long after the news (approved Dec 30): the switch shows Day of the
+     news, 1 month and 3 months; each window replays its own past moves (21
+     or 63 trading days) next to ordinary stretches of the same length, and
+     every results table names its window; 3 months always reads Not checked
+     and Not proven; the window comes back from a copied link.
+  7. Layout after each run: no sideways scroll, no text cut off inside a box
      that hides overflow, nothing wider than the screen, no script error,
      and no word "undefined", "NaN" or "null" on the page.
 
@@ -198,6 +203,57 @@ def main() -> int:
                 layout("after run")
                 shot("2-run")
 
+                # 6. How long after the news
+                def win_click(w, step):
+                    nonlocal runs
+                    page.locator(f'[data-win] [data-w="{w}"]').click()
+                    page.wait_for_function(f"() => window.__whatIf && window.__whatIf.win === '{w}'")
+                    runs += 1
+                    Lw = page.evaluate("() => JSON.parse(JSON.stringify(window.__whatIf))")
+                    heads = page.locator('[data-res="past"] .pair .ph2').all_inner_texts()
+                    want = {"day": ["The day of the news", "Ordinary days"], "1m": ["Month after the news", "Ordinary months"],
+                            "3m": ["3 months after", "Ordinary 3 months"]}[w]
+                    check([h.strip() for h in heads if h.strip()] == want, f"{step}: table headers {heads}, want {want}")
+                    check(page.locator(f'[data-win] [data-w="{w}"]').get_attribute("aria-pressed") == "true",
+                          f"{step}: switch doesn't show {w} picked")
+                    for m in Lw["picks"]["market"]:
+                        ch = data["changes"][m["key"]][m["dir"]]
+                        tab = ch if w == "day" else ch["w"][w]
+                        st_ = tab["steps"][m["step"]]
+                        want_m = st_["g"]["m"] if (m["info"]["src"] == "group" and st_.get("g")) else st_["m"]
+                        check(m["info"]["m"] == want_m, f"{step}: {m['key']} replays moves from another window or source")
+                    pw = Lw.get("past") or {}
+                    if pw:
+                        check(pw["bad"] <= pw["lo"] <= pw["mid"] <= pw["hi"], f"{step}: ranges out of order {pw}")
+                        check(pw["obad"] <= pw["olo"] <= pw["omid"] <= pw["ohi"], f"{step}: ordinary ranges out of order")
+                    return Lw
+
+                check(page.locator("[data-win] button").count() == 3, "window switch should have 3 choices")
+                ld = win_click("day", "day of the news")
+                l1 = win_click("1m", "1 month")
+                check(l1["days"] == 21, f"1 month should cover 21 trading days, got {l1['days']}")
+                txt = page.locator('[data-res="past"]').inner_text()
+                check("21 trading days" in txt and "Ordinary months: any 21 trading days in a row since 1994" in txt,
+                      "1 month result doesn't say its window")
+                allr = all(m["check"]["range"] for m in l1["picks"]["market"])
+                tag1 = page.locator('[data-res="past"] .sure .tag2').first.inner_text().strip()
+                check(tag1 == ("Checked" if allr else "Not checked"), f"1 month range tag {tag1} vs checks {allr}")
+                if ld.get("past") and l1.get("past"):
+                    check(l1["past"]["ohi"] - l1["past"]["olo"] > ld["past"]["ohi"] - ld["past"]["olo"],
+                          "ordinary months aren't wider than ordinary days")
+                layout("1 month")
+                shot("2b-month")
+                l3 = win_click("3m", "3 months")
+                check(l3["days"] == 63, f"3 months should cover 63 trading days, got {l3['days']}")
+                tags = [x.strip() for x in page.locator('[data-res="past"] .sure .tag2').all_inner_texts()]
+                check(tags[:2] == ["Not checked", "Not proven"], f"3 months should read Not checked and Not proven, got {tags}")
+                check("no clear direction" in page.locator('[data-res="past"] .res-h').inner_text(), "3 months headline shows a lean")
+                layout("3 months")
+                shot("2c-3months")
+                check(page.locator('[data-res="math"] .res-k').inner_text().strip().lower() == "your math \u00b7 next year",
+                      "Your math doesn't say next year")
+                win_click("day", "back to the day of the news")
+
                 # 4. Extreme growth
                 if has_growth and basic.locator('[data-seg="growth-step"] [data-v="extreme"]').is_enabled():
                     basic.locator('[data-seg="growth-step"] [data-v="extreme"]').click()
@@ -221,11 +277,15 @@ def main() -> int:
                 check(page.locator('[data-res="each"] tbody tr').count() >= 2, "Each change lists fewer than 2 rows")
                 layout("advanced run")
                 shot("3-advanced")
+                win_click("1m", "advanced, 1 month")
+                check("month after the news" in page.locator('[data-res="each"] .res-k').inner_text().lower(),
+                      "Each change on its own doesn't name the 1-month window")
+                layout("advanced 1 month")
 
                 # Copy link and reload
                 page.locator("[data-copy]").click()
                 url = page.url
-                check("rates=" in url and "oil=" in url and "v=adv" in url, f"link lacks the picks: {url}")
+                check("rates=" in url and "oil=" in url and "v=adv" in url and "w=1m" in url, f"link lacks the picks: {url}")
                 page.evaluate("() => localStorage.clear()")
                 page.goto("about:blank")
                 page.goto(url, wait_until="domcontentloaded")
@@ -236,6 +296,8 @@ def main() -> int:
                       "link didn't bring back oil")
                 check(page.locator('[data-view="adv"] [data-seg="rates-dir"] [aria-pressed="true"]').get_attribute("data-v") == "down",
                       "link didn't bring back rates down")
+                L = do_run("from link")
+                check(L.get("win") == "1m" and L.get("days") == 21, f"link didn't bring back the 1-month window: {L.get('win')}")
 
                 # Quick start from the stock page's Coming up card
                 page.evaluate("() => localStorage.clear()")

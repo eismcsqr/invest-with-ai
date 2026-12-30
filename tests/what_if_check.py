@@ -12,7 +12,12 @@ optionally a built site.
 3. Your math: a hand-worked example, and on the real numbers the identity
    that with nothing changed the value grows with today's growth.
 4. Formats: a result that rounds to zero reads 0.0%, never −0.0% or +0.0%.
-5. Built site (with --built): every company with What if data has the bar,
+5. Longer windows (1 month, 3 months; approved Dec 30): every change and
+   direction has both windows with their own steps and checks; each window's
+   moves, recomputed here straight from the industry returns file, match the
+   stored ones; ordinary stretches are the same length and wider the longer
+   the window; prints how many checks pass per window.
+6. Built site (with --built): every company with What if data has the bar,
    the What if tab and a What if page whose data parses, covers every change
    and carries expected results that match the re-rank and math here.
 
@@ -79,6 +84,97 @@ def check_days(d: dict, bad: list) -> None:
                 for s, st in ch["steps"].items():
                     if st and st["n"] < mind:
                         bad.append(f"{t} {c} {dn} {s}: own days used with only {st['n']}")
+
+
+def _french(group: str) -> tuple[list[str], list[float]]:
+    ds, rs = [], []
+    with (ROOT / "data" / "french" / "industry49_daily_vw.csv").open(newline="") as f:
+        for r in csv.DictReader(f):
+            v = r.get(group)
+            if r["date"] < "1990-01-01" or v in (None, "", "-99.99", "-999"):
+                continue
+            ds.append(r["date"])
+            rs.append(float(v) / 100)
+    return ds, rs
+
+
+def _move(ds: list[str], rs: list[float], day0: str, n: int) -> float | None:
+    import bisect
+    import datetime as dt
+    i = bisect.bisect_left(ds, day0)
+    if i >= len(ds) or (dt.date.fromisoformat(ds[i]) - dt.date.fromisoformat(day0)).days > 5 or i + n > len(ds):
+        return None
+    return math.prod(1 + r for r in rs[i:i + n]) - 1
+
+
+def check_windows(d: dict, bad: list) -> dict:
+    """Longer windows: structure, verdicts, moves recomputed from the
+    industry returns, ordinary stretches. Returns pass counts per window."""
+    import what_if_data as wid
+    wins = d.get("windows") or {}
+    if set(wins) != {"1m", "3m"} or wins["1m"] != 21 or wins["3m"] != 63:
+        bad.append(f"windows should be 1 month (21 days) and 3 months (63), got {wins}")
+        return {}
+    mind, (lo, hi) = d["min_days"], d["range_ok"]
+    ev = wid.event_days()
+    passed = {"day": [0, 0], "1m": [0, 0], "3m": [0, 0]}
+    for g, gd in d["groups"].items():
+        ds, rs = _french(g)
+        for w, n in wins.items():
+            ow = (gd.get("ordinary_w") or {}).get(w) or []
+            if len(ow) < 500:
+                bad.append(f"{g}: only {len(ow)} ordinary {w} stretches")
+                continue
+            i0 = next(i for i, x in enumerate(ds) if x >= wid.START)
+            first = math.prod(1 + r for r in rs[i0:i0 + n]) - 1
+            if abs(ow[0] - round(first, 5)) > 1e-5:
+                bad.append(f"{g}: first ordinary {w} stretch {ow[0]} vs {first:.5f} from the returns file")
+        spread = lambda xs: wid.quantile(xs, 0.9) - wid.quantile(xs, 0.1)
+        o = gd["ordinary"]
+        o1, o3 = gd["ordinary_w"]["1m"], gd["ordinary_w"]["3m"]
+        if not (spread(o) < spread(o1) < spread(o3)):
+            bad.append(f"{g}: ordinary ranges don't widen with the window")
+        for c, dirs in CHANGES.items():
+            for dn in dirs:
+                ch = gd["changes"][c][dn]
+                if "why" not in ch["check"]:
+                    passed["day"][1] += 1
+                    passed["day"][0] += bool(ch["check"].get("range_ok"))
+                steps = wid.pooled(ev["days"][c][dn])
+                for w, n in wins.items():
+                    cw = (ch.get("w") or {}).get(w)
+                    if not cw or not any(cw["steps"].values()):
+                        bad.append(f"{g} {c} {dn}: no {w} window")
+                        continue
+                    k = cw["check"]
+                    if "why" not in k:
+                        passed[w][1] += 1
+                        passed[w][0] += bool(k["range_ok"])
+                    if "inside" in k and k["range_ok"] != (lo <= k["inside"] <= hi):
+                        bad.append(f"{g} {c} {dn} {w}: range verdict doesn't match {k['inside']}")
+                    for s_, st in cw["steps"].items():
+                        if not st:
+                            continue
+                        want = [_move(ds, rs, day, n) for day in steps[s_]["days"]]
+                        want = [round(m, 5) for m in want if m is not None]
+                        if len(want) != len(st["moves"]) or any(abs(a - b) > 1e-5 for a, b in zip(want, st["moves"])):
+                            bad.append(f"{g} {c} {dn} {w} {s_}: stored moves differ from the returns file")
+                        if st["n"] < mind:
+                            bad.append(f"{g} {c} {dn} {w} {s_}: only {st['n']} days even after pooling")
+                        if not (st["lo"] <= st["mid"] <= st["hi"]):
+                            bad.append(f"{g} {c} {dn} {w} {s_}: range out of order")
+    for t, comp in d["companies"].items():
+        if not comp.get("own_prices"):
+            continue
+        if set((comp.get("ordinary_w") or {})) != {"1m", "3m"}:
+            bad.append(f"{t}: own prices but no ordinary 1-month and 3-month stretches")
+        for c, dirs in (comp.get("changes") or {}).items():
+            for dn, ch in dirs.items():
+                for w in wins:
+                    for s_, st in ((ch.get("w") or {}).get(w, {}).get("steps") or {}).items():
+                        if st and st["n"] < mind:
+                            bad.append(f"{t} {c} {dn} {w} {s_}: own days used with only {st['n']}")
+    return passed
 
 
 def check_peers(pins: dict, scores: dict, bad: list) -> int:
@@ -194,10 +290,21 @@ def check_built(dist: Path, d: dict, bad: list) -> int:
                     bad.append(f"{t}: What if page has no days for {c} {dn}")
         if not data.get("gordinary"):
             bad.append(f"{t}: What if page lacks the group's ordinary days")
+        for w in ("1m", "3m"):
+            if not (data.get("ordw") or {}).get(w) or not (data.get("gordw") or {}).get(w):
+                bad.append(f"{t}: What if page lacks ordinary {w} stretches")
         for c, dirs in data["changes"].items():
             for dn, ch in dirs.items():
                 if "gcheck" not in ch:
                     bad.append(f"{t}: {c} {dn} lacks the group's check")
+                for w in ("1m", "3m"):
+                    cw = (ch.get("w") or {}).get(w)
+                    if not cw or not cw.get("steps") or "gcheck" not in cw:
+                        bad.append(f"{t}: {c} {dn} lacks the {w} window")
+                        continue
+                    for s_, st in cw["steps"].items():
+                        if st["src"] == "own" and not st.get("g"):
+                            bad.append(f"{t}: {c} {dn} {w} {s_} uses own days but lacks the group's")
                 for s_, st in ch["steps"].items():
                     if st["src"] == "own" and not st.get("g"):
                         bad.append(f"{t}: {c} {dn} {s_} uses own days but lacks the group's")
@@ -229,6 +336,7 @@ def main() -> int:
     bad: list[str] = []
     check_formats(bad)
     check_days(d, bad)
+    wp = check_windows(d, bad)
     np_ = check_peers(pins, scores, bad)
     nm = check_math(d, bad)
     nb = check_built(a.built, d, bad) if a.built else 0
@@ -236,6 +344,10 @@ def main() -> int:
         bad.append(f"only {nb} What if pages (want {a.min_pages})")
     print(f"What if checks: {len(d['companies'])} companies, peer re-rank on {np_}, "
           f"math on {nm}, built pages {nb}; Sharadar: {d.get('sharadar')}")
+    if wp:
+        print("Range check passes by window (industry groups): " +
+              ", ".join(f"{w} {a} of {b}" for w, (a, b) in wp.items()) +
+              " (3 months is always shown as not checked)")
     for b in bad[:60]:
         print(f"::error::{b}")
     if len(bad) > 60:

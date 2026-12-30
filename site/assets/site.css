@@ -623,4 +623,7 @@ dialog.sheet::backdrop{background:rgba(14,26,43,.45)}
 .copied{font-size:13px;color:var(--up);align-self:center}
 .ev .try{display:inline-block;margin:4px 0 0;font-size:13px;line-height:18px;font-weight:600}
 .wseg.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.wseg.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.wseg.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.mt8{margin-top:8px}.mt10{margin-top:10px}.mt12{margin-top:12px}.w500{font-weight:500}
+.mt6{margin-top:6px}.mt8{margin-top:8px}.mt10{margin-top:10px}.mt12{margin-top:12px}.w500{font-weight:500}
+
+/* What if: how long after the news (approved Dec 30) */
+.wwin{margin-top:10px}.wwin .wseg{margin-top:4px;max-width:420px}

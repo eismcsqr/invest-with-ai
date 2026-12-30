@@ -1,0 +1,65 @@
+name: What if design screenshots
+
+# Design review only (Dec 30 2026): builds the sample site from the longer
+# windows branch (PR 58, read only) and takes desktop and phone screenshots of
+# the What if page, before and with the proposed model picker and Describe it
+# drawn over it. Commits the screenshots to research/what_if_design/shots/.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "claude/what-if-research"
+    paths:
+      - research/what_if_design/*.js
+      - research/what_if_design/*.css
+      - research/what_if_design/*.py
+      - research/what_if_design/picker.json
+      - .github/workflows/what-if-design-shots.yml
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build the sample site from PR 58's code
+        run: |
+          git fetch -q origin claude/what-if-windows
+          git worktree add -q "$RUNNER_TEMP/pr58" FETCH_HEAD
+          cd "$RUNNER_TEMP/pr58"
+          T="$RUNNER_TEMP/s"
+          python tests/site_sample.py "$T/sample" > /dev/null
+          python tests/sections_sample.py "$T/sections" > /dev/null
+          python tests/market_sample.py "$T/market" > /dev/null
+          python tests/analyst_sample.py "$T/analysts" > /dev/null
+          python tests/what_if_sample.py "$T/what_if_cache" > /dev/null
+          python scripts/what_if_data.py --scores "$(ls "$T"/sample/company_scores_*.csv)" \
+            --sections "$T/sections" --cache "$T/what_if_cache" --out "$T/what_if"
+          python scripts/build_site.py --scores "$(ls "$T"/sample/company_scores_*.csv)" \
+            --sections "$T/sections" --market "$T/market" --analysts "$T/analysts" --show-ratings \
+            --what-if "$T/what_if" --out "$T/dist" --min-pages 4 --min-scored 3 > /dev/null
+      - name: Screenshots
+        run: |
+          pip install --quiet "playwright==1.49.1"
+          python -m playwright install --with-deps chromium > /dev/null
+          python -m http.server 8000 --directory "$RUNNER_TEMP/s/dist" > /dev/null 2>&1 &
+          sleep 2
+          python research/what_if_design/shots.py http://localhost:8000/ research/what_if_design/shots
+      - name: Commit screenshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/what_if_design/shots
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "What if design: review screenshots"
+          for attempt in 1 2 3; do
+            if git push; then exit 0; fi
+            git pull --rebase
+          done
+          exit 1

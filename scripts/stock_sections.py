@@ -1024,8 +1024,8 @@ def name_patterns(name: str) -> list[re.Pattern]:
     return out
 
 
-def quotable(s: str, allowed_digits: str = "") -> bool:
-    if not 50 <= len(s) <= 300 or not s.endswith("."):
+def quotable(s: str, allowed_digits: str = "", max_len: int = 300) -> bool:
+    if not 50 <= len(s) <= max_len or not s.endswith("."):
         return False
     if "$" in s or "%" in s or "?" in s or HEDGE.search(s):
         return False
@@ -1084,10 +1084,15 @@ def in_list(s: str, pats: list[re.Pattern]) -> bool:
 DESCRIBES = r",? (which |that )?(now )?(offers?|provides?|delivers?|helps?|enables?|serves?|lets?|gives?)\b"
 
 
+OFFER_VERB = r"\b(we|our company) (also )?(now )?(offer|provide|deliver|sell|operate|build)s? (our )?"
+
+
 def describes(s: str, pats: list[re.Pattern]) -> bool:
     """The line's name is the subject of what it offers ("AWS, which offers
-    a broad set of..."): about this line even when a list follows."""
-    return any(re.search(p.pattern + DESCRIBES, s, p.flags | re.I) for p in pats)
+    a broad set of...") or what the company offers ("we provide advertising
+    services to..."): about this line even when a list follows."""
+    return any(re.search(p.pattern + DESCRIBES, s, p.flags | re.I) or
+               re.search(OFFER_VERB + p.pattern, s, p.flags | re.I) for p in pats)
 
 
 def pick_quote(doc: dict, pats: list[re.Pattern], name: str,
@@ -1097,11 +1102,15 @@ def pick_quote(doc: dict, pats: list[re.Pattern], name: str,
     the company sells isn't about this line, and no two lines share a quote."""
     best, best_score = None, -1
     for s in sentences(doc["text"]):
-        if s in used or not any(p.search(s) for p in pats) or not quotable(s, name):
+        if s in used or not any(p.search(s) for p in pats):
+            continue
+        desc = describes(s, pats)
+        # A sentence saying what the line offers may run a little longer
+        # (Amazon's AWS sentence is 305 characters).
+        if not quotable(s, name, 340 if desc else 300):
             continue
         if sum(1 for p in others if p.search(s)) >= 2:
             continue
-        desc = describes(s, pats)
         if not desc and s.count(",") >= 3 and direction(s, name) == SAME_COURSE:
             continue
         if not desc and s.count(",") >= 2 and in_list(s, pats):

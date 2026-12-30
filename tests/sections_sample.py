@@ -473,8 +473,14 @@ def check(by: dict, asof: dt.date) -> list[str]:
     cost = ("Sales and marketing costs include advertising and payroll and related expenses for personnel "
             "engaged in marketing and selling activities, including sales commissions related to AWS.")
     defn = "Customers are considered active on AWS when they have used the service in the last month."
-    offer = ("We serve developers and enterprises of all sizes through AWS, which offers a broad set of "
-             "on-demand technology services, including compute, storage, database, analytics, and other services.")
+    offer = ("We serve developers and enterprises of all sizes, including start-ups, government agencies, and "
+             "academic institutions, through AWS, which offers a broad set of on-demand technology services, "
+             "including compute, storage, database, analytics, artificial intelligence and machine learning, "
+             "and other services.")   # Amazon's 10-K, 305 characters
+    ads = ("We provide advertising services to sellers, vendors, publishers, authors, and others, "
+           "through programs such as sponsored ads, display, and video advertising.")
+    want(ss.pick_quote({"text": ads}, ss.name_patterns("Advertising services"), "Advertising services",
+                       [ss.name_patterns("AWS")[0]]) == ads, "a sentence saying the company provides the line is picked")
     want(ss.pick_quote({"text": cost + " " + defn}, pats, "AWS", others) is None,
          "a cost sentence or a definition is never a line's quote")
     want(ss.pick_quote({"text": cost + " " + defn + " " + offer}, pats, "AWS", others) == offer,

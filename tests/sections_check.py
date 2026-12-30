@@ -19,8 +19,9 @@ wrote. It fails on:
     - a quote that carries a number, a dollar sign or a percent sign;
     - a direction tag the quote's own words don't back (the line's name
       doesn't count), or a tag that isn't on the fixed list;
-    - a quote shown on the page that is older than 200 days, or one that
-      should show and doesn't, or shows without its link;
+    - a business line quote that doesn't show, shows without its filing
+      and date, or is over about a year and a half old; any quote that
+      shows without its link;
   charts render for each period
     - an 8 quarters, 5 years or Max chart set missing, or with a number of
       bars that doesn't match the data (5 years: up to five fiscal years
@@ -46,6 +47,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import stock_sections as ss   # noqa: E402
+import sections_view as secv   # noqa: E402
 
 HEADINGS = ["Business and strategy"]
 PERIODS = ("q8", "y5", "max")
@@ -179,10 +181,15 @@ def main() -> int:
                 bad.append(f"{who}: marked {'fresh' if x.get('fresh') else 'stale'}, filed {filed}")
             shown = norm(q) in flat
             if x.get("tag") is not None:
-                if shown and not fresh:
-                    bad.append(f"{who}: quote older than {ss.FRESH_DAYS} days shows on the page")
-                if fresh and not shown:
-                    bad.append(f"{who}: fresh quote doesn't show on the page")
+                # Business lines show the words from the latest 10-K or newer
+                # (Dec 30 review), always with the filing they came from and
+                # its date, never anything over about a year and a half old.
+                if not shown:
+                    bad.append(f"{who}: quote doesn't show on the page")
+                elif fd is not None and (asof - fd).days > 550:
+                    bad.append(f"{who}: quote from {filed} is too old to show")
+                elif norm(secv._from(x)) not in flat:
+                    bad.append(f"{who}: quote shows without its filing and date")
             if shown:
                 quotes_n += 1
                 if f'href="{html.escape(url, quote=True)}"' not in page:

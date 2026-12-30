@@ -101,8 +101,8 @@ def _zip_csv(path: Path, usecols=None, chunksize=None, dtype=None):
     import zipfile
     if zipfile.is_zipfile(path):
         zf = zipfile.ZipFile(path)
-        name = max((i for i in zf.infolist() if i.filename.lower().endswith(".csv")),
-                   key=lambda i: i.file_size).filename
+        cand = [i for i in zf.infolist() if i.filename.lower().endswith(".csv")] or zf.infolist()
+        name = max(cand, key=lambda i: i.file_size).filename
         return pd.read_csv(zf.open(name), usecols=usecols, chunksize=chunksize, dtype=dtype)
     return pd.read_csv(path, usecols=usecols, chunksize=chunksize, dtype=dtype)
 
@@ -115,11 +115,11 @@ def stock_units(root: Path, raw: Path, mkt: pd.Series) -> list[dict]:
     tk.columns = [c.lower() for c in tk.columns]
     if "table" in tk.columns:
         tk = tk[tk["table"].astype(str).str.upper().isin(["SEP", "SF1", "STOCKS", "FUNDAMENTALS"])]
-    cat = tk.get("category", pd.Series("", index=tk.index)).astype(str)
+    cat = tk.get("category", pd.Series("", index=tk.index)).fillna("").astype(str)
     keep = tk[cat.str.contains("Common Stock", case=False, na=False) | tk["ticker"].isin(mvp_t)]
     keep = keep.drop_duplicates("ticker")
-    sector = dict(zip(keep["ticker"], keep.get("sector", pd.Series("", index=keep.index)).astype(str)))
-    fama = dict(zip(keep["ticker"], keep.get("famaindustry", pd.Series("", index=keep.index)).astype(str)))
+    sector = dict(zip(keep["ticker"], keep.get("sector", pd.Series("", index=keep.index)).fillna("").astype(str)))
+    fama = dict(zip(keep["ticker"], keep.get("famaindustry", pd.Series("", index=keep.index)).fillna("").astype(str)))
     want = set(keep["ticker"])
     log(f"tickers kept {len(want)} of {tk['ticker'].nunique()}; categories e.g. {cat.value_counts().head(4).to_dict()}")
     if not want:

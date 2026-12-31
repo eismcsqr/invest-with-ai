@@ -558,7 +558,12 @@ def main() -> int:
     mv = mkt.rolling(21, min_periods=15).std()
     mvol_now = float(mv.iloc[-1])
     sizes = pd.DataFrame(ev).groupby(["change", "dir", "step"])["size"].median().to_dict()
-    nday = {k: v["days"] for k, v in u_all.items()}
+    # Days behind each step: the news days that have moves in the pool (the
+    # pool starts when the stock data does, so this can be fewer than the
+    # site's count since 1994).
+    dd = {k: set(g["day0"]) for k, g in uni.groupby(["change", "dir", "step"])}
+    nday = {(c, d, s): len(set().union(*[dd.get((c, d, x), set()) for x in v["use"]])) or v["days"]
+            for (c, d, s), v in u_all.items()}
     rows = []
     for ui, u in enumerate(units):
         if not u["mvp"] or not np.isfinite(u["vol60"][-1]) or u["vol60"][-1] <= 0:

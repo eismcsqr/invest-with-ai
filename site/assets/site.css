@@ -807,6 +807,21 @@ dialog.sheet::backdrop{background:rgba(14,26,43,.45)}
 .pm-b.me .pm-fill.neg{fill:var(--ink-3)}
 .pm-track .pm-zero{fill:var(--ink-3)}
 .tag.main{text-decoration:none;display:inline-block;margin-top:4px;line-height:16px}
+/* What if: How we work it out (approved Dec 30) */
+.mpick{margin:16px 0 0;border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:#fff;min-width:0}
+.mpick legend{font:600 16px/22px var(--f);color:var(--ink);padding:0 4px;margin-left:-4px}
+.mpick .msrc{white-space:normal;font-size:13px;line-height:18px;color:var(--ink-3);margin:0 0 4px}
+.mopt{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:10px;row-gap:3px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.mopt:first-of-type{border-top:0}
+.mopt input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--accent)}
+.mopt input:disabled+.mn{color:var(--ink-3)}
+.mopt .mn{font-weight:600;color:var(--ink)}
+.mopt .dft{font-weight:500;color:var(--ink-3);font-size:13px}
+.mopt .md,.mopt .mt{grid-column:2;font-size:13px;line-height:18px;color:var(--ink-2)}
+.mopt .mt .tag2{margin-right:6px}
+.mpick .mnote{font-size:13px;line-height:18px;color:var(--ink-3);margin:4px 0 0;padding-top:10px;border-top:1px solid var(--line)}
+.mused{font-size:13px;line-height:18px;color:var(--ink-2);margin:4px 0 0}
+.mused a{margin-left:4px}
 
 /* Ready-made What if (design approved Dec 30, 2026: "Go with both"): the card
    on the stock page, What if across your list on My list, Start from a what

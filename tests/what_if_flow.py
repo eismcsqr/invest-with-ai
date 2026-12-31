@@ -23,6 +23,12 @@ page given, at desktop (1440 x 900) and phone (390 x 844) widths:
      or 63 trading days) next to ordinary stretches of the same length, and
      every results table names its window; 3 months always reads Not checked
      and Not proven; the window comes back from a copied link.
+  8. How we work it out (approved Dec 30): the standard way is picked to
+     start; Similar stocks and Learning model each replay exactly the moves
+     built for them in Python, say "Worked out with" that way, and show that
+     way's check; a longer window falls back to the standard way and says
+     so; a copied link brings the way back; a page with no data for a way
+     has it greyed out and a link asking for it runs the standard way.
   7. Layout after each run: no sideways scroll, no text cut off inside a box
      that hides overflow, nothing wider than the screen, no script error,
      and no word "undefined", "NaN" or "null" on the page.
@@ -55,7 +61,14 @@ LAYOUT_JS = r"""
 () => {
   const out = [];
   const doc = document.documentElement;
-  if (doc.scrollWidth > doc.clientWidth + 1) out.push(`page scrolls sideways (${doc.scrollWidth} > ${doc.clientWidth})`);
+  if (doc.scrollWidth > doc.clientWidth + 1) {
+    // Name the widest things past the screen's edge, anywhere on the page.
+    const wide = [...document.body.querySelectorAll('*')].map(el => [el, el.getBoundingClientRect()])
+      .filter(([el, r]) => r.width > 0 && r.right > doc.clientWidth + 1)
+      .sort((a, b) => b[1].right - a[1].right).slice(0, 4)
+      .map(([el, r]) => `${el.tagName.toLowerCase()}.${String(el.className && el.className.baseVal !== undefined ? el.className.baseVal : el.className).split(' ')[0]} (${Math.round(r.left)} to ${Math.round(r.right)})`);
+    out.push(`page scrolls sideways (${doc.scrollWidth} > ${doc.clientWidth}): ${wide.join(', ')}`);
+  }
   const root = document.querySelector('[data-whatif]');
   root.querySelectorAll('*').forEach(el => {
     if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') return;
@@ -147,7 +160,11 @@ def main() -> int:
                     mk = L["picks"]["market"]
                     srcs = {m["info"]["src"] for m in mk}
                     check(not mk or len(srcs) == 1, f"{step}: run mixes own and group days {srcs}")
-                    check(not mk or L["picks"]["own"] == (srcs == {"own"}), f"{step}: ordinary days from another source")
+                    meth = L["picks"].get("method", "own")
+                    if meth == "own":
+                        check(not mk or L["picks"]["own"] == (srcs == {"own"}), f"{step}: ordinary days from another source")
+                    else:
+                        check(not mk or srcs == {meth}, f"{step}: {meth} run uses moves from {srcs}")
                     return L
 
                 page.goto(base + path, wait_until="domcontentloaded")
@@ -200,6 +217,14 @@ def main() -> int:
                         check(page.locator('[data-res="math"]').is_visible(), "Your math not showing")
                     if e["peers"]:
                         check(page.locator('[data-res="peers"] table').is_visible(), "Against peers table not showing")
+                models = data.get("models") or {}
+                check(page.locator('[data-method="own"]').is_checked(), "the standard way isn't picked to start")
+                check(L["picks"].get("method") == "own", f"first run used {L['picks'].get('method')}")
+                check("This stock's past days" in page.locator('[data-res="past"] .mused').inner_text(),
+                      "the result doesn't say it was worked out with this stock's past days")
+                for m_ in ("similar", "model"):
+                    check(page.locator(f'[data-method="{m_}"]').is_disabled() == (m_ not in models),
+                          f"{m_} is {'greyed out' if m_ not in models else 'usable'} but the page {'has' if m_ in models else 'lacks'} its data")
                 layout("after run")
                 shot("2-run")
 
@@ -216,7 +241,12 @@ def main() -> int:
                     check([h.strip() for h in heads if h.strip()] == want, f"{step}: table headers {heads}, want {want}")
                     check(page.locator(f'[data-win] [data-w="{w}"]').get_attribute("aria-pressed") == "true",
                           f"{step}: switch doesn't show {w} picked")
+                    meth = Lw["picks"].get("method", "own")
                     for m in Lw["picks"]["market"]:
+                        if meth != "own":
+                            want_m = data["models"][meth]["changes"][m["key"]][m["dir"]]["steps"][m["step"]]["m"]
+                            check(m["info"]["m"] == want_m, f"{step}: {m['key']} replays moves from another way")
+                            continue
                         ch = data["changes"][m["key"]][m["dir"]]
                         tab = ch if w == "day" else ch["w"][w]
                         st_ = tab["steps"][m["step"]]
@@ -310,6 +340,59 @@ def main() -> int:
                 check(any(m["key"] == "inflation" for m in L["picks"]["market"]), "quick start run has no inflation")
                 layout("quick start")
                 shot("4-quick-start")
+
+                # 8. How we work it out
+                page.evaluate("() => localStorage.clear()")
+                page.goto(base + path, wait_until="domcontentloaded")
+                page.wait_for_selector("[data-whatif]")
+                names = {"similar": "Similar stocks", "model": "Learning model"}
+                for m_ in ("similar", "model"):
+                    if m_ not in models:
+                        continue
+                    if m_ == "similar":
+                        do_run("before picking a way")
+                    page.locator(f'label.mopt:has([data-method="{m_}"])').click()
+                    page.wait_for_function(f"() => window.__whatIf && window.__whatIf.picks.method === '{m_}'")
+                    runs += 1
+                    Lm = page.evaluate("() => JSON.parse(JSON.stringify(window.__whatIf))")
+                    for c in Lm["picks"]["market"]:
+                        want = models[m_]["changes"][c["key"]][c["dir"]]
+                        check(c["info"]["m"] == want["steps"][c["step"]]["m"], f"{m_}: {c['key']} doesn't replay the {m_} moves")
+                        check(c["check"] == want["check"], f"{m_}: {c['key']} shows another check")
+                    check(names[m_] in page.locator('[data-res="past"] .mused').inner_text(),
+                          f"{m_}: the result doesn't say it was worked out with {names[m_]}")
+                    pm = Lm.get("past") or {}
+                    if pm:
+                        check(pm["bad"] <= pm["lo"] <= pm["mid"] <= pm["hi"], f"{m_}: ranges out of order {pm}")
+                    allr = all(c["check"]["range"] for c in Lm["picks"]["market"])
+                    tg = page.locator('[data-res="past"] .sure .tag2').first.inner_text().strip()
+                    check(tg == ("Checked" if allr else "Not checked"), f"{m_}: range tag {tg} vs its checks {allr}")
+                    layout(f"{m_} run")
+                    shot(f"5-{m_}")
+                if models:
+                    last = "model" if "model" in models else "similar"
+                    lw = win_click("1m", f"{last}, 1 month")
+                    check(lw["picks"]["method"] == "own" and lw["picks"]["methodAsked"] == last,
+                          f"1 month should fall back to the standard way, got {lw['picks']['method']}")
+                    check("tested for the day of the news only" in page.locator('[data-res="past"]').inner_text(),
+                          "1 month doesn't say the way is tested for the day of the news only")
+                    layout("way, 1 month")
+                    win_click("day", "way, back to the day")
+                    page.locator("[data-copy]").click()
+                    url = page.url
+                    check(f"m={last}" in url, f"link lacks the way: {url}")
+                    page.goto("about:blank")
+                    page.goto(url, wait_until="domcontentloaded")
+                    page.wait_for_selector("[data-whatif]")
+                    check(page.locator(f'[data-method="{last}"]').is_checked(), "link didn't bring back the way")
+                    Lr = do_run("way from link")
+                    check(Lr["picks"]["method"] == last, f"run from link used {Lr['picks']['method']}")
+                else:
+                    page.goto(base + path + "#v=basic&rates=up.lot&m=model", wait_until="domcontentloaded")
+                    page.wait_for_selector("[data-whatif]")
+                    Lr = do_run("way asked for, no data")
+                    check(Lr["picks"]["method"] == "own", "a way with no data ran instead of the standard way")
+                    check(page.locator('[data-method="own"]').is_checked(), "the standard way isn't picked when the asked way has no data")
 
                 for e in errs:
                     bad.append(f"{tag}: script error: {e}")

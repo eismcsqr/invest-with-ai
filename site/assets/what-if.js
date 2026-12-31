@@ -24,6 +24,11 @@
   // one change on, each run starts on a past day of one of them (so no stretch
   // is counted twice). 3 months is always marked not checked.
   var WIN = "day";
+  // How we work it out (approved Dec 30): the stock's own past days (the
+  // standard), Similar stocks or the Learning model. The two tested ways are
+  // for the day of the news only; a longer window always uses the standard.
+  var METHOD = "own";
+  var METHODS = { own: "This stock's past days", similar: "Similar stocks", model: "Learning model" };
   var WINS = {
     day: { tab: "Day of the news", ord: "Ordinary days", vs: "usual", bin: 1 },
     "1m": { tab: "1 month", you: "Month after the news", ord: "Ordinary months", vs: "an ordinary month", span: "month", days: 21, bin: 3 },
@@ -114,6 +119,19 @@
       if (info) out.market.push({ key: key, dir: dir, step: step, info: info, check: tab.check, gcheck: tab.gcheck });
       else if (ch && ch.steps[step]) out.missing.push(key);
     });
+    // A tested way in place of the standard (day of the news only).
+    out.method = METHOD !== "own" && WIN === "day" && D.models && D.models[METHOD] ? METHOD : "own";
+    out.methodAsked = METHOD;
+    if (out.method !== "own") {
+      var MC = D.models[out.method].changes;
+      out.market.forEach(function (c) {
+        var t2 = MC[c.key] && MC[c.key][c.dir];
+        if (t2 && t2.steps[c.step]) { c.info = t2.steps[c.step]; c.check = t2.check; c.gcheck = null; }
+      });
+      out.own = !!D.own;
+      out.ordinary = D.own ? D.ordinary : (D.gordinary || D.ordinary);
+      return out;
+    }
     // One source for the whole run: the stock's own days only when every
     // change has them, else the group's for every change and for ordinary days.
     out.own = D.own && out.market.length > 0 && out.market.every(function (c) { return c.info.src === "own"; });
@@ -203,9 +221,12 @@
       var who = D.own && p.market.every(function (c) { return c.info.src === "own"; }) ? D.name : null;
       var counts = p.market.map(function (c) { return c.info.n + " " + KIND[c.key]; });
       var mixed = p.market.some(function (c) { return c.info.src === "own"; }) && !who;
-      var src = (who ? D.name + "'s own moves" : mixed ? "Moves of " + D.name + " where it has enough days, else of " + D.group_name : "Moves of " + D.group_name + " (Kenneth French's industry groups)") +
+      var big = { similar: "Moves of every large US stock (worth $1 billion or more at the time) on ", model: "A model trained on large US stocks' moves on " }[p.method];
+      var src = big ? big + counts.join(", ") + (p.method === "similar" ? " since " + (D.models_since || 1998) + ", each in its own usual swing, scaled to how much " + D.name + " swings going into today." : " since " + (D.models_since || 1998) + ", applied to " + D.name + "'s traits today.") :
+        ((who ? D.name + "'s own moves" : mixed ? "Moves of " + D.name + " where it has enough days, else of " + D.group_name : "Moves of " + D.group_name + " (Kenneth French's industry groups)") +
         (isLong ? " over the " + Wn.span + " after each of " : " on ") + counts.join(", ") + " since 1994." +
-        (isLong ? " Other news in that time is in these moves too." + (p.market.length > 1 ? " With more than one change on, each run starts on a past day of one of them." : "") : "");
+        (isLong ? " Other news in that time is in these moves too." + (p.market.length > 1 ? " With more than one change on, each run starts on a past day of one of them." : "") : "")) +
+        (isLong && p.methodAsked !== "own" ? " " + METHODS[p.methodAsked] + " is tested for the day of the news only, so this window uses " + D.name + "'s past days." : "");
       var allRange = p.market.every(function (c) { return c.check.range; });
       var notChecked = p.market.filter(function (c) { return !c.check.range; }).map(function (c) { return NAMES[c.key].toLowerCase(); });
       var insides = p.market.map(function (c) { return c.check.inside; }).filter(function (x) { return x != null; });
@@ -225,7 +246,8 @@
       var desc = p.market.map(function (c) { return changeName(c).toLowerCase() + ", " + STEP_WORD[c.step].toLowerCase(); }).join("; ");
       var youH = isLong ? Wn.you : res.days === 1 ? "The day of the news" : "Days of the news";
       var ordLine = isLong ? Wn.ord + ": any " + daysWord(res.days) + " in a row since 1994." : res.days === 1 ? "Ordinary days: any single trading day since 1994." : "Ordinary days: " + res.days + " trading days picked at random since 1994.";
-      past.innerHTML = '<p class="res-k">Past days like this</p>' + winSwitch + '<p class="res-h mt12">' + swings + lean + "</p>" +
+      var usedLine = '<p class="mused">Worked out with: <b>' + esc(METHODS[p.method]) + '</b> <a href="#wi-mp-h" data-method-link>Change</a></p>';
+      past.innerHTML = '<p class="res-k">Past days like this</p>' + usedLine + winSwitch + '<p class="res-h mt12">' + swings + lean + "</p>" +
         '<p class="res-p">' + esc(desc.charAt(0).toUpperCase() + desc.slice(1)) + ". Replayed 10,000 times over <b>" + daysWord(res.days) + "</b>" + (isLong ? " after the news" : "") + ".</p>" +
         '<div class="pair" role="table" aria-label="' + youH + ' next to ' + Wn.ord.toLowerCase() + '">' +
         '<div class="ph2 rl" role="columnheader"></div><div class="ph2" role="columnheader">' + youH + '</div><div class="ph2" role="columnheader">' + Wn.ord + "</div>" +
@@ -238,7 +260,8 @@
         '<div class="sure">' + sure + '<p class="tiny">' + esc(src) + "</p></div>";
       past.hidden = false;
     } else if (p.missing.length) {
-      past.innerHTML = '<p class="res-k">Past days like this</p>' + winSwitch + '<p class="res-h mt12">Not enough past days</p><p class="res-p">There aren\'t enough past days for ' +
+      var usedLine = '<p class="mused">Worked out with: <b>' + esc(METHODS[p.method]) + '</b> <a href="#wi-mp-h" data-method-link>Change</a></p>';
+      past.innerHTML = '<p class="res-k">Past days like this</p>' + usedLine + winSwitch + '<p class="res-h mt12">Not enough past days</p><p class="res-p">There aren\'t enough past days for ' +
         esc(p.missing.map(function (k) { return NAMES[k].toLowerCase(); }).join(", ")) + " to follow them for " + Wn.tab.toLowerCase() + ". Pick another window.</p>";
       past.hidden = false; LAST.past = null;
     } else { past.hidden = true; LAST.past = null; }
@@ -292,6 +315,7 @@
   function stateOf() {
     var b = box(), parts = ["v=" + view()];
     if (WIN !== "day") parts.push("w=" + WIN);
+    if (METHOD !== "own") parts.push("m=" + METHOD);
     b.querySelectorAll("[data-lever]").forEach(function (lv) {
       var key = lv.getAttribute("data-lever"), sw = lv.querySelector("[data-sw]");
       if (!sw || sw.getAttribute("aria-pressed") !== "true") return;
@@ -326,6 +350,10 @@
       if (!have[s]) { var first = Object.keys(have)[0]; if (first) { setSeg(lv, key + "-step", first); syncLines(lv); } }
     }
   }
+  function setMethod(m) {
+    METHOD = m;
+    root.querySelectorAll("[data-method]").forEach(function (x) { x.checked = x.getAttribute("data-method") === m; });
+  }
   function setMode(v) {
     root.querySelectorAll("[data-mode] button").forEach(function (x) { x.setAttribute("aria-pressed", x.getAttribute("data-v") === v ? "true" : "false"); });
     root.querySelectorAll(".basic-only").forEach(function (el) { el.hidden = v !== "basic"; });
@@ -337,6 +365,7 @@
     var kv = {}; str.split("&").forEach(function (x) { var i = x.indexOf("="); if (i > 0) kv[x.slice(0, i)] = decodeURIComponent(x.slice(i + 1)); });
     if (kv.v !== "basic" && kv.v !== "adv") return false;
     WIN = WINS[kv.w] ? kv.w : "day";
+    setMethod(METHODS[kv.m] && (kv.m === "own" || (D.models && D.models[kv.m])) ? kv.m : "own");
     setMode(kv.v);
     box().querySelectorAll("[data-lever]").forEach(function (lv) {
       var key = lv.getAttribute("data-lever"), val = kv[key];
@@ -383,6 +412,13 @@
     }
   });
   root.addEventListener("input", function () { note(); });
+  root.addEventListener("change", function (e) {
+    var r = e.target.closest && e.target.closest("[data-method]");
+    if (!r || !r.checked) return;
+    setMethod(r.getAttribute("data-method"));
+    if (LAST.picks) { var pm = picks(); if (pm.market.length || pm.growth || pm.pe) render(pm); }
+    note();
+  });
 
   // Start: the link's what if, else this device's, else a quick start, else rates and growth.
   var start = location.hash.slice(1), saved = null;

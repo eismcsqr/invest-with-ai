@@ -62,6 +62,7 @@ MARKET_DATA: dict[str, dict] = {}       # ticker -> its entry in market_<date>.j
 ANALYSTS = ROOT / "raw" / "analysts"
 WHAT_IF = ROOT / "raw" / "what_if"
 WI_DATA: dict = {}       # what_if_<date>.json, when the What if data step ran
+WI_MODELS: dict = {}     # models_<date>.json: Similar stocks and Learning model (approved Dec 30)
 READY: dict = {}         # ticker -> ready-made What if results (what_if_ready.py)
 PEER_IN: dict = {}       # peer_inputs_<date>.json from site_scores.py
 SITE_FLAGS = ROOT / "config" / "site_flags.json"
@@ -922,7 +923,8 @@ def what_if_page(t: str, name: str, symbol: str, entry: dict | None) -> str:
     """stock/<T>/what-if/: pick changes, set how hard, run (design approved Dec 30)."""
     comp = WI_DATA["companies"][t]
     data = wiv.page_data(t, name, comp, WI_DATA["groups"], WI_DATA["sizes"],
-                         PEER_IN.get(t), WI_DATA.get("split", "2010"))
+                         PEER_IN.get(t), WI_DATA.get("split", "2010"),
+                         (WI_MODELS.get("companies") or {}).get(t), WI_MODELS.get("since"))
     quote = (f'<div class="px"><div class="tradingview-widget-container quote-tv" data-symbol="{E(symbol)}">'
              f'<div class="tradingview-widget-container__widget"></div></div>'
              f'<p class="via">{E(C["stock"]["Quote via"])}</p></div>') if symbol else ""
@@ -1237,6 +1239,13 @@ def main() -> int:
             PEER_IN.update(json.loads(pin_file.read_text(encoding="utf-8")).get("companies", {}))
         print(f"What if from {wi_file.name} (prices: {WI_DATA.get('sharadar')}); "
               f"peer inputs for {len(PEER_IN)} companies")
+        mod_file = latest(wi_file.parent, "models_*.json")
+        if mod_file:
+            WI_MODELS.update(json.loads(mod_file.read_text(encoding="utf-8")))
+            print(f"What if ways from {mod_file.name}: Similar stocks and Learning model for "
+                  f"{len(WI_MODELS.get('companies', {}))} companies; test {WI_MODELS.get('test')}")
+        else:
+            print("No What if models file: the page offers the standard way only.")
     else:
         print("No What if file: stock pages carry no What if.")
     MOONSHOTS.update(rv.load_moonshots())

@@ -1,0 +1,65 @@
+name: What if ways
+
+# The two tested ways on the What if page (picker design approved Dec 30,
+# 2026): Similar stocks and Learning model, built from every large US stock's
+# moves on past news days (Sharadar, personal licence). The Sharadar tables
+# stay on the runner and are deleted after the build; only the page's moves
+# per MVP stock and the test results are kept, in the Actions cache (never
+# committed). The Site workflow picks up the newest copy.
+#
+# Secret: SHARADAR_API_KEY. Without it the run builds nothing and the site
+# shows only the standard way.
+on:
+  schedule:
+    - cron: "0 16 * * 6"   # Saturdays 16:00 UTC, four hours before the site build
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/what_if_models.py
+      - .github/workflows/what-if-models.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: what-if-models-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ways:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: python -m pip install --quiet numpy==2.5.3 pandas==3.0.5 scikit-learn==1.10.0 lightgbm==4.7.0
+
+      # Built before 2010 and checked on the MVP stocks' later days, then
+      # built from every day for the page.
+      - name: Build the ways
+        env:
+          SHARADAR_API_KEY: ${{ secrets.SHARADAR_API_KEY }}
+        run: python scripts/what_if_models.py --out raw/what_if_models
+
+      # The same evals as on the site, on the real data: the test must hold
+      # 75 to 86% of later days for the copy to be kept.
+      - name: Check the ways
+        run: |
+          if ! ls raw/what_if_models/models_*.json > /dev/null 2>&1; then echo "No ways this run."; exit 0; fi
+          python tests/what_if_models_check.py --data raw/what_if_models --real --min-companies 70
+
+      - name: Keep the ways
+        if: ${{ success() && hashFiles('raw/what_if_models/models_*.json') != '' }}
+        uses: actions/cache/save@v4
+        with:
+          path: raw/what_if_models
+          key: what-if-models-${{ github.run_id }}

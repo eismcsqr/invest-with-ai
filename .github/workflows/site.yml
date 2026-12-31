@@ -55,6 +55,8 @@ on:
       - scripts/what_if_view.py
       - tests/what_if_check.py
       - tests/what_if_flow.py
+      - scripts/what_if_models.py
+      - tests/what_if_models_check.py
       - scripts/what_if_ready.py
       - scripts/what_if_ready_view.py
       - tests/prominence_check.py
@@ -155,6 +157,31 @@ jobs:
           SHARADAR_API_KEY: ${{ secrets.SHARADAR_API_KEY }}
         run: python scripts/what_if_data.py
 
+      # What if ways (picker design approved Dec 30): the newest Similar
+      # stocks and Learning model build from the What if ways workflow. Kept
+      # only when it passes its evals against this week's What if data;
+      # otherwise the page offers the standard way alone.
+      - name: Restore What if ways
+        if: ${{ steps.what_if.outcome == 'success' }}
+        uses: actions/cache/restore@v4
+        with:
+          path: raw/what_if_models
+          key: what-if-models-${{ github.run_id }}
+          restore-keys: what-if-models-
+
+      - name: What if ways
+        id: what_if_ways
+        if: ${{ steps.what_if.outcome == 'success' && hashFiles('raw/what_if_models/models_*.json') != '' }}
+        continue-on-error: true
+        run: |
+          python -m pip install --quiet numpy==2.5.3 pandas==3.0.5 scikit-learn==1.10.0 lightgbm==4.7.0
+          f="$(ls raw/what_if_models/models_*.json | sort | tail -1)"
+          cp "$f" raw/what_if/
+          if ! python tests/what_if_models_check.py --data raw/what_if --real --min-companies 70; then
+            rm -f raw/what_if/models_*.json
+            exit 1
+          fi
+
       # Downloads that never change (Form 4 XML, 13F and fails-to-deliver
       # files), kept between runs.
       - name: Restore market data cache
@@ -221,6 +248,10 @@ jobs:
         if: ${{ !cancelled() && steps.build_site.outcome == 'success' && steps.what_if.outcome == 'success' }}
         run: python tests/what_if_check.py --built dist --min-pages 70
 
+      # The picker on every What if page against the ways it was built with.
+      - name: Check What if ways
+        if: ${{ !cancelled() && steps.build_site.outcome == 'success' && steps.what_if_ways.outcome == 'success' }}
+        run: python tests/what_if_models_check.py --data raw/what_if --built dist --real --min-companies 70
       # Ready-made What if on the real data (design approved Dec 30): every
       # card, My list's data and home against the same run as What if.
       - name: Check the ready-made What if

@@ -117,7 +117,23 @@ def step_out(use: dict, src: str) -> dict:
 
 def check_out(chk: dict) -> dict:
     return {"range": bool(chk.get("range_ok")), "lean": bool(chk.get("lean_ok")),
-            "inside": chk.get("inside")}
+            "inside": chk.get("inside"), "test": chk.get("test")}
+
+
+def own_total(changes: dict) -> dict | None:
+    """The standard way's total over every change and direction (day of the
+    news), for the picker: later days inside its ranges, weighted by days."""
+    num = den = n = ok = 0
+    for dirs in changes.values():
+        for v in dirs.values():
+            chk = v["check"]
+            if chk.get("inside") is None or not chk.get("test"):
+                continue
+            num += chk["inside"] * chk["test"]
+            den += chk["test"]
+            n += 1
+            ok += chk["range"]
+    return {"inside": round(num / den, 3), "test": den, "changes": n, "passed": ok} if den else None
 
 
 def window_out(gd: dict, od: dict) -> dict:
@@ -141,8 +157,27 @@ def window_out(gd: dict, od: dict) -> dict:
             "gcheck": check_out(gd["check"])}
 
 
+def models_out(mc: dict | None) -> dict:
+    """The two tested ways (Similar stocks, Learning model; approved Dec 30)
+    for the page: per change, direction and step, 200 moves to draw from,
+    where they came from and each way's checks; and each way's total over
+    every change (scripts/what_if_models.py)."""
+    out = {}
+    for m in ("similar", "model"):
+        if not mc or not mc.get(m):
+            continue
+        changes = {}
+        for c, dirs in mc[m].items():
+            for d, v in dirs.items():
+                steps = {s: {"m": st["m"], "src": m, "pooled": st["pooled"], "own": st["n"], "n": st["n"],
+                             "mid": st["mid"], "lo": st["lo"], "hi": st["hi"]} for s, st in v["steps"].items()}
+                changes.setdefault(c, {})[d] = {"steps": steps, "check": check_out(v.get("check") or {})}
+        out[m] = {"changes": changes, "total": mc.get(m + "_total")}
+    return out
+
+
 def page_data(t: str, name: str, comp: dict, groups: dict, sizes: dict, pin: dict | None,
-              split: str) -> dict:
+              split: str, models: dict | None = None, models_since: int | None = None) -> dict:
     """What the page's script needs: per change, direction and step, the past
     moves (the stock's own, else its group's), where they came from and the
     checks; ordinary days; the company numbers; expected results for the
@@ -165,7 +200,8 @@ def page_data(t: str, name: str, comp: dict, groups: dict, sizes: dict, pin: dic
     data = {"t": t, "name": name, "group_name": g["name"], "own": bool(comp.get("own_prices")),
             "changes": changes, "ordinary": ordinary, "gordinary": g["ordinary"],
             "ordw": ordw, "gordw": gow, "growth": gr, "val": val,
-            "peers": pin, "split": split[:4]}
+            "peers": pin, "split": split[:4], "models": models_out(models), "models_since": models_since,
+            "own_total": own_total(changes)}
     # Expected results for set picks, worked out here, checked in the browser.
     exp = {}
     if gr:
@@ -300,6 +336,42 @@ def mode_switch() -> str:
             f'<p class="tiny basic-only">{E(W["Mode basic note"])}</p><p class="tiny adv-only" hidden>{E(W["Mode adv note"])}</p></div>')
 
 
+def method_test(total: dict | None, name: str, split: str) -> tuple[str, str]:
+    """(tag, sentence) for one way's total over every change."""
+    if not total:
+        return "no", W["Method test none"].format(name=name)
+    pct = round(total["inside"] * 100)
+    lo, hi = 75, 90
+    if pct < lo:
+        return "no", W["Method test low"].format(split=split, pct=pct, name=name)
+    if pct > hi:
+        return "no", W["Method test high"].format(split=split, pct=pct, name=name)
+    return "ok", W["Method test"].format(split=split, pct=pct, name=name)
+
+
+def method_picker(data: dict) -> str:
+    """How we work it out: the standard way and the two tested ways, each with
+    its test result for this stock. Day of the news only."""
+    name, split = data["name"], data["split"]
+    rows = []
+    for key, label, desc, total in (("own", "Method own", "Method own desc", data.get("own_total")),
+                                    ("similar", "Method similar", "Method similar desc", (data["models"].get("similar") or {}).get("total")),
+                                    ("model", "Method model", "Method model desc", (data["models"].get("model") or {}).get("total"))):
+        avail = key == "own" or key in data["models"]
+        tag, test = method_test(total, name, split)
+        if not avail:
+            tag, test = "no", W["Method unavailable"].format(name=name)
+        word = W["Method checked"] if tag == "ok" else W["Method not checked"]
+        std = f' <span class="dft">{E(W["Method standard"])}</span>' if key == "own" else ""
+        rows.append(f'<label class="mopt"><input type="radio" name="wi-method" value="{key}" data-method="{key}"'
+                    f'{" checked" if key == "own" else ""}{"" if avail else " disabled"}>'
+                    f'<span class="mn">{E(W[label])}{std}</span><span class="md">{E(W[desc].format(name=name))}</span>'
+                    f'<span class="mt"><span class="tag2 {tag}">{E(word)}</span>{E(test)}</span></label>')
+    return (f'<fieldset class="mpick" data-methods><legend id="wi-mp-h">{E(W["Method head"])}</legend>'
+            f'<p class="msrc">{E(W["Method src"])} {E(W["Method windows"])}</p>{"".join(rows)}'
+            f'<p class="mnote">{E(W["Method note"])}</p></fieldset>')
+
+
 def left(data: dict, sizes: dict) -> str:
     on = {"rates": True, "growth": True}
     name = data["name"]
@@ -323,7 +395,7 @@ def left(data: dict, sizes: dict) -> str:
            f'<p class="tiny" data-runnote></p></div>'
            f'<div class="stickrun"><p class="tiny" data-runnote-short></p>'
            f'<button class="btn" type="button" data-run>{E(W["Run"])}</button></div>')
-    return f'<div class="wi-left">{mode_switch()}{basic}{adv}{run}</div>'
+    return f'<div class="wi-left">{mode_switch()}{basic}{adv}{method_picker(data)}{run}</div>'
 
 
 def right(data: dict) -> str:
